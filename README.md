@@ -34,7 +34,7 @@ Ostrevia can also be built as a US initial IND, a US Type II DMF (from the API m
 
 **Builder and publishing.** Drag and drop (or Pick up and Enter) into the CTD tree; misplacement and granularity warnings; required/optional view and a dossier map; real stub PDFs generated with pdf-lib (title page, bookmarks, linked table of contents, cross-document links, key facts, defects built into the file); a publishing tab with a bookmark editor, TOC generator, hyperlink manager, broken-link finder and leaf-title consistency checker.
 
-**Backbone and validation.** index.xml, the regional XML, index-md5.txt and study tagging files, shown raw and rendered, with a folder tree and publishing log; publishing records the MD5 of every file's real bytes. 133 rules across backbone, files and folders, PDF, lifecycle, eCTD v4.0, US, EU, Japan, India, Canada, Switzerland and China Module 1, study grouping, content and granularity, with a verdict line and PDF/CSV report download.
+**Backbone and validation.** index.xml, the regional XML, index-md5.txt and study tagging files, shown raw and rendered, with a folder tree and publishing log; publishing records the MD5 of every file's real bytes. 137 rules across backbone, files and folders, PDF, lifecycle, eCTD v4.0, US, EU, Japan, India, Canada, Switzerland and China Module 1, study grouping, content and granularity, with a verdict line and PDF/CSV report download.
 
 **eCTD v4.0.** One submissionunit.xml per unit, modelled on the ICH and PMDA v4.0 implementation guides: units numbered 1, 2, 3; documents placed by contexts of use with priority numbers; replacementOf for replace; statusCode "suspended" in place of delete; document reuse by reference (the file is not sent again); study keywords in place of study tagging files; SHA-256 checksums and sha256.txt.
 
@@ -90,6 +90,11 @@ Ostrevia can also be built as a US initial IND, a US Type II DMF (from the API m
 - **Module 2 writer badge.** A separate badge (missions 26 to 30 and lessons 11 and 12 at 80% or more) with an M2- verification code and a passport record for the Skills Passport. The completion certificate is unchanged.
 - **Lesson 12, "Writing claims a reviewer can trust"**, with a sort-the-claims exercise and a quiz, and 30 Module 2 questions in the quiz bank.
 - **Missions 31 and 32:** update 2.7.4 after the 52-week data cut and replace it in the 120-day safety update; update the QOS after a new manufacturing site from a change package and replace it in a prior approval supplement. All Module 2 missions (26 to 37) can be assigned in classroom mode; the classroom server needed no change, since it accepts mission numbers up to 99.
+
+**Phase 7A: links and the consistency matrix.**
+- **Link map.** Every Module 2 document lists its links (each linked value and each cross-reference in the text) with the target leaf, the named destination in the target PDF (for a study report, its output tables, protocol and key results) and a status: works, value out of date, target replaced since, destination missing, target missing or deleted.
+- **Four link rules:** M2-15 (Medium) a destination missing from the target document; M2-16 (Low) a target replaced after the summary was placed; M2-17 (Low) a 2.7.3 efficacy claim linking outside Module 5; M2-18 (Low) a 2.5 that does not link to the 2.7 summaries it interprets. 137 rules in all.
+- **Module 2 in the consistency matrix.** The Consistency tab shows every value the placed Module 2 documents quote, linked or typed, beside its source in Module 3, 4 or 5, with one column per Module 2 document; a value that differs or is out of date is flagged.
 
 **Region comparison.** The same Module 1 items side by side for the US, EU, Japan, India, Canada and Switzerland; "Where does it go?" and "One document, six regions" exercises; and a CTD to ASEAN ACTD conversion exercise.
 

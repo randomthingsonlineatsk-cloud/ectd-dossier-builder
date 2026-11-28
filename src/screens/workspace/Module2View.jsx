@@ -9,6 +9,8 @@ import Pooling from './Pooling.jsx';
 import ExpertSignOff from './ExpertSignOff.jsx';
 import { signOffRegion } from '../../engine/experts.js';
 import { m2Impact, replacesEarlier, dataCutsFor, applyDataCut } from '../../engine/lifecycle2.js';
+import { linkMap, LINK_STATUS } from '../../engine/links.js';
+import { placedSummaries } from '../../engine/module2.js';
 import variants from '../../data/m2-variants.json' with { type: 'json' };
 import nonclinical from '../../data/m2-nonclinical.json' with { type: 'json' };
 import example from '../../data/m2-ostrevia.json' with { type: 'json' };
@@ -314,6 +316,8 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
         )}
       </div>
 
+      <LinkMapPanel project={project} seq={seq} doc={doc} code={code} />
+
       {chk.findings.length > 0 && (
         <section className="panel">
           <h3 style={{ marginTop: 0 }}>Every finding in {code}</h3>
@@ -334,5 +338,34 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
         </section>
       )}
     </div>
+  );
+}
+
+// The link map: every link from this document (linked fields and cross-references), resolved
+// against the current view: target, named destination, and whether the target was replaced since.
+function LinkMapPanel({ project, seq, doc, code }) {
+  const placed = useMemo(() => placedSummaries(project, seq.number).find((x) => x.doc.m2.code === code), [project, seq.number, code]);
+  const links = useMemo(() => linkMap(project, doc, seq.number, placed?.entry.seq ?? null), [project, doc, seq.number, placed]);
+  if (!links.length) return null;
+  const bad = links.filter((l) => l.status !== 'ok').length;
+  return (
+    <details className="panel">
+      <summary><strong>Link map: {links.length} link{links.length > 1 ? 's' : ''}</strong> {bad ? <span className="pill medium">{bad} to check</span> : <span className="pill ok">all work</span>}</summary>
+      <p className="small muted">Each linked value and cross-reference becomes a hyperlink in the published PDF, aimed at a named destination in its target. Status is against the current view after sequence {seq.number}{placed ? `; this document was placed in ${placed.entry.seq}` : '; not placed yet'}.</p>
+      <div className="table-wrap">
+        <table className="data">
+          <caption className="sr-only">Links from {code}</caption>
+          <thead><tr><th>Heading</th><th>Link</th><th>Target</th><th>Destination</th><th>Status</th></tr></thead>
+          <tbody>{links.map((l, i) => { const [cls, label] = LINK_STATUS[l.status] ?? ['', l.status]; return (
+            <tr key={i}>
+              <td className="small">{l.headingTitle}</td>
+              <td className="small" style={{ minWidth: '10rem' }}>{l.kind === 'field' ? <>{l.label}: <strong>{l.value}</strong></> : l.label}</td>
+              <td className="small">{l.leaf ? dc(l.leaf) : '—'}{l.target ? <div className="muted">{l.target.title} ({l.target.seq})</div> : null}</td>
+              <td className="small">{l.dest ?? '—'}</td>
+              <td><span className={`pill ${cls}`}>{label}</span></td>
+            </tr>); })}</tbody>
+        </table>
+      </div>
+    </details>
   );
 }

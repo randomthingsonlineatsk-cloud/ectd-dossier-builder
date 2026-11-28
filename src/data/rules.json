@@ -1118,6 +1118,38 @@
    "title": "A replaced Module 2 document says what changed",
    "explain": "When a Module 2 summary is replaced in a later sequence, the reviewer needs to see what changed: a change summary at the top of the new version (or, in the EU, a tracked-changes copy as well).",
    "fix": "Write the change summary for this version in the Module 2 tab and place the document again."
+  },
+  {
+   "id": "M2-15",
+   "family": "Module 2",
+   "severity": "Medium",
+   "title": "A Module 2 link reaches its named destination",
+   "explain": "A linked value points to a named destination in its target document (a table such as Table 14.2.1, a protocol or a specification). If the current target document has no such destination, the reviewer's click lands in the wrong place.",
+   "fix": "Insert the value again from its source, or point it at the document that holds the destination."
+  },
+  {
+   "id": "M2-16",
+   "family": "Module 2",
+   "severity": "Low",
+   "title": "A Module 2 link whose target was replaced",
+   "explain": "The link still works (it goes to the newest version of the leaf), but the target was replaced after the summary was written, so the claim may be out of date.",
+   "fix": "Check the claim against the new version; update and replace the summary if it changed."
+  },
+  {
+   "id": "M2-17",
+   "family": "Module 2",
+   "severity": "Low",
+   "title": "2.7.3 efficacy claims link to Module 5",
+   "explain": "The summary of clinical efficacy summarises Module 5, so its claims should link to the study reports and integrated analyses there.",
+   "fix": "Insert the value from the study output in Module 5 instead."
+  },
+  {
+   "id": "M2-18",
+   "family": "Module 2",
+   "severity": "Low",
+   "title": "2.5 links to the 2.7 summaries it interprets",
+   "explain": "The clinical overview interprets the clinical summaries; it should refer the reader to the 2.7 section behind each conclusion.",
+   "fix": "Add a cross-reference to 2.7.3 or 2.7.4 where the overview draws on them."
   }
  ],
  "required": {

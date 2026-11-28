@@ -7,6 +7,8 @@ import { checkPlaced } from './module2.js';
 import { pools, poolFindings } from './pooling.js';
 import { declarationFindings } from './experts.js';
 import { changeSummaryOk } from './lifecycle2.js';
+import { linkFindings } from './links.js';
+import { placedSummaries } from './module2.js';
 
 export const RULES = Object.fromEntries(rulesData.rules.map((r) => [r.id, r]));
 export const REQUIRED = Object.fromEntries(Object.entries(rulesData.required).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, new Set(v)]));
@@ -333,6 +335,8 @@ export function validate(project, seqNumber) {
   const used = new Set(sums.flatMap((d) => Object.values(d.m2.sections).flatMap((s) => [...s.text.matchAll(/⟦pool\.([^.]+)\./g)].map((m) => m[1]))));
   for (const p of pools(project)) if (used.has(p.id)) poolFindings(project, p).forEach((f, i) => add('M2-11', `${p.id}:${i}`, f.message, { nodeCode: '5.3.5.3' }));
   for (const x of declarationFindings(project, seq.number)) add(x.rule, x.key, x.message, { nodeCode: x.node });
+  // Module 2 links (Phase 7A): destinations, targets replaced since, 2.7.3 and 2.5 link targets.
+  for (const { entry, doc } of placedSummaries(project, seq.number)) for (const x of linkFindings(project, doc, seq.number, entry.seq)) add(x.rule, `${entry.leaf.id}:${x.key}`, `${dc(doc.m2.code)}: ${x.message}`, { nodeCode: doc.m2.code, leafId: entry.leaf.id });
 
   return summarise(findings);
 }

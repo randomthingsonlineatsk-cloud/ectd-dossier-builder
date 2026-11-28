@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { consistencyMatrix, correctFact } from '../../engine/consistency.js';
+import { m2Matrix } from '../../engine/m2matrix.js';
 import { displayCode as dc } from '../../engine/tree.js';
 import { modColor } from '../../ctx.js';
 
@@ -90,6 +91,34 @@ export default function Consistency({ project, seq, mutate, toast }) {
         </table>
       </div>
       <p className="small muted">Correcting a document in an unpublished sequence revises it in place. A document already published gets a corrected new version in the library: send it in this sequence with a replace operation.</p>
+      <Module2Panel project={project} seq={seq} />
     </div>
+  );
+}
+
+// Module 2 beside its sources: each value a placed Module 2 document quotes, linked or typed.
+const M2_LABEL = { '3': 'Module 3', '4': 'Module 4', '5': 'Module 5' };
+function Module2Panel({ project, seq }) {
+  const m = useMemo(() => m2Matrix(project, seq.number), [project, seq.number]);
+  if (!m.docs.length) return null;
+  const pill = { ok: 'ok', stale: 'medium', differs: 'high' };
+  return (
+    <section className="panel" aria-labelledby="m2m-h">
+      <h3 id="m2m-h" style={{ marginTop: 0 }}>Module 2 against its sources</h3>
+      <p className={`verdict ${m.issues.length ? 'warn' : 'ok'}`} role="status">{m.issues.length ? `${m.issues.length} value${m.issues.length > 1 ? 's' : ''} in Module 2 differ${m.issues.length > 1 ? '' : 's'} from the source or ${m.issues.length > 1 ? 'are' : 'is'} out of date.` : 'Every value Module 2 quotes matches its source.'}</p>
+      <div className="table-wrap">
+        <table className="data">
+          <caption className="sr-only">Values quoted in Module 2, by source and by Module 2 document</caption>
+          <thead><tr><th>Value</th><th>Source</th>{m.docs.map((c) => <th key={c}>{dc(c)}</th>)}</tr></thead>
+          <tbody>{m.rows.map((r) => (
+            <tr key={r.id}>
+              <th scope="row" className="small" style={{ minWidth: '10rem' }}>{r.label}</th>
+              <td className="small" style={{ minWidth: '9rem', borderLeft: `3px solid ${modColor(r.leaf)}` }}>{M2_LABEL[r.module] ?? ''} {dc(r.leaf)}<div>{r.source}</div></td>
+              {m.docs.map((c) => { const x = r.cells[c]; return <td key={c} className="small" style={{ minWidth: '7rem' }}>{x ? <><span className={`pill ${pill[x.status]}`}>{x.status === 'ok' ? (x.kind === 'linked' ? 'linked' : 'typed') : x.status === 'stale' ? 'out of date' : 'differs'}</span> {x.value}</> : <span className="muted">—</span>}</td>; })}
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+    </section>
   );
 }
