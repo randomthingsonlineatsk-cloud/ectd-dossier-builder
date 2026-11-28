@@ -7,7 +7,7 @@ start assigned missions, and submit their project files; instructors see scores 
 results, re-score each submission in their own browser, comment, and see a leaderboard.
 Optional deadline reminders go out by email through Brevo.
 
-Tables are prefixed `ectd_` and every route sits under `/ectd/v1`. The Variations Classifier
+Tables are prefixed `ectd_` and every route sits under `/ectd/v1`. Assignments are the builder's missions 1 to 37, including the Module 2 Summary Writer missions 26 to 37 (added in November 2026 with no server change: the routes accept mission numbers up to 99). The Variations Classifier
 uses the same Worker and database with `vc_` tables and routes under `/vc/v1` (set by `VC_PREFIX`
 and `VC_APP_URL` in `wrangler.toml`). The [Labelling Workbench](https://github.com/randomthingsonlineatsk-cloud/labelling-workbench) uses `lw_` tables under `/lw/v1`, and the
 [CDM Query & Edit-Check Console](https://github.com/randomthingsonlineatsk-cloud/cdm-query-console) uses `cdm_` tables under `/cdm/v1` (assignments are its missions M1 to M25; a
