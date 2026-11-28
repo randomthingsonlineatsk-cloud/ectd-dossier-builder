@@ -10,6 +10,7 @@ import { factsForDoc } from './consistency.js';
 import { placeDoc, updateLeaf } from './ops.js';
 import { nonclinicalSources, nonclinicalFindings, studyOrder, nonclinicalCoverage, isNonclinical } from './nonclinical.js';
 import { poolSources } from './pooling.js';
+import { similaritySources, similarityFindings, cesFindings, indiaFindings } from './variants.js';
 import { clinicalSources, clinicalFindings, coverage, referenceFindings, repetition, brFindings, indicationFinding, productStudies, studyLeaf, studyNames } from './clinical.js';
 
 export const M2 = outline;
@@ -25,8 +26,10 @@ export { isNonclinical };
 /** The headings of a document. 2.7.6 has one synopsis heading per study of the product. */
 export function headingsFor(project, code) {
   const d = m2Doc(code);
+  if (d.qbr && project.appType === 'anda') return d.qbr.headings;
   if (d.dynamic === 'studies') return productStudies(project).map((s) => ({ code: `2.7.6.${s.id}`, title: `${s.id}: ${s.title}`, required: true, study: s.id, guide: `A synopsis of ${s.id} as in the study report (ICH E3 synopsis): title, investigators and sites, dates, objectives, design, number of participants planned and analysed, diagnosis and main inclusion criteria, treatments and doses, duration, endpoints, statistical methods, results and conclusions. Every number must be in the study's outputs.` }));
-  return d.headings ?? [];
+  return (d.headings ?? []).filter((h) => (!h.onlyFor || h.onlyFor.includes(project.productId)) && (!h.regions || h.regions.includes(project.region)))
+    .map((h) => (h.guideBiosimilar && project.productId === 'biosimilar-mab' ? { ...h, guide: h.guideBiosimilar } : h));
 }
 
 // ---------------------------------------------------------------- sources
@@ -35,7 +38,7 @@ export function headingsFor(project, code) {
 // so the sources follow the dossier, not just the product file.
 export function sources(project) {
   const prod = PRODUCTS[project.productId];
-  const list = [...(prod.m2sources ?? []).map((s) => ({ ...s })), ...clinicalSources(project), ...poolSources(project), ...nonclinicalSources(project)];
+  const list = [...(prod.m2sources ?? []).map((s) => ({ ...s })), ...clinicalSources(project), ...poolSources(project), ...nonclinicalSources(project), ...similaritySources(project)];
   // A Module 3 document that states a fact differently (a planted contradiction) is noted on the
   // source, so the writer sees that Module 3 itself disagrees.
   for (const s of list) {
@@ -67,6 +70,7 @@ export const words = (text) => renderText(text).split(/\s+/).filter(Boolean).len
 export function docWords(doc) { return Object.values(doc.sections).reduce((n, s) => n + (s.na ? 0 : words(s.text)), 0); }
 export function targetPages(project, code) {
   const d = m2Doc(code);
+  if (d.targetPagesBy?.[project.productId]) return d.targetPagesBy[project.productId];
   return ['mab-infusion', 'biosimilar-mab'].includes(project.productId) && d.targetPagesBiologic ? d.targetPagesBiologic : d.targetPages;
 }
 
@@ -84,7 +88,7 @@ const EXTRACT = {
   },
   q: (t) => { const m = /Q\s*=?\s*(\d+)\s*%\s*(?:in|at|within)\s*(\d+)\s*min/i.exec(t); return m && `Q = ${m[1]}% in ${m[2]} minutes`; },
   strengths: (t) => { const m = /(\d+(?:\.\d+)?)\s*mg\s*(?:and|,|or)\s*(\d+(?:\.\d+)?)\s*mg/i.exec(t); return m && `${m[1]} mg and ${m[2]} mg`; },
-  batches: (t) => { const b = [...t.matchAll(/\bHR-\d{4}\b/g)].map((x) => x[0]); return b.length ? [...new Set(b)].sort().join(', ') : null; },
+  batches: (t) => { const b = [...t.matchAll(/\b(?:HR|AGT|BM-DS)-\d{4}\b/g)].map((x) => x[0]); return b.length ? [...new Set(b)].sort().join(', ') : null; },
   count: (t) => { const m = /(\d{1,3}(?:,\d{3})+|\d+)\s*tablets/i.exec(t); return m && `${m[1]} tablets`; },
   steps: (t) => { const m = /(\d+|one|two|three|four|five|six|seven|eight)[- ]steps?\b/i.exec(t); if (!m) return null; const w = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 }; return String(w[m[1].toLowerCase()] ?? m[1]); },
   formula: (t) => { const m = /\b(C\d+H\d+[A-Z][A-Za-z0-9]*)\b/.exec(t); return m && m[1]; },
@@ -95,7 +99,7 @@ const EXTRACT = {
 // Values written as words or names: the source's own words must appear, and a known alternative
 // must not.
 const KNOWN = {
-  company: ['Corvane Fine Chemicals', 'Halcyon Ridge Manufacturing', 'Halcyon Ridge Pharmaceuticals', 'Brightwater Synthesis', 'Northgate Contract Manufacturing'],
+  company: ['Corvane Fine Chemicals', 'Halcyon Ridge Manufacturing', 'Halcyon Ridge Pharmaceuticals', 'Brightwater Synthesis', 'Northgate Contract Manufacturing', 'Brindell Organics', 'Ashvale Generics', 'Brightmere Biosimilars'],
   process: ['direct compression', 'wet granulation', 'dry granulation', 'roller compaction', 'hot-melt extrusion'],
   container: ['high-density polyethylene bottles', 'blisters', 'aluminium/aluminium blisters', 'PVC/aluminium blisters', 'glass bottles'],
 };
@@ -151,11 +155,10 @@ export function checkDoc(project, doc, docs = project.module2?.docs ?? {}) {
   if (isClinical(doc.code)) return checkClinical(project, doc, docs);
   if (isNonclinical(doc.code)) return checkNonclinical(project, doc);
   const list = sources(project);
-  const all = new Set(list.filter((s) => !s.kind).flatMap((s) => [s.value, ...(s.value.match(/\d+(?:\.\d+)?/g) ?? [])]));
+  const all = new Set(list.filter((s) => !s.kind || s.kind === 'sim').flatMap((s) => [s.value, ...(s.value.match(/\d+(?:\.\d+)?/g) ?? [])]));
   const findings = [];
   const add = (code, heading, severity, message, extra = {}) => findings.push({ code, heading, severity, message, ...extra });
-  const out = m2Doc(doc.code);
-  for (const h of out.headings ?? []) {
+  for (const h of headingsFor(project, doc.code)) {
     const sec = doc.sections[h.code] ?? { text: '', na: false };
     const required = h.required || (h.requiredFor ?? []).includes(project.productId);
     if (sec.na) {
@@ -180,6 +183,9 @@ export function checkDoc(project, doc, docs = project.module2?.docs ?? {}) {
       add('C1', h.code, 'error', `"${m[0]}" has no source in Module 3.`, { said: m[0] });
     }
     if (/https?:\/\/|file:\/\/|[A-Z]:\\/.test(sec.text)) add('L2', h.code, 'error', 'The text has an absolute or web link; Module 2 links point to leaves in the dossier.');
+    if (h.code === '2.3.SIM') findings.push(...similarityFindings(project, h.code, plainOf(sec.text)));
+    // QbR: each question under the heading needs an answer.
+    for (const q of h.questions ?? []) if (!new RegExp(q.keys, 'i').test(renderText(sec.text))) add('Q1', h.code, 'error', `Question not answered: ${q.q}`);
   }
   const pages = docWords(doc) / WORDS_PER_PAGE, target = targetPages(project, doc.code);
   if (target && pages > target) add('LEN', null, 'warning', `About ${Math.ceil(pages)} pages against a target of ${target}.`);
@@ -209,9 +215,11 @@ function checkClinical(project, doc, docs) {
       else if (s.value !== f.value) add('C2', h.code, 'error', `Linked field out of date: ${s.label} is now ${s.value} in ${s.study ?? s.leaf} ${s.dest} (the text says ${f.value}).`, { source: s.id, stale: true });
     }
     for (const x of clinicalFindings(project, doc.code, h.code, plainOf(sec.text), pooled)) findings.push(x);
+    if (h.code === '2.5.IN') findings.push(...indiaFindings(project, h.code, plainOf(sec.text)));
     if (/https?:\/\/|file:\/\/|[A-Z]:\\/.test(sec.text)) add('L2', h.code, 'error', 'The text has an absolute or web link; Module 2 links point to leaves in the dossier.');
   }
   // the dossier-level checks
+  findings.push(...cesFindings(project, doc));
   const all = { ...docs, [doc.code]: doc };
   for (const f of coverage(project, all)) if (f.doc === doc.code) findings.push(f);
   if (doc.code === '2.5') {

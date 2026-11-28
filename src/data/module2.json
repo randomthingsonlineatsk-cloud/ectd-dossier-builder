@@ -30,6 +30,15 @@
      "required": true
     },
     {
+     "code": "2.3.SIM",
+     "title": "Comparability with the reference product",
+     "guide": "For a biosimilar, the QOS leads with the comparative analytical assessment: the quality attributes ranked by criticality, the similarity range from the reference lots, the result for each, and an explanation for any attribute outside its range and why it does not matter clinically.",
+     "required": true,
+     "onlyFor": [
+      "biosimilar-mab"
+     ]
+    },
+    {
      "code": "2.3.S.1",
      "title": "S.1 General Information",
      "guide": "Nomenclature, structure (with formula and molecular weight) and the general properties that matter for the product: solubility, polymorphism, pKa.",
@@ -150,7 +159,327 @@
      "guide": "Information the region asks for, such as executed batch records in the US or the medical device for a combination product in the EU.",
      "required": false
     }
-   ]
+   ],
+   "qbr": {
+    "label": "FDA Office of Generic Drugs QbR Quality Overall Summary outline (FDA page, content current as of 22 May 2018)",
+    "headings": [
+     {
+      "code": "2.3.intro",
+      "title": "Introduction",
+      "guide": "The product, the RLD it refers to, and the strengths.",
+      "required": true
+     },
+     {
+      "code": "2.3.S.1",
+      "title": "2.3.S.1 General Information",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "What are the nomenclature, molecular structure, molecular formula and molecular weight?",
+        "keys": "formula|molecular weight|structure"
+       },
+       {
+        "q": "What are the physicochemical properties, such as pKa, polymorphism, solubility, hygroscopicity, melting point and partition coefficient?",
+        "keys": "pKa|polymorph|solubility|hygroscop|melting|partition"
+       }
+      ]
+     },
+     {
+      "code": "2.3.S.2",
+      "title": "2.3.S.2 Manufacture",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "Who manufactures the drug substance?",
+        "keys": "manufactur|made by|DMF"
+       },
+       {
+        "q": "How do the processes and controls ensure consistent production?",
+        "keys": "process|control|consisten"
+       }
+      ]
+     },
+     {
+      "code": "2.3.S.3",
+      "title": "2.3.S.3 Characterization",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "How was the structure elucidated and characterised?",
+        "keys": "elucidat|characteri|NMR|spectr"
+       },
+       {
+        "q": "How were the impurities identified and characterised?",
+        "keys": "impurit"
+       }
+      ]
+     },
+     {
+      "code": "2.3.S.4",
+      "title": "2.3.S.4 Control of Drug Substance",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "Does the specification cover the critical attributes?",
+        "keys": "specification|attribute"
+       },
+       {
+        "q": "Are the analytical methods suitable and validated?",
+        "keys": "method|validat"
+       },
+       {
+        "q": "What is the justification for the acceptance criteria?",
+        "keys": "justif|acceptance criteri|limit"
+       }
+      ]
+     },
+     {
+      "code": "2.3.S.5",
+      "title": "2.3.S.5 Reference Standards",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "How were the primary reference standards certified?",
+        "keys": "reference standard|certif"
+       }
+      ]
+     },
+     {
+      "code": "2.3.S.6",
+      "title": "2.3.S.6 Container Closure System",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "What container closure system is used to package and store the drug substance?",
+        "keys": "container|drum|bag|packag"
+       }
+      ]
+     },
+     {
+      "code": "2.3.S.7",
+      "title": "2.3.S.7 Stability",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "Which stability studies support the retest or expiry date and the storage conditions?",
+        "keys": "stability|retest|re-test"
+       }
+      ]
+     },
+     {
+      "code": "2.3.P.1",
+      "title": "2.3.P.1 Description and Composition of the Drug Product",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "What are the components and composition of the final product, and what is the function of each excipient?",
+        "keys": "composition|excipient|function"
+       },
+       {
+        "q": "Does any excipient exceed the IIG limit for this route?",
+        "keys": "IIG|Inactive Ingredient Database|inactive ingredient (limit|level)"
+       },
+       {
+        "q": "Do the differences between this formulation and the RLD raise any concern about therapeutic equivalence?",
+        "keys": "RLD|reference listed|Corvenza"
+       }
+      ]
+     },
+     {
+      "code": "2.3.P.2.1.1",
+      "title": "2.3.P.2.1.1 Pharmaceutical Development: Drug Substance",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "Which properties of the drug substance affect development, manufacture or performance?",
+        "keys": "propert|particle|solubil|polymorph"
+       }
+      ]
+     },
+     {
+      "code": "2.3.P.2.1.2",
+      "title": "2.3.P.2.1.2 Pharmaceutical Development: Excipients",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "What evidence shows the excipients are compatible with the drug substance?",
+        "keys": "compatib"
+       }
+      ]
+     },
+     {
+      "code": "2.3.P.2.2",
+      "title": "2.3.P.2.2 Pharmaceutical Development: Drug Product",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "What attributes does the product need, and how does its design achieve them?",
+        "keys": "attribut|design|target"
+       },
+       {
+        "q": "Were alternative formulations investigated?",
+        "keys": "alternative|investigat|trial formulation"
+       },
+       {
+        "q": "How were the excipients and their grades selected?",
+        "keys": "grade|select"
+       },
+       {
+        "q": "How was the final formulation optimised?",
+        "keys": "optimi"
+       }
+      ]
+     },
+     {
+      "code": "2.3.P.2.3",
+      "title": "2.3.P.2.3 Pharmaceutical Development: Manufacturing Process",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": false,
+      "questions": [
+       {
+        "q": "Why was this process selected?",
+        "keys": "select|chose"
+       },
+       {
+        "q": "How are the critical process parameters identified, monitored and controlled?",
+        "keys": "critical process parameter|CPP|monitor|control"
+       },
+       {
+        "q": "What scale-up experience is there?",
+        "keys": "scale"
+       }
+      ],
+      "note": "For narrow therapeutic index drugs and dosage forms that are not simple."
+     },
+     {
+      "code": "2.3.P.2.4",
+      "title": "2.3.P.2.4 Pharmaceutical Development: Container Closure System",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "Which container closure attributes are needed for the product to perform?",
+        "keys": "container|moisture|protect|closure"
+       }
+      ]
+     },
+     {
+      "code": "2.3.P.3",
+      "title": "2.3.P.3 Manufacture",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "Who manufactures the drug product?",
+        "keys": "manufactur|made at|site"
+       },
+       {
+        "q": "What are the unit operations?",
+        "keys": "granulation|blend|compress|coat|unit operation"
+       },
+       {
+        "q": "Does the batch formula match the composition, and was the exhibit batch reconciled?",
+        "keys": "batch formula|reconcil"
+       },
+       {
+        "q": "What are the in-process controls?",
+        "keys": "in-process"
+       },
+       {
+        "q": "How do the commercial and exhibit batch sizes and equipment compare?",
+        "keys": "commercial|exhibit batch|batch size|equipment"
+       }
+      ]
+     },
+     {
+      "code": "2.3.P.4",
+      "title": "2.3.P.4 Control of Excipients",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "Are the excipient specifications suitable for their function?",
+        "keys": "specification|compendial|USP|Ph\\. ?Eur|NF"
+       }
+      ]
+     },
+     {
+      "code": "2.3.P.5",
+      "title": "2.3.P.5 Control of Drug Product",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "Does the specification cover the critical attributes?",
+        "keys": "specification|attribute"
+       },
+       {
+        "q": "Are the analytical methods suitable and validated?",
+        "keys": "method|validat"
+       },
+       {
+        "q": "What is the justification for the acceptance criteria?",
+        "keys": "justif|acceptance criteri|limit"
+       }
+      ]
+     },
+     {
+      "code": "2.3.P.6",
+      "title": "2.3.P.6 Reference Standards and Materials",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "How were the primary reference standards certified?",
+        "keys": "reference standard|certif"
+       }
+      ]
+     },
+     {
+      "code": "2.3.P.7",
+      "title": "2.3.P.7 Container Closure System",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "What container closure system is proposed, and is it qualified as safe for the dosage form?",
+        "keys": "container|bottle|blister|qualif|safe"
+       }
+      ]
+     },
+     {
+      "code": "2.3.P.8",
+      "title": "2.3.P.8 Stability",
+      "guide": "Answer each question in turn, with the values linked to Module 3.",
+      "required": true,
+      "questions": [
+       {
+        "q": "What are the stability specifications, and why do any acceptance criteria differ from release?",
+        "keys": "stability specification|differ|release|same"
+       },
+       {
+        "q": "Which studies support the shelf life and storage conditions?",
+        "keys": "shelf life|storage|stability"
+       },
+       {
+        "q": "What is the post-approval stability protocol?",
+        "keys": "post-approval|commitment|protocol"
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "code": "2.4",
@@ -194,7 +523,10 @@
      "guide": "The published references cited in 2.4, as in 4.3.",
      "required": false
     }
-   ]
+   ],
+   "targetPagesBy": {
+    "biosimilar-mab": 5
+   }
   },
   {
    "code": "2.5",
@@ -224,13 +556,23 @@
      "code": "2.5.4",
      "title": "2.5.4 Overview of Efficacy",
      "guide": "Interpret the efficacy evidence: the design of the pivotal studies, the endpoints, the results with their size and precision, how robust they are, and their limits.",
-     "required": true
+     "required": true,
+     "guideBiosimilar": "For a biosimilar: the totality of the evidence, in order: analytical similarity, then PK, then immunogenicity, then any comparative efficacy study. Without a comparative efficacy study, explain why the analytical, PK and immunogenicity data leave no residual uncertainty that a clinical study would resolve."
     },
     {
      "code": "2.5.5",
      "title": "2.5.5 Overview of Safety",
      "guide": "Interpret the safety data: the exposure, the common and serious adverse events, events of special interest, and what is still unknown.",
      "required": true
+    },
+    {
+     "code": "2.5.IN",
+     "title": "India: the local clinical trial or its waiver",
+     "guide": "For India: whether a local clinical trial was done, or why it should be waived under Rule 101 of the New Drugs and Clinical Trials Rules, 2019 (the DCGI order of 7 August 2024 names the US, the UK, Japan, Australia, Canada and the EU, and five categories of new drug). Say where the product is approved, which category applies, and how the data apply to Indian patients (ICH E5). To confirm against the CDSCO pages.",
+     "required": true,
+     "regions": [
+      "IN"
+     ]
     },
     {
      "code": "2.5.6.1",

@@ -1094,6 +1094,22 @@
    "title": "Pooled analyses are justified",
    "explain": "A pooled analysis used in Module 2 needs a reason for each study it pools, and an explanation of any difference in design, population, control or results between them.",
    "fix": "Open the pooling workspace in the Module 2 tab and justify each study, or leave out the one that does not belong."
+  },
+  {
+   "id": "M2-12",
+   "family": "Module 2",
+   "severity": "High",
+   "title": "EU: each overview has a current signed expert declaration",
+   "explain": "In the EU the quality, nonclinical and clinical overviews are the experts' reports. Module 1.4 must hold each expert's signed information, naming the overview and the version they reviewed. A declaration that names an older version is out of date.",
+   "fix": "In the Module 2 tab, have the expert review and sign the current overview; the declaration is placed in 1.4.1, 1.4.2 or 1.4.3."
+  },
+  {
+   "id": "M2-13",
+   "family": "Module 2",
+   "severity": "Medium",
+   "title": "The expert fits the area and declares their relationship",
+   "explain": "Each expert must have qualifications for the area they sign for, and must state their relationship to the applicant (employee, consultant or independent).",
+   "fix": "Assign an expert qualified for the area, with the relationship stated, and sign again."
   }
  ],
  "required": {

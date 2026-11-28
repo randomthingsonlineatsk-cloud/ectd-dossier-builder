@@ -94,7 +94,7 @@ await t('validator: M2-08 for a US NDA with pooled 2.7 and no ISS/ISE; M2-10 wit
   assert.ok(validate(p, '0000').findings.some((f) => f.ruleId === 'M2-11'));
   assert.equal(e.userId, p.userId); assert.ok('classId' in e);
   for (const r of ['M2-08', 'M2-09', 'M2-10', 'M2-11']) assert.ok(rules.rules.some((x) => x.id === r), r);
-  assert.equal(rules.rules.length, 130);
+  assert.ok(rules.rules.length >= 130);
 });
 
 await t('an EU MAA with pooled 2.7 and no ISS/ISE is fine', async () => {

@@ -3359,6 +3359,358 @@
      "label": "Quiz answered correctly"
     }
    ]
+  },
+  {
+   "id": 33,
+   "phase": 6,
+   "module2": true,
+   "region": "US",
+   "regionCode": "US",
+   "version": "3.2.2",
+   "productId": "generic-tablet",
+   "appType": "anda",
+   "title": "Module 2: write the QbR QOS for Talmisartan tablets",
+   "minutes": {
+    "standard": 50,
+    "expert": 35
+   },
+   "brief": "Ashvale Generics' ANDA for Talmisartan Tablets needs its Quality Overall Summary in the question-based review (QbR) format. The drug substance answers are drafted. Answer every QbR question for the drug product (2.3.P), with the values linked to Module 3, place the QOS in 2.3 and publish.",
+   "quiz": [
+    {
+     "id": "m33qbr",
+     "q": "What is the QbR QOS?",
+     "options": [
+      "A free-text summary in any order",
+      "A QOS that answers FDA's published questions under each 2.3.S and 2.3.P heading",
+      "A form in Module 1",
+      "The bioequivalence report"
+     ],
+     "answer": 1,
+     "why": "FDA's Office of Generic Drugs published a QbR outline: the QOS answers its questions under each CTD heading, so reviewers find the answers in a set place."
+    },
+    {
+     "id": "m33iig",
+     "q": "What does the question about the IIG ask?",
+     "options": [
+      "Whether the tablets are imported",
+      "Whether any excipient exceeds the level in FDA's Inactive Ingredient Database for the route",
+      "Whether the drug substance is generic",
+      "How many batches were made"
+     ],
+     "answer": 1,
+     "why": "The IIG (now the Inactive Ingredient Database) lists excipient levels in approved products; a higher level needs justification."
+    },
+    {
+     "id": "m33rld",
+     "q": "Why does 2.3.P.1 compare the formulation with the RLD?",
+     "options": [
+      "To copy the RLD's label",
+      "To show that any difference in inactive ingredients raises no concern about therapeutic equivalence",
+      "It is not needed",
+      "To set the price"
+     ],
+     "answer": 1,
+     "why": "A generic may differ in inactive ingredients; the QOS says why the differences do not affect equivalence."
+    }
+   ],
+   "steps": [
+    "Open the Module 2 tab: 2.3 is in the QbR format, with the questions under each heading.",
+    "Answer each 2.3.P question; insert each value from its Module 3 source.",
+    "Clear every unanswered question and claim error, place the QOS in 2.3 of sequence 0000, answer the quiz, validate and publish."
+   ],
+   "hints": [
+    "Each heading shows its questions; the checker names any question still unanswered.",
+    "2.3.P.2.3 is needed only for narrow therapeutic index drugs and dosage forms that are not simple."
+   ],
+   "checks": [
+    {
+     "id": "answered",
+     "label": "Every QbR question answered"
+    },
+    {
+     "id": "noErrors",
+     "label": "No claim errors"
+    },
+    {
+     "id": "linked",
+     "label": "At least eight values linked to Module 3"
+    },
+    {
+     "id": "placed",
+     "label": "Placed in 2.3 of sequence 0000"
+    },
+    {
+     "id": "published",
+     "label": "Sequence 0000 published"
+    },
+    {
+     "id": "quiz",
+     "label": "Quiz answered correctly"
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "phase": 6,
+   "module2": true,
+   "region": "US",
+   "regionCode": "US",
+   "version": "3.2.2",
+   "productId": "biosimilar-mab",
+   "appType": "bla-351k",
+   "title": "Module 2: Selvanta's 2.3 and 2.5 without a comparative efficacy study",
+   "minutes": {
+    "standard": 55,
+    "expert": 40
+   },
+   "brief": "Brightmere has decided to file Selvanta without its comparative efficacy study, as recent FDA and EMA thinking allows when the analytical and PK data are strong enough. Write the comparability section that the QOS now leads with, and rewrite 2.5 so it rests on analytical similarity, PK and immunogenicity, with nothing taken from BMB-301. Place 2.3 and 2.5 and publish.",
+   "quiz": [
+    {
+     "id": "m34order",
+     "q": "In what order does a biosimilar 2.5 present the totality of the evidence?",
+     "options": [
+      "Efficacy first",
+      "Analytical similarity, then PK, then immunogenicity, then any comparative efficacy study",
+      "Safety only",
+      "Literature only"
+     ],
+     "answer": 1,
+     "why": "The evidence builds from the most sensitive comparison, the analytical one."
+    },
+    {
+     "id": "m34range",
+     "q": "An attribute is outside its similarity range. What does 2.3 do?",
+     "options": [
+      "Leaves it out",
+      "Says so, explains the cause, and why it does not matter clinically",
+      "Says all attributes are within range",
+      "Changes the range"
+     ],
+     "answer": 1,
+     "why": "Every difference must be reported and justified."
+    },
+    {
+     "id": "m34ces",
+     "q": "When can a comparative efficacy study be left out?",
+     "options": [
+      "Never",
+      "When the analytical, PK and immunogenicity data leave no residual uncertainty that it would resolve",
+      "Always",
+      "Only for generics"
+     ],
+     "answer": 1,
+     "why": "EMA's reflection paper and FDA's draft guidance accept this when the comparative analytical and PK data are enough."
+    }
+   ],
+   "steps": [
+    "Open the Module 2 tab and choose 2.3: write \"Comparability with the reference product\", with the ranges and results inserted from 3.2.R.",
+    "Choose 2.5: the switch shows the dossier is built without the comparative efficacy study. Rewrite 2.5.4 and 2.5.5, and the benefits and risks table, without BMB-301.",
+    "Place 2.3 and 2.5 in sequence 0000, answer the quiz, validate and publish."
+   ],
+   "hints": [
+    "Every high-criticality attribute must be discussed.",
+    "One attribute is outside its range."
+   ],
+   "checks": [
+    {
+     "id": "comparability",
+     "label": "Comparability section written, every attribute right, at least four values linked"
+    },
+    {
+     "id": "qos",
+     "label": "2.3 without claim errors"
+    },
+    {
+     "id": "noCes",
+     "label": "2.5 does not rely on the comparative efficacy study and justifies its absence"
+    },
+    {
+     "id": "cover",
+     "label": "2.5 without claim errors"
+    },
+    {
+     "id": "placed",
+     "label": "2.3 and 2.5 placed in sequence 0000"
+    },
+    {
+     "id": "published",
+     "label": "Sequence 0000 published"
+    },
+    {
+     "id": "quiz",
+     "label": "Quiz answered correctly"
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "phase": 6,
+   "module2": true,
+   "region": "EU",
+   "version": "3.2.2",
+   "productId": "nce-tablet",
+   "appType": "maa",
+   "title": "Module 2: get the EU expert sign-off for 2.3, 2.4 and 2.5",
+   "minutes": {
+    "standard": 40,
+    "expert": 25
+   },
+   "brief": "Ostrevia's MAA has its quality, nonclinical and clinical overviews placed, but the experts have not all signed. The nonclinical declaration was signed by the wrong expert, the clinical overview still has a claim error, and the quality overview has no declaration. Get a qualified expert to sign each current overview, so 1.4.1, 1.4.2 and 1.4.3 are right, and publish.",
+   "quiz": [
+    {
+     "id": "m35why",
+     "q": "Why does an EU dossier need expert declarations in Module 1.4?",
+     "options": [
+      "They are optional",
+      "In the EU the overviews are the experts' reports, and each expert signs to say they did the work Directive 2001/83/EC requires",
+      "For the US only",
+      "To list the authors of every study"
+     ],
+     "answer": 1,
+     "why": "Directive 2001/83/EC, Annex I, asks for the experts' information and declarations in 1.4."
+    },
+    {
+     "id": "m35rel",
+     "q": "What must the expert state besides their qualifications?",
+     "options": [
+      "Their salary",
+      "Their relationship to the applicant",
+      "Their nationality",
+      "Nothing"
+     ],
+     "answer": 1,
+     "why": "The declaration states whether the expert is an employee, a consultant or independent."
+    },
+    {
+     "id": "m35ver",
+     "q": "The clinical overview is replaced in a later sequence. What about the declaration?",
+     "options": [
+      "It stays valid",
+      "It is out of date: the expert must sign for the new version",
+      "It moves to 2.5",
+      "It is deleted with nothing in its place"
+     ],
+     "answer": 1,
+     "why": "A declaration names the version the expert reviewed."
+    }
+   ],
+   "steps": [
+    "Open the Module 2 tab and go to Expert sign-off.",
+    "Fix the claim error in 2.5 and place it again.",
+    "Have a qualified expert sign each overview: quality, nonclinical and clinical.",
+    "Answer the quiz, validate and publish."
+   ],
+   "hints": [
+    "An expert cannot sign while the overview has claim errors.",
+    "Check each expert's qualifications against the area."
+   ],
+   "checks": [
+    {
+     "id": "signed",
+     "label": "A current declaration for 2.3, 2.4 and 2.5"
+    },
+    {
+     "id": "qualified",
+     "label": "Each expert qualified for the area, with the relationship declared"
+    },
+    {
+     "id": "clean",
+     "label": "2.5 without claim errors"
+    },
+    {
+     "id": "published",
+     "label": "Sequence 0000 published"
+    },
+    {
+     "id": "quiz",
+     "label": "Quiz answered correctly"
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "phase": 6,
+   "module2": true,
+   "region": "India",
+   "regionCode": "IN",
+   "version": "CTD",
+   "productId": "nce-tablet",
+   "appType": "nda",
+   "title": "Module 2: India, the case for the local trial waiver",
+   "minutes": {
+    "standard": 35,
+    "expert": 25
+   },
+   "brief": "Ostrevia's application to CDSCO needs the India section of 2.5: whether a local clinical trial is needed, or why it should be waived. Write it against Rule 101 of the New Drugs and Clinical Trials Rules, 2019, place 2.5 and publish.",
+   "quiz": [
+    {
+     "id": "m37rule",
+     "q": "Under which rule can the DCGI waive a local clinical trial?",
+     "options": [
+      "Rule 101 of the New Drugs and Clinical Trials Rules, 2019",
+      "Schedule M",
+      "Rule 122 of the Drugs and Cosmetics Rules only",
+      "There is no such rule"
+     ],
+     "answer": 0,
+     "why": "Rule 101 lets the DCGI name countries whose approvals can support a waiver; an order of 7 August 2024 named the US, the UK, Japan, Australia, Canada and the EU."
+    },
+    {
+     "id": "m37cat",
+     "q": "Which is one of the five categories in the 2024 order?",
+     "options": [
+      "Any new drug for a common disease",
+      "New drugs with a significant therapeutic advance over the current standard of care",
+      "Generics",
+      "Cosmetics"
+     ],
+     "answer": 1,
+     "why": "The others are orphan drugs for rare diseases, gene and cellular therapy products, drugs for pandemic situations and for special defence purposes."
+    },
+    {
+     "id": "m37e5",
+     "q": "Which ICH guideline covers ethnic factors in applying foreign data?",
+     "options": [
+      "ICH E5",
+      "ICH Q1A",
+      "ICH M4Q",
+      "ICH S7A"
+     ],
+     "answer": 0,
+     "why": "ICH E5 sets how to judge whether foreign clinical data apply to a new population."
+    }
+   ],
+   "steps": [
+    "Open the Module 2 tab and choose 2.5: the India heading is under 2.5.5.",
+    "Write it: where Ostrevia is approved, which waiver category applies and why, and how the data apply to Indian patients.",
+    "Place 2.5 in sequence 0000, answer the quiz, validate and publish."
+   ],
+   "hints": [
+    "Chronic hand eczema is not a rare disease.",
+    "The CDSCO pages are marked to confirm in the app."
+   ],
+   "checks": [
+    {
+     "id": "india",
+     "label": "India section complete: approval, waiver category, Indian patients"
+    },
+    {
+     "id": "noErrors",
+     "label": "2.5 without claim errors"
+    },
+    {
+     "id": "placed",
+     "label": "Placed in 2.5 of sequence 0000"
+    },
+    {
+     "id": "published",
+     "label": "Sequence 0000 published"
+    },
+    {
+     "id": "quiz",
+     "label": "Quiz answered correctly"
+    }
+   ]
   }
  ]
 }

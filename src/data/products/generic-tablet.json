@@ -489,5 +489,313 @@
    "bookmarks": 14,
    "study": "AGL-BMV-01"
   }
- ]
+ ],
+ "m2sources": [
+  {
+   "id": "prod-name",
+   "leaf": "3.2.P.1",
+   "dest": "Description",
+   "label": "Proprietary name",
+   "value": "Talmisartan Tablets",
+   "type": "name",
+   "scope": "2.",
+   "near": [
+    "Talmisartan Tablets"
+   ]
+  },
+  {
+   "id": "prod-strengths",
+   "leaf": "3.2.P.1",
+   "dest": "Description",
+   "label": "Strengths",
+   "value": "20 mg and 40 mg",
+   "type": "strengths",
+   "scope": "2.",
+   "near": [
+    "strength",
+    "mg"
+   ],
+   "fact": "strengths"
+  },
+  {
+   "id": "s-mfr",
+   "leaf": "3.2.S.2.1",
+   "dest": "Manufacturer(s)",
+   "label": "Drug substance manufacturer",
+   "value": "Brindell Organics Pvt. Ltd., Example District, India",
+   "type": "company",
+   "scope": "2.3.S",
+   "near": [
+    "manufactur",
+    "made by",
+    "supplied by",
+    "DMF"
+   ],
+   "fact": "dsManufacturer"
+  },
+  {
+   "id": "s-assay",
+   "leaf": "3.2.S.4.1",
+   "dest": "Specification",
+   "label": "Drug substance assay",
+   "value": "98.0–102.0%",
+   "type": "range",
+   "scope": "2.3.S",
+   "near": [
+    "assay"
+   ]
+  },
+  {
+   "id": "s-imp-total",
+   "leaf": "3.2.S.4.1",
+   "dest": "Specification",
+   "label": "Total impurities",
+   "value": "NMT 0.5%",
+   "type": "nmt",
+   "scope": "2.3.S",
+   "near": [
+    "total impurit"
+   ]
+  },
+  {
+   "id": "s-psd",
+   "leaf": "3.2.S.4.1",
+   "dest": "Specification",
+   "label": "Particle size (d90)",
+   "value": "NMT 50 µm",
+   "type": "um",
+   "scope": "2.3.S",
+   "near": [
+    "particle size",
+    "d90"
+   ]
+  },
+  {
+   "id": "s-retest",
+   "leaf": "3.2.S.7.1",
+   "dest": "Stability Summary",
+   "label": "Retest period",
+   "value": "36 months",
+   "type": "months",
+   "scope": "2.3.S",
+   "near": [
+    "retest",
+    "re-test"
+   ]
+  },
+  {
+   "id": "p-excip",
+   "leaf": "3.2.P.1",
+   "dest": "Composition",
+   "label": "Excipients",
+   "value": "lactose monohydrate, maize starch, povidone, magnesium stearate",
+   "type": "excipients",
+   "scope": "2.3.P",
+   "near": [
+    "excipient",
+    "composition",
+    "contains",
+    "inactive ingredient"
+   ],
+   "fact": "excipients"
+  },
+  {
+   "id": "p-mfr",
+   "leaf": "3.2.P.3.1",
+   "dest": "Manufacturer(s)",
+   "label": "Drug product manufacturer",
+   "value": "Ashvale Generics Ltd., Unit II, Example Town, India",
+   "type": "company",
+   "scope": "2.3.P",
+   "near": [
+    "manufactur",
+    "made at",
+    "site"
+   ],
+   "fact": "dpManufacturer"
+  },
+  {
+   "id": "p-process",
+   "leaf": "3.2.P.3.3",
+   "dest": "Manufacturing Process",
+   "label": "Manufacturing process",
+   "value": "wet granulation",
+   "type": "process",
+   "scope": "2.3.P",
+   "near": [
+    "granulation",
+    "process",
+    "compress"
+   ]
+  },
+  {
+   "id": "p-batchsize",
+   "leaf": "3.2.P.3.2",
+   "dest": "Batch Formula",
+   "label": "Exhibit batch size",
+   "value": "100,000 tablets",
+   "type": "count",
+   "scope": "2.3.P",
+   "near": [
+    "batch size",
+    "exhibit batch"
+   ]
+  },
+  {
+   "id": "p-assay",
+   "leaf": "3.2.P.5.1",
+   "dest": "Specification",
+   "label": "Drug product assay",
+   "value": "95.0–105.0%",
+   "type": "range",
+   "scope": "2.3.P",
+   "near": [
+    "assay"
+   ],
+   "fact": "assay"
+  },
+  {
+   "id": "p-diss",
+   "leaf": "3.2.P.5.1",
+   "dest": "Specification",
+   "label": "Dissolution",
+   "value": "Q = 80% in 30 minutes",
+   "type": "q",
+   "scope": "2.3.P",
+   "near": [
+    "dissolution"
+   ],
+   "fact": "dissolution"
+  },
+  {
+   "id": "p-deg-total",
+   "leaf": "3.2.P.5.1",
+   "dest": "Specification",
+   "label": "Total degradation products",
+   "value": "NMT 1.0%",
+   "type": "nmt",
+   "scope": "2.3.P",
+   "near": [
+    "total degradation",
+    "degradation products"
+   ]
+  },
+  {
+   "id": "p-batches",
+   "leaf": "3.2.P.5.4",
+   "dest": "Batch Analyses",
+   "label": "Exhibit batches",
+   "value": "AGT-2301, AGT-2302",
+   "type": "batches",
+   "scope": "2.3.P",
+   "near": [
+    "batch"
+   ]
+  },
+  {
+   "id": "p-container",
+   "leaf": "3.2.P.7",
+   "dest": "Container Closure System",
+   "label": "Container closure",
+   "value": "high-density polyethylene bottles",
+   "type": "container",
+   "scope": "2.3.P",
+   "near": [
+    "bottle",
+    "blister",
+    "container",
+    "pack"
+   ]
+  },
+  {
+   "id": "p-stab-acc",
+   "leaf": "3.2.P.8.1",
+   "dest": "Stability Summary",
+   "label": "Accelerated condition",
+   "value": "40°C/75% RH",
+   "type": "rh",
+   "scope": "2.3.P.8",
+   "near": [
+    "accelerated"
+   ]
+  },
+  {
+   "id": "p-shelf",
+   "leaf": "3.2.P.8.1",
+   "dest": "Stability Summary",
+   "label": "Shelf life",
+   "value": "24 months",
+   "type": "months",
+   "scope": "2.3.P.8",
+   "near": [
+    "shelf life",
+    "expiry",
+    "expiration"
+   ],
+   "fact": "shelfLife"
+  },
+  {
+   "id": "p-storage",
+   "leaf": "3.2.P.8.1",
+   "dest": "Stability Summary",
+   "label": "Storage",
+   "value": "20°C to 25°C",
+   "type": "temp",
+   "scope": "2.3.P",
+   "near": [
+    "store",
+    "storage"
+   ],
+   "fact": "storage"
+  }
+ ],
+ "keyResults": {
+  "AGL-BE-101": {
+   "design": "Single-dose, two-period crossover, fasting, 40 mg",
+   "subjects": "36",
+   "results": [
+    {
+     "id": "cmax",
+     "label": "Cmax geometric mean ratio (90% CI)",
+     "value": "97.42% (91.18–104.09%)"
+    },
+    {
+     "id": "auct",
+     "label": "AUC0-t geometric mean ratio (90% CI)",
+     "value": "99.10% (95.63–102.70%)"
+    },
+    {
+     "id": "auci",
+     "label": "AUC0-inf geometric mean ratio (90% CI)",
+     "value": "99.35% (95.92–102.90%)"
+    }
+   ]
+  },
+  "AGL-BE-102": {
+   "design": "Single-dose, two-period crossover, fed, 40 mg",
+   "subjects": "30",
+   "results": [
+    {
+     "id": "cmax",
+     "label": "Cmax geometric mean ratio (90% CI)",
+     "value": "94.86% (86.51–104.02%)"
+    },
+    {
+     "id": "auct",
+     "label": "AUC0-t geometric mean ratio (90% CI)",
+     "value": "98.21% (93.80–102.83%)"
+    },
+    {
+     "id": "auci",
+     "label": "AUC0-inf geometric mean ratio (90% CI)",
+     "value": "98.47% (94.12–103.02%)"
+    }
+   ]
+  }
+ },
+ "biowaiver": {
+  "strength": "20 mg",
+  "basis": "proportionally similar formulation; similar dissolution in pH 1.2, 4.5 and 6.8 media",
+  "f2": "68"
+ }
 }

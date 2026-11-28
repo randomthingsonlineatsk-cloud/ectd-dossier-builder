@@ -18,7 +18,9 @@ export function studyData(project, id) {
 }
 export function productStudies(project) {
   const prod = PRODUCTS[project.productId];
-  return Object.entries(prod?.studies ?? {}).map(([id, title]) => ({ id, title, data: studyData(project, id) }));
+  // A biosimilar built without its comparative efficacy study leaves that study out of the dossier.
+  const skip = project.module2?.settings?.noCes ? prod?.cesStudy : null;
+  return Object.entries(prod?.studies ?? {}).filter(([id]) => id !== skip).map(([id, title]) => ({ id, title, data: studyData(project, id) }));
 }
 /** The Module 5 leaf that holds a study's report. */
 export function studyLeaf(project, id) {
@@ -41,8 +43,15 @@ const NUM = /<?-?\d+(?:\.\d+)?/g;
 export function clinicalSources(project) {
   const out = [];
   for (const s of productStudies(project)) {
-    const d = s.data; if (!d) continue;
+    const d = s.data;
     const leaf = studyLeaf(project, s.id);
+    const k = keyResultsOf(project, s.id);
+    if (!d && k) {
+      const add = (id, label, value) => out.push({ id: `${s.id}.k.${id}`, study: s.id, output: 'key', leaf, dest: 'Key results', label, value: String(value), kind: 'result', scope: '2.' });
+      add('subjects', 'Subjects', k.subjects); add('design', 'Design', k.design);
+      for (const r of k.results) add(r.id, r.label, r.value);
+    }
+    if (!d) continue;
     for (const o of d.outputs) {
       if (!o.display) continue;
       const dest = o.title.replace(/:.*/, '');
@@ -60,13 +69,17 @@ export function clinicalSources(project) {
     (p?.arms ?? []).forEach((a, i) => add(`arm${i + 1}`, `Arm ${i + 1}`, a.name));
     (p?.endpoints ?? []).filter((e) => e.level === 'Primary').forEach((e, i) => add(`primary${i ? i + 1 : ''}`, 'Primary endpoint', e.text));
   }
+  const bw = PRODUCTS[project.productId]?.biowaiver;
+  if (bw) for (const [k, label] of [['strength', 'Strength waived'], ['f2', 'f2 similarity factor'], ['basis', 'Basis for the biowaiver']]) out.push({ id: `biowaiver.${k}`, study: 'Biowaiver', output: 'bw', leaf: '3.2.P.2', dest: 'Biowaiver request', label, value: bw[k], kind: 'result', scope: '2.' });
   return out;
 }
 const norm = (n) => { const x = Number(String(n).replace('<', '')); return Number.isFinite(x) ? String(x) : n; };
+/** Key results of a study the builder has no outputs for (bioequivalence, biosimilar PK), from the product file. */
+export const keyResultsOf = (project, id) => PRODUCTS[project.productId]?.keyResults?.[id] ?? null;
 export function numbersOf(project, id) {
   const d = studyData(project, id); const set = new Set();
-  if (!d) return set;
   const add = (t) => { for (const m of String(t).matchAll(NUM)) { set.add(m[0]); set.add(norm(m[0])); set.add(norm(m[0].replace('-', ''))); } };
+  if (!d) { const k = keyResultsOf(project, id); if (k) { add(k.design); add(k.subjects); for (const r of k.results) { add(r.value); add(r.label); } } return set; }
   for (const o of d.outputs) if (o.display) { o.display.head.forEach(add); for (const r of o.display.rows) { add(r.label); r.cells.forEach((c) => add(c.text)); } }
   const f = d.protocol?.facts ?? {};
   for (const k of ['participants', 'perArm', 'treatmentWeeks', 'followUpWeeks', 'participationWeeks', 'ageMin', 'ageMax', 'dropoutPct']) if (f[k] != null) add(f[k]);
@@ -171,7 +184,9 @@ export function importProtocol(project, name, text) {
 
 // ---------------------------------------------------------------- the clinical checks
 const SENT = /(?<=[.;!?])\s+(?=[A-Z(])|\n+/;
-const DESIGN = /^(?:0|1|2|3|4|5|10|25|65|75|95|100|2024|2025|2026|2027)$/;
+// Numbers that are design constants or regulatory limits, not results: the bioequivalence limits
+// (80.00–125.00%) and the 90% and 95% confidence levels among them.
+const DESIGN = /^(?:0|1|2|3|4|5|10|25|65|75|80|80\.00|90|95|100|125|125\.00|2024|2025|2026|2027)$/;
 export function clinicalFindings(project, code, headingCode, plain, extra = new Set()) {
   const f = [];
   const names = studyNames(project);
@@ -179,10 +194,13 @@ export function clinicalFindings(project, code, headingCode, plain, extra = new 
   const headStudy = headingCode.startsWith('2.7.6.') ? headingCode.slice(6) : null;
   for (const sen of plain.split(SENT).map((x) => x.trim()).filter(Boolean)) {
     const ids = headStudy ? [headStudy] : studiesIn(sen);
-    const withData = ids.filter((i) => studyData(project, i));
+    const withData = ids.filter((i) => studyData(project, i) || keyResultsOf(project, i));
+    // C15: a bioequivalence claim needs every 90% confidence interval within 80.00–125.00%.
+    if (/bioequivalen|\bequivalent\b/i.test(sen)) for (const m of sen.matchAll(/(\d+(?:\.\d+)?)\s*%?\s*(?:–|-|to)\s*(\d+(?:\.\d+)?)\s*%/g)) { const lo = Number(m[1]), hi = Number(m[2]); if (lo > 50 && (lo < 80 || hi > 125)) f.push({ code: 'C15', heading: headingCode, severity: 'error', message: `A 90% CI of ${m[1]}–${m[2]}% is outside 80.00–125.00%, so it cannot support bioequivalence.`, said: m[0] }); }
     const pool = new Set([...withData.flatMap((i) => [...numbersOf(project, i)]), ...extra]);
     // C4 design facts: duration, doses and planned size
     for (const i of withData) {
+      if (!studyData(project, i)) continue;
       const p = studyData(project, i).protocol, fx = p?.facts ?? {};
       for (const m of sen.matchAll(/(\d+)[- ]weeks?\b/gi)) if (![fx.treatmentWeeks, fx.followUpWeeks, fx.participationWeeks].map(String).includes(m[1])) f.push({ code: 'C4', heading: headingCode, severity: 'error', message: `${i}: "${m[0]}" does not match the protocol (${fx.treatmentWeeks} weeks of treatment).`, said: m[0] });
       const doses = [...(p?.arms ?? []).map((a) => a.name), ...(p?.interventions ?? [])].flatMap((a) => [...a.matchAll(/(\d+(?:\.\d+)?)\s*mg/g)].map((x) => x[1]));
@@ -201,6 +219,7 @@ export function clinicalFindings(project, code, headingCode, plain, extra = new 
     // C6 statistics against the outputs (C1 when no study is named)
     const stats = [...sen.matchAll(/(?<![\w.-])(<?-?\d+\.\d+(?!\.?\d)|\d+(?=\s*%)|\d+(?=\s*\(\d))/g)].map((m) => m[1]).filter((n) => !/^\d\.\d+(\.\d+)+$/.test(n));
     const xrefs = new Set([...sen.matchAll(/\b\d+(?:\.\d+){1,4}\b/g)].filter((m) => /^(?:[1-5]\.\d+(?:\.\d+)+|1[0-9]\.\d+(?:\.\d+)*)$/.test(m[0]) && m[0].split('.').length >= 3).map((m) => m[0]));
+    for (const m of sen.matchAll(/\((\d\.\d)\)|\b(?:in|see|section|Module)\s+(\d\.\d)\b/g)) xrefs.add(m[1] ?? m[2]);
     for (const n of stats) {
       if (xrefs.has(n) || DESIGN.test(n)) continue;
       const nn = norm(n);

@@ -6,6 +6,9 @@ import { PRODUCTS } from '../../engine/model.js';
 import { isNonclinical, tabulated } from '../../engine/nonclinical.js';
 import { fillPooled, productHasStudies, newPool } from '../../engine/pooling.js';
 import Pooling from './Pooling.jsx';
+import ExpertSignOff from './ExpertSignOff.jsx';
+import { signOffRegion } from '../../engine/experts.js';
+import variants from '../../data/m2-variants.json' with { type: 'json' };
 import nonclinical from '../../data/m2-nonclinical.json' with { type: 'json' };
 import example from '../../data/m2-ostrevia.json' with { type: 'json' };
 import clinical from '../../data/m2-clinical.json' with { type: 'json' };
@@ -125,7 +128,7 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
   const [pick, setPick] = useState('');
   const clin = isClinical(code), nonc = isNonclinical(code), grouped = clin || nonc;
   const sec = doc.sections[h.code] ?? { text: '', na: false, reason: '' };
-  const inScope = clin ? list.filter((s) => ['result', 'design', 'pool'].includes(s.kind) && (!h.study || s.study === h.study)) : nonc ? list.filter((s) => s.kind === 'nc') : list.filter((s) => !s.kind && (h.code.startsWith(s.scope) || s.scope === '2.'));
+  const inScope = clin ? list.filter((s) => ['result', 'design', 'pool'].includes(s.kind) && (!h.study || s.study === h.study)) : nonc ? list.filter((s) => s.kind === 'nc') : list.filter((s) => (!s.kind && (h.code.startsWith(s.scope) || s.scope === '2.')) || (s.kind === 'sim' && h.code === '2.3.SIM'));
   const outputs = grouped ? [...new Map(inScope.map((s) => [groupOf(s), groupLabel(s)])).entries()] : [];
   const choices = grouped ? inScope.filter((s) => groupOf(s) === out) : inScope;
   const byHead = (c) => chk.findings.filter((f) => f.heading === c);
@@ -143,7 +146,9 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
   const stale = chk.findings.some((f) => f.stale);
   const words = docWords(doc), target = targetPages(project, code);
   const NC = { '2.4': nonclinical.overview, '2.6.1': nonclinical.s261, '2.6.2': nonclinical.s262, '2.6.4': nonclinical.s264, '2.6.6': nonclinical.s266, '2.7.3': { ...nonclinical.drafts273, '2.7.3.3': nonclinical.pooled['2.7.3.3'] }, '2.7.4': { ...nonclinical.drafts274, '2.7.4.2': nonclinical.pooled['2.7.4.2'] } };
-  const EX = !project.mission && ({ 'nce-tablet': { ...NC, '2.2': example.introModel, '2.3': example.qosModel, '2.5': clinical.overview, '2.7.6': { ...Object.fromEntries(Object.entries(clinical.synopsesOther).map(([k, v]) => [`2.7.6.${k}`, v])), '2.7.6.HRP-301': clinical.synopsisHrp301 } }, 'glv-tablet': { '2.7.3': clinical.efficacyGlv, '2.7.5': clinical.efficacyRefs } })[project.productId]?.[code];
+  const noCes = !!project.module2?.settings?.noCes;
+  const VAR = { 'generic-tablet': { '2.3': variants.qbr, '2.7.1': variants.be271 }, 'biosimilar-mab': { '2.3': variants.qosB, '2.5': noCes ? variants.coverNoCes : variants.coverWithCes } };
+  const EX = !project.mission && (VAR[project.productId]?.[code] ?? ({ 'nce-tablet': { ...NC, '2.2': example.introModel, '2.3': example.qosModel, '2.5': project.region === 'IN' ? { ...clinical.overview, ...variants.india } : clinical.overview, '2.7.6': { ...Object.fromEntries(Object.entries(clinical.synopsesOther).map(([k, v]) => [`2.7.6.${k}`, v])), '2.7.6.HRP-301': clinical.synopsisHrp301 } }, 'glv-tablet': { '2.7.3': clinical.efficacyGlv, '2.7.5': clinical.efficacyRefs } })[project.productId]?.[code]);
   const loadExample = () => {
     if (docWords(doc) && !window.confirm('Replace what you have written with the worked example?')) return;
     mutate((p) => {
@@ -157,7 +162,8 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
       }
       for (const [k, t] of Object.entries(EX)) if (d.sections[k]) d.sections[k].text = fillPooled(p, t);
       if (d.sections['2.3.A']) Object.assign(d.sections['2.3.A'], { na: true, reason: 'Not applicable: a chemically synthesised small molecule with no adventitious agents or novel excipients.' });
-      if (code === '2.5') d.br = { rows: clinical.brRows.map((r) => ({ ...blankRow(r.type), ...r })) };
+      if (code === '2.5') d.br = { rows: (p.productId === 'biosimilar-mab' ? (noCes ? variants.brNoCes : variants.brWithCes) : clinical.brRows).map((r) => ({ ...blankRow(r.type), ...r })) };
+      if (d.sections['2.3.A'] && p.productId === 'biosimilar-mab') d.sections['2.3.A'].na = false;
       p.module2.docs[code] = d;
     });
   };
@@ -193,6 +199,15 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
         </div>
       </section>
 
+      {signOffRegion(project) && ['2.3', '2.4', '2.5'].includes(code) && <ExpertSignOff project={project} seq={seq} mutate={mutate} toast={toast} />}
+      {project.productId === 'biosimilar-mab' && clin && (
+        <section className="panel">
+          <label className="row" style={{ gap: '.5rem' }}>
+            <input type="checkbox" checked={noCes} onChange={(e) => mutate((p) => { p.module2 ??= { docs: {} }; p.module2.settings = { ...(p.module2.settings ?? {}), noCes: e.target.checked }; })} />
+            <span><strong>Build without the comparative efficacy study (BMB-301)</strong><br /><span className="small muted">As EMA's reflection paper (published 27 March 2026) and FDA's draft guidance (29 October 2025) allow when the analytical, PK and immunogenicity data are enough. 2.5 must then rest on those data alone.</span></span>
+          </label>
+        </section>
+      )}
       {clin && <Studies project={project} mutate={mutate} toast={toast} />}
       {['2.7.3', '2.7.4'].includes(code) && productHasStudies(project) && <Pooling project={project} mutate={mutate} />}
 
@@ -220,6 +235,14 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
           <section className="panel" style={{ flex: '1 1 30rem', minWidth: 0 }}>
             <h3 style={{ marginTop: 0 }}>{h.title}</h3>
             <p className="small">{h.guide}</p>
+            {h.questions && (
+              <div className="callout small" style={{ marginBottom: '.5rem' }}>
+                <strong>QbR questions</strong>
+                <ol style={{ margin: '.25rem 0 0', paddingLeft: '1.25rem' }}>{h.questions.map((q) => <li key={q.q}>{q.q}</li>)}</ol>
+                {h.note && <div className="muted">{h.note}</div>}
+                <div className="muted">{M2.docs.find((d) => d.code === '2.3').qbr.label}</div>
+              </div>
+            )}
             <label className="row small" style={{ gap: '.4rem' }}><input type="checkbox" checked={!!sec.na} onChange={(e) => edit({ na: e.target.checked })} />Not applicable to this product</label>
             {sec.na ? (
               <label className="field">Why it does not apply<input value={sec.reason ?? ''} onChange={(e) => edit({ reason: e.target.value })} /></label>
@@ -278,8 +301,8 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
           <p className="small muted">{nonc
             ? 'C0 empty heading · C1 a NOAEL, margin or study with no source in Module 4 · C2 a NOAEL, margin or duration that differs from its study, or a linked field out of date · C8 a Module 4 study not covered · C12 not applicable without a valid reason · C13 studies out of the M4S order · L2 a web link · LEN longer than the target, or a brief summary longer than M4S suggests.'
             : clin
-            ? 'C0 empty heading or incomplete table row · C1 a number with no study named · C2 a linked result out of date · C4 a design fact that differs from the protocol · C5 a patient number that differs from the disposition table · C6 a statistic not in the study outputs · C7 wording stronger than the results · C8 a study not covered · C9 benefits, risks or indication that differ from the label · C10 a citation with no reference, or a reference not cited · C11 the overview repeats a summary · C12 not applicable without a valid reason · L2 a web link · LEN longer than the target.'
-            : 'C0 empty heading · C1 a number with no source · C2 a value that differs from its source or a linked field out of date · C3 a condition that differs · C12 not applicable without a valid reason · W1 a value typed rather than linked · L2 a link outside the dossier · LEN longer than the target.'}</p>
+            ? 'C0 empty heading or incomplete table row · C1 a number with no study named · C2 a linked result out of date · C4 a design fact that differs from the protocol · C5 a patient number that differs from the disposition table · C6 a statistic not in the study outputs · C7 wording stronger than the results · C8 a study not covered · C9 benefits, risks or indication that differ from the label · C10 a citation with no reference, or a reference not cited · C11 the overview repeats a summary · C12 not applicable without a valid reason · C15 a bioequivalence claim outside 80.00–125.00% · C17 the India section incomplete · C18 relies on a comparative efficacy study the dossier does not have · L2 a web link · LEN longer than the target.'
+            : 'C0 empty heading · C1 a number with no source · C2 a value that differs from its source or a linked field out of date · C3 a condition that differs · C12 not applicable without a valid reason · W1 a value typed rather than linked · Q1 a QbR question not answered · C16 a comparability claim that differs from 3.2.R or leaves a difference unexplained · L2 a link outside the dossier · LEN longer than the target.'}</p>
         </section>
       )}
     </div>

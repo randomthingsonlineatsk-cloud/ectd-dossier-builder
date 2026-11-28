@@ -1,0 +1,10 @@
+{
+ "_about": "Fictional experts for the EU expert sign-off (Module 1.4). Every name, qualification and career is invented for training.",
+ "experts": [
+  { "id": "exp-q-talvesh", "name": "Dr Mira Talvesh", "qualifications": "PhD in pharmaceutical analysis; Qualified Person", "experience": "16 years in pharmaceutical development, quality control and CMC regulatory affairs", "areas": ["quality"], "relationship": "Employee of the applicant (Head of CMC Regulatory Affairs)" },
+  { "id": "exp-nc-pell", "name": "Dr Joren Pell", "qualifications": "DVM; PhD in toxicology; Diplomate of a board of toxicology", "experience": "20 years in nonclinical safety assessment of small molecules and biologics", "areas": ["nonclinical"], "relationship": "Consultant to the applicant" },
+  { "id": "exp-c-rosswell", "name": "Dr Anika Rosswell", "qualifications": "MD; specialist in dermatology", "experience": "12 years in clinical development, including phase 3 studies in inflammatory skin disease", "areas": ["clinical"], "relationship": "Independent; no financial relationship with the applicant other than the fee for this report" },
+  { "id": "exp-q-venner", "name": "Dr Tomas Venner", "qualifications": "MSc in analytical chemistry", "experience": "9 years in quality control laboratories", "areas": ["quality"], "relationship": "Employee of the applicant (Quality Control)" },
+  { "id": "exp-c-ilkari", "name": "Dr Sela Ilkari", "qualifications": "MD; PhD in clinical pharmacology", "experience": "15 years in clinical pharmacology and gastroenterology studies", "areas": ["clinical"], "relationship": "Consultant to the applicant" }
+ ]
+}

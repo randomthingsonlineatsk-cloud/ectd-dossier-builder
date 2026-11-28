@@ -10,6 +10,9 @@ import { blankDoc, checkPlaced, fieldsIn, renderText } from './module2.js';
 import m2Example from '../data/m2-ostrevia.json' with { type: 'json' };
 import m2Clinical from '../data/m2-clinical.json' with { type: 'json' };
 import m2Nc from '../data/m2-nonclinical.json' with { type: 'json' };
+import m2Var from '../data/m2-variants.json' with { type: 'json' };
+import { signOff, declarationFindings, AREAS } from './experts.js';
+import { placeSummary } from './module2.js';
 import { pools as poolsOf, poolFindings, placementVerdict } from './pooling.js';
 import { studyOrder, nonclinicalCoverage } from './nonclinical.js';
 
@@ -122,6 +125,7 @@ export async function seedMission(id, difficulty, user) {
     }
     return p;
   }
+  if ([33, 34, 35, 37].includes(m.id)) return seedVariant(m, difficulty, user);
   if (m.id === 30) {
     const p = baseMissionProject(m, difficulty, user);
     buildComplete(p);
@@ -225,7 +229,7 @@ function seedMission11(m, difficulty, user) {
 
 export function evaluateMission(project) {
   const id = project.mission?.id ?? project.missionId;
-  const fn = { 30: evalM30, 36: evalM36, 28: evalM28, 29: evalM29, 26: evalM26, 27: evalM27, 25: evalM25, 23: evalM23, 24: evalM24, 22: evalM22, 20: evalM20, 21: evalM21, 17: evalM17, 18: evalM18, 19: evalM19, 3: evalM3, 13: evalM13, 14: evalM14, 15: evalM15, 16: evalM16, 1: evalM1, 2: evalM2, 4: evalM4, 5: evalM5, 6: evalM6, 7: evalM7, 8: evalM8, 9: evalM9, 10: evalM10, 11: evalM11, 12: evalM12 }[id];
+  const fn = { 33: evalM33, 34: evalM34, 35: evalM35, 37: evalM37, 30: evalM30, 36: evalM36, 28: evalM28, 29: evalM29, 26: evalM26, 27: evalM27, 25: evalM25, 23: evalM23, 24: evalM24, 22: evalM22, 20: evalM20, 21: evalM21, 17: evalM17, 18: evalM18, 19: evalM19, 3: evalM3, 13: evalM13, 14: evalM14, 15: evalM15, 16: evalM16, 1: evalM1, 2: evalM2, 4: evalM4, 5: evalM5, 6: evalM6, 7: evalM7, 8: evalM8, 9: evalM9, 10: evalM10, 11: evalM11, 12: evalM12 }[id];
   if (!fn) return null;
   const ev = fn(project);
   ev.axes = axesFor(project, ev);
@@ -749,6 +753,87 @@ function evalM36(p) {
     quiz: quizOk(p),
   }, v);
   return { ...ev, fixed: fixed.length, total };
+}
+
+// ---------- variants and the EU (Phase 6D) ----------
+function seedVariant(m, difficulty, user) {
+  const p = baseMissionProject(m, difficulty, user);
+  buildComplete(p);
+  const fill = (code, src, extra = {}) => { const d = blankDoc(p, code); for (const [k, t] of Object.entries(src)) if (d.sections[k]) d.sections[k].text = t; Object.assign(d, extra); p.module2.docs[code] = d; return d; };
+  p.module2 = { docs: {} };
+  const rows = (list) => list.map((r, i) => ({ id: `br${i}`, ...r }));
+  if (m.id === 33) fill('2.3', m2Var.qbrSeed);
+  if (m.id === 34) {
+    p.module2.settings = { noCes: true };
+    const seq = p.sequences[0];
+    seq.leaves = seq.leaves.filter((l) => l.docId !== 'b-5351');
+    fill('2.3', Object.fromEntries(Object.entries(m2Var.qosB).filter(([k]) => k !== '2.3.SIM')));
+    fill('2.5', m2Var.coverWithCes, { br: { rows: rows(m2Var.brWithCes) } });
+  }
+  if (m.id === 35) {
+    const q = fill('2.3', m2Example.qosModel);
+    Object.assign(q.sections['2.3.A'], { na: true, reason: 'Not applicable: a chemically synthesised small molecule with no adventitious agents or novel excipients.' });
+    fill('2.4', m2Nc.overview);
+    const c = fill('2.5', m2Clinical.overview, { br: { rows: rows(m2Clinical.brRows) } });
+    for (const code of ['2.3', '2.4']) placeSummary(p, '0000', code);
+    signOff(p, '0000', 'nonclinical', 'exp-q-talvesh');
+    // The planted claim error: a typed IGA result that is not in VERDANT-1's outputs.
+    c.sections['2.5.4'] = { ...c.sections['2.5.4'], text: `${c.sections['2.5.4'].text} In VERDANT-1, 36% of participants on 25 mg reached IGA-CHE treatment success.` };
+    placeSummary(p, '0000', '2.5');
+  }
+  if (m.id === 37) fill('2.5', m2Clinical.overview, { br: { rows: rows(m2Clinical.brRows) } });
+  return p;
+}
+const placedClean = (p, code) => { const d = placedM2(p, '0000', code); return d && checkPlaced(p, d).errors.length === 0 ? d : null; };
+function evalM33(p) {
+  const v = validate(p, '0000');
+  const d = placedM2(p, '0000', '2.3'), c = d && checkPlaced(p, d);
+  return finish(33, {
+    answered: !!c && !c.findings.some((f) => ['Q1', 'C0'].includes(f.code)),
+    noErrors: !!c && c.errors.length === 0,
+    linked: !!d && linkedCount(d) >= 8,
+    placed: !!d,
+    published: pub(p, '0000'),
+    quiz: quizOk(p),
+  }, v);
+}
+function evalM34(p) {
+  const v = validate(p, '0000');
+  const q = placedM2(p, '0000', '2.3'), c = placedM2(p, '0000', '2.5');
+  const cq = q && checkPlaced(p, q), cc = c && checkPlaced(p, c);
+  const simLinks = q ? fieldsIn(q.m2.sections['2.3.SIM']?.text ?? '').filter((f) => f.id.startsWith('sim.')).length : 0;
+  return finish(34, {
+    comparability: !!cq && simLinks >= 4 && !!(q.m2.sections['2.3.SIM']?.text ?? '').trim() && !cq.findings.some((f) => f.heading === '2.3.SIM' && f.severity === 'error'),
+    qos: !!cq && cq.errors.length === 0,
+    noCes: !!cc && !!p.module2?.settings?.noCes && !cc.findings.some((f) => f.code === 'C18'),
+    cover: !!cc && cc.errors.length === 0,
+    placed: !!q && !!c,
+    published: pub(p, '0000'),
+    quiz: quizOk(p),
+  }, v);
+}
+function evalM35(p) {
+  const v = validate(p, '0000');
+  const f = declarationFindings(p, '0000');
+  const all = Object.keys(AREAS).every((a) => placedM2(p, '0000', AREAS[a].code));
+  return finish(35, {
+    signed: all && !f.some((x) => x.rule === 'M2-12'),
+    qualified: all && !f.some((x) => x.rule === 'M2-13') && !f.some((x) => x.rule === 'M2-12'),
+    clean: !!placedClean(p, '2.5'),
+    published: pub(p, '0000'),
+    quiz: quizOk(p),
+  }, v);
+}
+function evalM37(p) {
+  const v = validate(p, '0000');
+  const d = placedM2(p, '0000', '2.5'), c = d && checkPlaced(p, d);
+  return finish(37, {
+    india: !!c && !!(d.m2.sections['2.5.IN']?.text ?? '').trim() && !c.findings.some((f) => f.heading === '2.5.IN'),
+    noErrors: !!c && c.errors.length === 0,
+    placed: !!d,
+    published: pub(p, '0000'),
+    quiz: quizOk(p),
+  }, v);
 }
 
 // ---------- four scoring axes ----------
