@@ -1,0 +1,222 @@
+{
+ "id": "glv-tablet",
+ "label": "NCE tablets, clinical modules only (for Module 2 practice)",
+ "fictional": true,
+ "clinicalOnly": true,
+ "product": {
+  "brandName": "Glyvantra",
+  "inn": "GLV-12",
+  "dosageForm": "tablet, film-coated",
+  "route": "oral",
+  "strengths": [
+   "5 mg",
+   "10 mg"
+  ],
+  "indication": "type 2 diabetes mellitus",
+  "indicationText": "As an adjunct to diet and exercise to improve glycaemic control in adults with type 2 diabetes mellitus inadequately controlled on metformin",
+  "shelfLife": "36 months",
+  "storage": "Store at 20°C to 25°C",
+  "mechanism": "an oral glucose-lowering agent"
+ },
+ "applicant": {
+  "name": "Glyvant Pharmaceuticals, Inc.",
+  "address": "40 Canal Street, Boston, MA 02100, USA",
+  "duns": "000000007",
+  "contact": "Regulatory Affairs, Glyvant Pharmaceuticals",
+  "phone": "+1 555 0100 707",
+  "email": "regulatory@glyvant.example"
+ },
+ "substanceManufacturer": {
+  "name": "Brightwater Synthesis Ltd.",
+  "address": "Unit 4, Fictional Science Park, Example Town, UK"
+ },
+ "productManufacturer": {
+  "name": "Northgate Contract Manufacturing",
+  "address": "9 Harbour Lane, Fictionville, NJ 08002, USA"
+ },
+ "studies": {
+  "GLV-12-301": "Phase 3 randomised, double-blind, placebo-controlled add-on to metformin study (GLYDE-3)"
+ },
+ "documents": [
+  {
+   "id": "g-356h",
+   "section": "1.1",
+   "title": "Form FDA 356h",
+   "fileName": "fda-356h.pdf",
+   "pages": 4,
+   "form": "fda-356h"
+  },
+  {
+   "id": "g-3397",
+   "section": "1.1",
+   "title": "Form FDA 3397 User Fee Coversheet",
+   "fileName": "fda-3397.pdf",
+   "pages": 1,
+   "form": "fda-3397"
+  },
+  {
+   "id": "g-3674",
+   "section": "1.1",
+   "title": "Form FDA 3674 Certification of Compliance",
+   "fileName": "fda-3674.pdf",
+   "pages": 2,
+   "form": "fda-3674"
+  },
+  {
+   "id": "g-debar",
+   "section": "1.3.3",
+   "title": "Debarment Certification",
+   "fileName": "debarment-certification.pdf",
+   "pages": 1
+  },
+  {
+   "id": "g-findisc",
+   "section": "1.3.4",
+   "title": "Financial Certification (Form FDA 3454)",
+   "fileName": "financial-certification.pdf",
+   "pages": 3
+  },
+  {
+   "id": "g-pi",
+   "section": "1.14.1.3",
+   "title": "Draft Prescribing Information",
+   "fileName": "draft-labeling-text.pdf",
+   "pages": 22,
+   "bookmarks": 17
+  },
+  {
+   "id": "g-cover",
+   "section": "2.5",
+   "title": "Clinical Overview",
+   "fileName": "clinical-overview.pdf",
+   "pages": 24,
+   "bookmarks": 12,
+   "links": [
+    "5.3.5.1"
+   ]
+  },
+  {
+   "id": "g-271",
+   "section": "2.7.1",
+   "title": "Summary of Biopharmaceutic Studies and Associated Analytical Methods",
+   "fileName": "summary-biopharm.pdf",
+   "pages": 6,
+   "bookmarks": 4
+  },
+  {
+   "id": "g-272",
+   "section": "2.7.2",
+   "title": "Summary of Clinical Pharmacology Studies",
+   "fileName": "summary-clin-pharm.pdf",
+   "pages": 8,
+   "bookmarks": 5
+  },
+  {
+   "id": "g-273",
+   "section": "2.7.3",
+   "title": "Summary of Clinical Efficacy — Type 2 Diabetes",
+   "fileName": "summary-clin-efficacy.pdf",
+   "pages": 30,
+   "bookmarks": 10,
+   "links": [
+    "5.3.5.1"
+   ]
+  },
+  {
+   "id": "g-274",
+   "section": "2.7.4",
+   "title": "Summary of Clinical Safety",
+   "fileName": "summary-clin-safety.pdf",
+   "pages": 34,
+   "bookmarks": 12,
+   "links": [
+    "5.3.5.1"
+   ]
+  },
+  {
+   "id": "g-275",
+   "section": "2.7.5",
+   "title": "Literature References",
+   "fileName": "literature-references.pdf",
+   "pages": 2
+  },
+  {
+   "id": "g-276",
+   "section": "2.7.6",
+   "title": "Synopses of Individual Studies",
+   "fileName": "synopses.pdf",
+   "pages": 4
+  },
+  {
+   "id": "g-52",
+   "section": "5.2",
+   "title": "Tabular Listing of All Clinical Studies",
+   "fileName": "tabular-listing.pdf",
+   "pages": 2
+  },
+  {
+   "id": "g-5351",
+   "section": "5.3.5.1",
+   "title": "Study GLV-12-301 (GLYDE-3): Phase 3 placebo-controlled add-on study",
+   "fileName": "glv-12-301-csr.pdf",
+   "pages": 412,
+   "bookmarks": 70,
+   "study": "GLV-12-301"
+  },
+  {
+   "id": "g-54",
+   "section": "5.4",
+   "title": "Literature References",
+   "fileName": "literature-references-copies.pdf",
+   "pages": 40
+  }
+ ],
+ "options": [
+  {
+   "region": "US",
+   "appType": "nda"
+  }
+ ],
+ "generateRegionDocs": {},
+ "facts": {
+  "strengths": "5 mg and 10 mg",
+  "dosageForm": "film-coated tablet",
+  "indication": "type 2 diabetes mellitus",
+  "patients": "81 patients randomised in GLYDE-3 (90 planned)"
+ },
+ "m2sources": [],
+ "proposedLabel": {
+  "_about": "The proposed US label for Glyvantra (1.14.1.3), from GLYDE-3 (Table 14.3.1).",
+  "indication": "adjunct to diet and exercise to improve glycaemic control in adults with type 2 diabetes mellitus inadequately controlled on metformin",
+  "warnings": [
+   "Transient ischaemic attack and syncope",
+   "Liver enzyme elevations"
+  ],
+  "adverseReactions": [
+   {
+    "term": "Light-headedness",
+    "rates": {
+     "GLV-12 5 mg": "22%",
+     "GLV-12 10 mg": "27%",
+     "Placebo": "11%"
+    }
+   },
+   {
+    "term": "Back pain",
+    "rates": {
+     "GLV-12 5 mg": "22%",
+     "GLV-12 10 mg": "23%",
+     "Placebo": "11%"
+    }
+   },
+   {
+    "term": "Head pain",
+    "rates": {
+     "GLV-12 5 mg": "15%",
+     "GLV-12 10 mg": "19%",
+     "Placebo": "15%"
+    }
+   }
+  ]
+ }
+}

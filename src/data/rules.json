@@ -1054,6 +1054,14 @@
    "title": "The quality summary links to Module 3",
    "explain": "The Quality Overall Summary summarises Module 3, so its links should point there.",
    "fix": "Point the link at the Module 3 leaf that holds the data."
+  },
+  {
+   "id": "M2-07",
+   "family": "Module 2",
+   "severity": "Low",
+   "title": "The clinical summaries say what the evidence supports",
+   "explain": "A clinical summary uses stronger words than the results allow, weighs a risk the label does not have (or misses one it has), cites a reference that is not listed, or copies the clinical summary into the overview instead of interpreting it.",
+   "fix": "Open the summary in the Module 2 tab and follow the checker's finding."
   }
  ],
  "required": {

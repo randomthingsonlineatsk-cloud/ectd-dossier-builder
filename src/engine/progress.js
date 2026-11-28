@@ -3,7 +3,7 @@
 import { MISSIONS as ALL_MISSIONS } from './missions.js';
 // The completion certificate and the career levels cover the dossier missions (1 to 25). The Module 2
 // missions earn their own badge, so a certificate already earned stays earned.
-const MISSIONS = ALL_MISSIONS.filter((m) => !m.module2);
+export const MISSIONS = ALL_MISSIONS.filter((m) => !m.module2);
 import { validate } from './validate.js';
 
 export const LEVELS = [

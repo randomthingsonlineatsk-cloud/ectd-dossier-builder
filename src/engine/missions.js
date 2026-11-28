@@ -8,6 +8,7 @@ import { consistencyMatrix } from './consistency.js';
 import { publishSequence } from './backbone.js';
 import { blankDoc, checkPlaced, fieldsIn, renderText } from './module2.js';
 import m2Example from '../data/m2-ostrevia.json' with { type: 'json' };
+import m2Clinical from '../data/m2-clinical.json' with { type: 'json' };
 
 export const MISSIONS = missionsData.missions;
 export const LEVELS = missionsData.levels;
@@ -118,6 +119,24 @@ export async function seedMission(id, difficulty, user) {
     }
     return p;
   }
+  if (m.id === 28 || m.id === 29) {
+    const p = baseMissionProject(m, difficulty, user);
+    buildComplete(p);
+    if (m.id === 28) {
+      const d = blankDoc(p, '2.7.6');
+      for (const [k, t] of Object.entries(m2Clinical.synopsesOther)) if (d.sections[`2.7.6.${k}`]) d.sections[`2.7.6.${k}`].text = t;
+      p.module2 = { docs: { '2.7.6': d } };
+    } else {
+      const d = blankDoc(p, '2.5');
+      for (const [k, t] of Object.entries(m2Clinical.overview)) d.sections[k].text = t;
+      Object.assign(d.sections['2.5.6.2'], { text: m2Clinical.brPlanted.sections['2.5.6.2'] });
+      d.sections['2.5.6.4'].text = m2Clinical.brPlanted.sections['2.5.6.4'];
+      d.br = { rows: structuredClone(m2Clinical.brPlanted.rows) };
+      p.module2 = { docs: { '2.5': d } };
+      p.mission.planted = BR_PROBLEMS.map((x) => x.id);
+    }
+    return p;
+  }
   throw new Error(`Mission ${id} arrives in a later phase.`);
 }
 
@@ -183,7 +202,7 @@ function seedMission11(m, difficulty, user) {
 
 export function evaluateMission(project) {
   const id = project.mission?.id ?? project.missionId;
-  const fn = { 26: evalM26, 27: evalM27, 25: evalM25, 23: evalM23, 24: evalM24, 22: evalM22, 20: evalM20, 21: evalM21, 17: evalM17, 18: evalM18, 19: evalM19, 3: evalM3, 13: evalM13, 14: evalM14, 15: evalM15, 16: evalM16, 1: evalM1, 2: evalM2, 4: evalM4, 5: evalM5, 6: evalM6, 7: evalM7, 8: evalM8, 9: evalM9, 10: evalM10, 11: evalM11, 12: evalM12 }[id];
+  const fn = { 28: evalM28, 29: evalM29, 26: evalM26, 27: evalM27, 25: evalM25, 23: evalM23, 24: evalM24, 22: evalM22, 20: evalM20, 21: evalM21, 17: evalM17, 18: evalM18, 19: evalM19, 3: evalM3, 13: evalM13, 14: evalM14, 15: evalM15, 16: evalM16, 1: evalM1, 2: evalM2, 4: evalM4, 5: evalM5, 6: evalM6, 7: evalM7, 8: evalM8, 9: evalM9, 10: evalM10, 11: evalM11, 12: evalM12 }[id];
   if (!fn) return null;
   const ev = fn(project);
   ev.axes = axesFor(project, ev);
@@ -599,6 +618,59 @@ function evalM27(p) {
     linked: !!d && linkedCount(d) >= 10,
     placed: !!d,
     consistent: consistent(p, '0000'),
+    published: pub(p, '0000'),
+    quiz: quizOk(p),
+  }, v);
+  return { ...ev, fixed: fixed.length, total };
+}
+
+// ---------- Module 2 clinical (Phase 6B) ----------
+const sectionFindings = (c, prefix) => c.findings.filter((f) => (f.heading ?? '').startsWith(prefix));
+function evalM28(p) {
+  const v = validate(p, '0000');
+  const o = placedM2(p, '0000', '2.5'), s = placedM2(p, '0000', '2.7.6');
+  const co = o ? checkPlaced(p, o) : null, cs = s ? checkPlaced(p, s) : null;
+  const syn = s?.m2.sections['2.7.6.HRP-301'];
+  const br = co ? sectionFindings(co, '2.5.6').filter((f) => ['C0', 'C1', 'C6', 'C9'].includes(f.code)) : [];
+  return finish(28, {
+    overview: !!co && !co.findings.some((f) => ['C0', 'C12'].includes(f.code) && f.heading !== '2.5.6'),
+    noErrors: !!co && co.errors.length === 0,
+    linked: !!o && linkedCount(o) >= 6,
+    br: !!co && (o.m2.br?.rows ?? []).length >= 4 && br.length === 0,
+    synopsis: !!syn && renderText(syn.text).split(/\s+/).length >= 80 && fieldsIn(syn.text).length >= 3 && cs.errors.length === 0,
+    placed: !!o && !!s,
+    published: pub(p, '0000'),
+    quiz: quizOk(p),
+  }, v);
+}
+// The seven planted problems in 2.5.6 for mission 29, and how each is found fixed.
+const rowFind = (c, re, code) => c.findings.some((f) => f.heading === '2.5.6' && f.code === code && re.test(f.message.split(':')[0]));
+export const BR_PROBLEMS = [
+  { id: 'iga', label: 'IGA-CHE value not in the outputs', fixed: (c, rows) => rows.some((r) => /IGA/i.test(r.name)) && !rowFind(c, /IGA/i, 'C6') },
+  { id: 'hecsi', label: 'HECSI-75 values with no study', fixed: (c, rows) => rows.some((r) => /HECSI/i.test(r.name)) && !rowFind(c, /HECSI/i, 'C1') },
+  { id: 'malignancy', label: 'Malignancy without its uncertainty', fixed: (c, rows) => rows.some((r) => /malignan/i.test(r.name)) && !rowFind(c, /malignan/i, 'C0') },
+  { id: 'notInLabel', label: 'A key risk that is not in the label', fixed: (c) => !c.findings.some((f) => f.code === 'C9' && /is not in the proposed label/.test(f.message)) },
+  { id: 'thrombosis', label: 'A label warning not weighed', fixed: (c) => !c.findings.some((f) => f.code === 'C9' && /label warns of/.test(f.message)) },
+  { id: 'significant', label: '"Significant" without the p-values', fixed: (c) => !c.findings.some((f) => f.code === 'C7' && f.heading === '2.5.6.2') },
+  { id: 'uncertainty', label: 'A conclusion that ignores the uncertainties', fixed: (c, rows, secs) => /uncertain/i.test(secs['2.5.6.4']?.text ?? '') },
+];
+export function brFixes(p) {
+  const d = placedM2(p, '0000', '2.5');
+  const draft = p.module2?.docs?.['2.5'];
+  const secs = d ? d.m2.sections : draft?.sections ?? {}, br = d ? d.m2.br : draft?.br;
+  const c = checkPlaced(p, { m2: { code: '2.5', sections: secs, br } });
+  const fixed = BR_PROBLEMS.filter((x) => x.fixed(c, br?.rows ?? [], secs)).map((x) => x.id);
+  return { d, c, fixed, total: BR_PROBLEMS.length };
+}
+function evalM29(p) {
+  const v = validate(p, '0000');
+  const { d, c, fixed, total } = brFixes(p);
+  const ev = finish(29, {
+    fixedAll: fixed.length === total,
+    fixedMost: fixed.length >= 5,
+    noErrors: !!d && c.errors.length === 0,
+    label: !!d && !c.findings.some((f) => f.code === 'C9'),
+    placed: !!d,
     published: pub(p, '0000'),
     quiz: quizOk(p),
   }, v);

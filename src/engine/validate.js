@@ -265,7 +265,7 @@ export function validate(project, seqNumber) {
     // Module 2 written in the Summary Writer: its claims against Module 3.
     if (doc.m2 && !isRetireOp(l.operation)) {
       const c = checkPlaced(project, doc);
-      const RULE = { C0: 'M2-03', C12: 'M2-03', C1: 'M2-02', C2: 'M2-01', C3: 'M2-01', L2: 'M2-04', W1: 'M2-05' };
+      const RULE = { C0: 'M2-03', C12: 'M2-03', C8: 'M2-03', C1: 'M2-02', C2: 'M2-01', C3: 'M2-01', C4: 'M2-01', C5: 'M2-01', C6: 'M2-01', L2: 'M2-04', W1: 'M2-05', C7: 'M2-07', C9: 'M2-07', C10: 'M2-07', C11: 'M2-07' };
       c.findings.forEach((f, i) => { if (RULE[f.code]) add(RULE[f.code], `${l.id}:${i}`, `${dc(l.nodeCode)}${f.heading && f.heading !== l.nodeCode ? `, ${f.heading.replace('.intro', ' introduction')}` : ''}: ${f.message}`, where); });
       if (doc.m2.code === '2.3') for (const t of doc.links ?? []) if (!t.startsWith('3.')) add('M2-06', `${l.id}:${t}`, `${dc(l.nodeCode)} links to ${dc(t)}, outside Module 3.`, where);
     }

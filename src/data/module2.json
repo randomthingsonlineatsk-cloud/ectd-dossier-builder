@@ -162,7 +162,75 @@
    "code": "2.5",
    "title": "Clinical Overview",
    "phase": "6B",
-   "targetPages": 30
+   "targetPages": 30,
+   "headings": [
+    {
+     "code": "2.5.1",
+     "title": "2.5.1 Product Development Rationale",
+     "guide": "The pharmacological class, the condition and its current treatment, the scientific case for the product, the clinical development programme and the regulatory advice that shaped it.",
+     "required": true
+    },
+    {
+     "code": "2.5.2",
+     "title": "2.5.2 Overview of Biopharmaceutics",
+     "guide": "What the formulation and bioavailability studies show and what matters for the marketed product: food effect, bioequivalence across formulations.",
+     "required": true
+    },
+    {
+     "code": "2.5.3",
+     "title": "2.5.3 Overview of Clinical Pharmacology",
+     "guide": "Pharmacokinetics, pharmacodynamics and interactions in summary, with what they mean for dosing and special populations.",
+     "required": true
+    },
+    {
+     "code": "2.5.4",
+     "title": "2.5.4 Overview of Efficacy",
+     "guide": "Interpret the efficacy evidence: the design of the pivotal studies, the endpoints, the results with their size and precision, how robust they are, and their limits.",
+     "required": true
+    },
+    {
+     "code": "2.5.5",
+     "title": "2.5.5 Overview of Safety",
+     "guide": "Interpret the safety data: the exposure, the common and serious adverse events, events of special interest, and what is still unknown.",
+     "required": true
+    },
+    {
+     "code": "2.5.6.1",
+     "title": "2.5.6.1 Therapeutic Context",
+     "guide": "The disease or condition (incidence, morbidity, quality of life) and the current therapies with the need that remains. No benefits or risks of the product here.",
+     "required": true
+    },
+    {
+     "code": "2.5.6.2",
+     "title": "2.5.6.2 Benefits",
+     "guide": "Each key benefit: the endpoint, the size of the effect against the comparator, the time course and the strength of the evidence. Draw on the benefits and risks table.",
+     "required": true
+    },
+    {
+     "code": "2.5.6.3",
+     "title": "2.5.6.3 Risks",
+     "guide": "Each key risk: its seriousness, frequency against the comparator, reversibility and how it is monitored and managed.",
+     "required": true
+    },
+    {
+     "code": "2.5.6.4",
+     "title": "2.5.6.4 Benefit-Risk Assessment",
+     "guide": "The conclusion and the reasoning, and how the uncertainties affect it.",
+     "required": true
+    },
+    {
+     "code": "2.5.6.5",
+     "title": "2.5.6.5 Appendix",
+     "guide": "Methods used for the assessment, if any, such as a value tree.",
+     "required": false
+    },
+    {
+     "code": "2.5.7",
+     "title": "2.5.7 Literature References",
+     "guide": "Every reference cited in 2.5, numbered [1], [2]… and matched to the copies in 5.4.",
+     "required": true
+    }
+   ]
   },
   {
    "code": "2.6",
@@ -173,32 +241,188 @@
   {
    "code": "2.7.1",
    "title": "Summary of Biopharmaceutic Studies and Associated Analytical Methods",
-   "phase": "6B"
+   "phase": "6B",
+   "headings": [
+    {
+     "code": "2.7.1.1",
+     "title": "2.7.1.1 Background and Overview",
+     "guide": "The formulation development, the bioavailability approach and the analytical methods in brief.",
+     "required": true
+    },
+    {
+     "code": "2.7.1.2",
+     "title": "2.7.1.2 Summary of Results of Individual Studies",
+     "guide": "Each biopharmaceutic study with its design and main results.",
+     "required": true
+    },
+    {
+     "code": "2.7.1.3",
+     "title": "2.7.1.3 Comparison and Analyses of Results Across Studies",
+     "guide": "Food effect, formulations compared, and what it means for the marketed product.",
+     "required": true
+    },
+    {
+     "code": "2.7.1.4",
+     "title": "2.7.1.4 Appendix",
+     "guide": "Tables of the studies.",
+     "required": false
+    }
+   ],
+   "targetPages": 40
   },
   {
    "code": "2.7.2",
    "title": "Summary of Clinical Pharmacology Studies",
-   "phase": "6B"
+   "phase": "6B",
+   "headings": [
+    {
+     "code": "2.7.2.1",
+     "title": "2.7.2.1 Background and Overview",
+     "guide": "The clinical pharmacology programme and the methods.",
+     "required": true
+    },
+    {
+     "code": "2.7.2.2",
+     "title": "2.7.2.2 Summary of Results of Individual Studies",
+     "guide": "Each pharmacokinetic, pharmacodynamic and interaction study in brief.",
+     "required": true
+    },
+    {
+     "code": "2.7.2.3",
+     "title": "2.7.2.3 Comparison and Analyses of Results Across Studies",
+     "guide": "Exposure across doses and populations, interactions, and their consequence for dosing.",
+     "required": true
+    },
+    {
+     "code": "2.7.2.4",
+     "title": "2.7.2.4 Special Studies",
+     "guide": "Immunogenicity or other special studies, where they apply.",
+     "required": false
+    },
+    {
+     "code": "2.7.2.5",
+     "title": "2.7.2.5 Appendix",
+     "guide": "Tables of the studies.",
+     "required": false
+    }
+   ],
+   "targetPages": 40
   },
   {
    "code": "2.7.3",
    "title": "Summary of Clinical Efficacy",
-   "phase": "6B"
+   "phase": "6B",
+   "headings": [
+    {
+     "code": "2.7.3.1",
+     "title": "2.7.3.1 Background and Overview of Clinical Efficacy",
+     "guide": "The indication, the studies that support it, their design and endpoints.",
+     "required": true
+    },
+    {
+     "code": "2.7.3.2",
+     "title": "2.7.3.2 Summary of Results of Individual Studies",
+     "guide": "Each controlled study: population, disposition, primary and key secondary results with their precision. Name each study.",
+     "required": true
+    },
+    {
+     "code": "2.7.3.3",
+     "title": "2.7.3.3 Comparison and Analyses of Results Across Studies",
+     "guide": "Results across studies, populations and subgroups; why studies were or were not pooled.",
+     "required": true
+    },
+    {
+     "code": "2.7.3.4",
+     "title": "2.7.3.4 Analysis of Clinical Information Relevant to Dosing Recommendations",
+     "guide": "The evidence for the proposed dose.",
+     "required": true
+    },
+    {
+     "code": "2.7.3.5",
+     "title": "2.7.3.5 Persistence of Efficacy and/or Tolerance Effects",
+     "guide": "Whether the effect lasts, from longer or extension studies.",
+     "required": true
+    },
+    {
+     "code": "2.7.3.6",
+     "title": "2.7.3.6 Appendix",
+     "guide": "Tables of the studies.",
+     "required": false
+    }
+   ],
+   "targetPages": 120
   },
   {
    "code": "2.7.4",
    "title": "Summary of Clinical Safety",
-   "phase": "6B"
+   "phase": "6B",
+   "headings": [
+    {
+     "code": "2.7.4.1",
+     "title": "2.7.4.1 Exposure to the Drug",
+     "guide": "The overall safety evaluation plan, and exposure: participants and participant-years by dose and duration, with demographics.",
+     "required": true
+    },
+    {
+     "code": "2.7.4.2",
+     "title": "2.7.4.2 Adverse Events",
+     "guide": "Common adverse events, deaths, other serious events, discontinuations for adverse events, and events of special interest.",
+     "required": true
+    },
+    {
+     "code": "2.7.4.3",
+     "title": "2.7.4.3 Clinical Laboratory Evaluations",
+     "guide": "Laboratory changes and abnormalities of note.",
+     "required": true
+    },
+    {
+     "code": "2.7.4.4",
+     "title": "2.7.4.4 Vital Signs, Physical Findings, and Other Observations Related to Safety",
+     "guide": "Vital signs, ECG and other observations.",
+     "required": true
+    },
+    {
+     "code": "2.7.4.5",
+     "title": "2.7.4.5 Safety in Special Groups and Situations",
+     "guide": "Intrinsic and extrinsic factors, interactions, pregnancy, overdose, abuse, withdrawal effects.",
+     "required": true
+    },
+    {
+     "code": "2.7.4.6",
+     "title": "2.7.4.6 Post-marketing Data",
+     "guide": "Marketing experience, if the product is marketed anywhere.",
+     "required": false
+    },
+    {
+     "code": "2.7.4.7",
+     "title": "2.7.4.7 Appendix",
+     "guide": "Tables.",
+     "required": false
+    }
+   ],
+   "targetPages": 400
   },
   {
    "code": "2.7.5",
    "title": "Literature References",
-   "phase": "6B"
+   "phase": "6B",
+   "headings": [
+    {
+     "code": "2.7.5",
+     "title": "2.7.5 Literature References",
+     "guide": "Every reference cited in 2.7, numbered, matched to 5.4.",
+     "required": true
+    }
+   ],
+   "targetPages": null
   },
   {
    "code": "2.7.6",
    "title": "Synopses of Individual Studies",
-   "phase": "6B"
+   "phase": "6B",
+   "dynamic": "studies",
+   "headings": [],
+   "targetPages": null
   }
  ]
 }

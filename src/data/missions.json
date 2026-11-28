@@ -2973,6 +2973,199 @@
      "label": "Quiz answered correctly"
     }
    ]
+  },
+  {
+   "id": 28,
+   "phase": 6,
+   "module2": true,
+   "region": "US",
+   "regionCode": "US",
+   "version": "3.2.2",
+   "productId": "nce-tablet",
+   "appType": "nda",
+   "title": "Module 2: the clinical overview and the synopses",
+   "minutes": {
+    "standard": 60,
+    "expert": 40
+   },
+   "brief": "Ostrevia's clinical overview (2.5) and the synopsis of VERDANT-1 in 2.7.6 are still to be written. The six other synopses are drafted. Write the overview from the study outputs, weigh the benefits and risks in 2.5.6, write the VERDANT-1 synopsis, place both in sequence 0000 and publish. VERDANT-1 has only its first cohorts: say what the results show and what they do not.",
+   "quiz": [
+    {
+     "id": "m28len",
+     "q": "About how long should the clinical overview be?",
+     "options": [
+      "5 pages",
+      "About 30 pages, as M4E suggests",
+      "As long as the clinical study reports",
+      "There is no guidance"
+     ],
+     "answer": 1,
+     "why": "M4E(R2) suggests about 30 pages for the clinical overview, and that it interprets rather than repeats the clinical summaries."
+    },
+    {
+     "id": "m28p",
+     "q": "The difference from placebo has p = 0.685. How should the overview describe it?",
+     "options": [
+      "As a significant improvement",
+      "As a trend that proves efficacy",
+      "As not showing a difference, with the reason (the cohorts are small)",
+      "It should leave the result out"
+     ],
+     "answer": 2,
+     "why": "A summary must not claim more than the results show; it states the result and what limits it."
+    },
+    {
+     "id": "m28syn",
+     "q": "What is 2.7.6?",
+     "options": [
+      "The tabular listing of studies",
+      "The synopses of the individual studies, as in each study report",
+      "The literature references",
+      "The integrated summary of safety"
+     ],
+     "answer": 1,
+     "why": "2.7.6 holds the synopses of the individual studies (the E3 synopsis of each report); the tabular listing is 5.2."
+    }
+   ],
+   "steps": [
+    "Open the Module 2 tab and choose 2.5 Clinical Overview.",
+    "Write each heading from the study outputs: choose a result in Insert from source so it links to the table it comes from. Name the study in each sentence that gives a result.",
+    "In 2.5.6, fill the benefits and risks table: at least two benefits and the label's key risks, each with its values, its study and what is uncertain about it. Say in 2.5.6.4 how the uncertainties affect the conclusion.",
+    "Choose 2.7.6 and write the VERDANT-1 synopsis: design, participants, treatments, primary endpoint and results.",
+    "Place 2.5 and 2.7.6 in sequence 0000, answer the quiz, validate and publish."
+   ],
+   "hints": [
+    "The checker reads each sentence for the study it names, and compares every number with that study's outputs and protocol.",
+    "'Significant' needs a p-value below 0.05 in the outputs."
+   ],
+   "checks": [
+    {
+     "id": "overview",
+     "label": "Every required 2.5 heading written"
+    },
+    {
+     "id": "noErrors",
+     "label": "No claim errors in 2.5"
+    },
+    {
+     "id": "linked",
+     "label": "At least six results in 2.5 linked to the study outputs"
+    },
+    {
+     "id": "br",
+     "label": "Benefits and risks table complete, the label's key risks weighed"
+    },
+    {
+     "id": "synopsis",
+     "label": "VERDANT-1 synopsis written, linked and without errors"
+    },
+    {
+     "id": "placed",
+     "label": "2.5 and 2.7.6 placed in sequence 0000"
+    },
+    {
+     "id": "published",
+     "label": "Sequence 0000 published"
+    },
+    {
+     "id": "quiz",
+     "label": "Quiz answered correctly"
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "phase": 6,
+   "module2": true,
+   "region": "US",
+   "regionCode": "US",
+   "version": "3.2.2",
+   "productId": "nce-tablet",
+   "appType": "nda",
+   "title": "Module 2: reconcile 2.5.6 with the data and the label",
+   "minutes": {
+    "standard": 40,
+    "expert": 25
+   },
+   "brief": "Medical writing has drafted Ostrevia's clinical overview. Your lead says the benefit-risk section (2.5.6) does not match the study outputs or the proposed label, and holds 7 problems. Fix every one in the Module 2 tab, place 2.5 in sequence 0000 and publish.",
+   "quiz": [
+    {
+     "id": "m29lab",
+     "q": "A risk is weighed in 2.5.6 but is not in the proposed label. What should happen?",
+     "options": [
+      "Nothing: 2.5.6 and the label are separate",
+      "Either the label should include it, or it is not a key risk and comes out of the key risks",
+      "Remove it from the study report",
+      "Move it to 2.7.5"
+     ],
+     "answer": 1,
+     "why": "The key risks in the benefit-risk assessment and the label's warnings and adverse reactions must agree."
+    },
+    {
+     "id": "m29unc",
+     "q": "What must 2.5.6.4 do with the uncertainties?",
+     "options": [
+      "List them in an appendix only",
+      "Say how they affect the benefit-risk conclusion",
+      "Leave them for the reviewer",
+      "Nothing"
+     ],
+     "answer": 1,
+     "why": "M4E(R2) asks the benefit-risk assessment to explain how the uncertainties about benefits and risks affect the conclusion."
+    },
+    {
+     "id": "m29src",
+     "q": "A value in the benefits table is 36%, but Table 14.2.1 gives 31.3%. Which is right?",
+     "options": [
+      "36%, from the first draft",
+      "31.3%, from the study output",
+      "The average",
+      "Either"
+     ],
+     "answer": 1,
+     "why": "The study output is the source; the summary follows it."
+    }
+   ],
+   "steps": [
+    "Open the Module 2 tab and choose 2.5 Clinical Overview. The draft is there.",
+    "Go to 2.5.6.2: check each row of the benefits and risks table against the study outputs and the proposed label.",
+    "Check the wording of 2.5.6.2 against the p-values, and make 2.5.6.4 say how the uncertainties affect the conclusion.",
+    "Place 2.5 in sequence 0000, answer the quiz, validate and publish."
+   ],
+   "hints": [
+    "The proposed label is shown under the table.",
+    "A key risk in the label that the table does not weigh is a problem too."
+   ],
+   "checks": [
+    {
+     "id": "fixedAll",
+     "label": "All 7 problems fixed"
+    },
+    {
+     "id": "fixedMost",
+     "label": "At least 5 of the 7 fixed"
+    },
+    {
+     "id": "noErrors",
+     "label": "No claim errors in 2.5"
+    },
+    {
+     "id": "label",
+     "label": "Key risks and the label agree"
+    },
+    {
+     "id": "placed",
+     "label": "Placed in 2.5 of sequence 0000"
+    },
+    {
+     "id": "published",
+     "label": "Sequence 0000 published"
+    },
+    {
+     "id": "quiz",
+     "label": "Quiz answered correctly"
+    }
+   ]
   }
  ]
 }

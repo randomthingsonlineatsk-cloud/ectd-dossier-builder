@@ -22,7 +22,7 @@ await t('every source points at a Module 3 leaf and its keywords find it', async
   const p = await seedMission(26, 'standard', user);
   const list = sources(p);
   assert.ok(list.length >= 30);
-  for (const s of list) { assert.match(s.leaf, /^3\./, s.id); assert.ok(s.near.length, s.id); }
+  for (const s of list.filter((x) => !x.kind)) { assert.match(s.leaf, /^3\./, s.id); assert.ok(s.near.length, s.id); }
   assert.equal(fieldToken(list.find((s) => s.id === 'p-shelf')), '⟦p-shelf=36 months⟧');
 });
 

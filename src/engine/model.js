@@ -7,13 +7,14 @@ import sterileInjectable from '../data/products/sterile-injectable.json' with { 
 import mabInfusion from '../data/products/mab-infusion.json' with { type: 'json' };
 import biosimilarMab from '../data/products/biosimilar-mab.json' with { type: 'json' };
 import talmisartanEr from '../data/products/talmisartan-er.json' with { type: 'json' };
+import glvTablet from '../data/products/glv-tablet.json' with { type: 'json' };
 import { INDEX, filePath, inRegion } from './tree.js';
 import { regionDocs, libraryBase } from './regiondocs.js';
 
 // delete (v3.2.2) and suspend (v4.0) both take a leaf out of the current view.
 export const isRetireOp = (op) => op === 'delete' || op === 'suspend';
 export const SCHEMA_VERSION = 2;
-export const PRODUCTS = { 'nce-tablet': nceTablet, 'generic-tablet': genericTablet, 'sterile-injectable': sterileInjectable, 'mab-infusion': mabInfusion, 'biosimilar-mab': biosimilarMab, 'talmisartan-er': talmisartanEr };
+export const PRODUCTS = { 'nce-tablet': nceTablet, 'generic-tablet': genericTablet, 'sterile-injectable': sterileInjectable, 'mab-infusion': mabInfusion, 'biosimilar-mab': biosimilarMab, 'talmisartan-er': talmisartanEr, 'glv-tablet': glvTablet };
 export const DEFAULT_APP_TYPE = { US: 'nda', EU: 'maa', JP: 'nda', IN: 'nda', CA: 'nds', CH: 'na', CN: 'nda' };
 export const REGION_VERSION = { US: '3.2.2', EU: '3.2.2', JP: '4.0', IN: 'CTD', CA: '3.2.2', CH: '3.2.2', CN: '3.2.2' };
 

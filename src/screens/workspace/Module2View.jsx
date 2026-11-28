@@ -1,58 +1,154 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { displayCode as dc } from '../../engine/tree.js';
-import { M2, BUILT, m2Doc, sources, blankDoc, checkDoc, fieldToken, fieldsIn, renderText, docWords, targetPages, placeSummary, WORDS_PER_PAGE } from '../../engine/module2.js';
+import { M2, BUILT, FIELD, m2Doc, sources, blankDoc, getDoc, checkDoc, fieldToken, fieldsIn, renderText, docWords, targetPages, placeSummary, headingsFor, isClinical, available, WORDS_PER_PAGE } from '../../engine/module2.js';
+import { productStudies, importOutputs, importProtocol, blankRow, proposedLabel } from '../../engine/clinical.js';
+import { PRODUCTS } from '../../engine/model.js';
 import example from '../../data/m2-ostrevia.json' with { type: 'json' };
+import clinical from '../../data/m2-clinical.json' with { type: 'json' };
 
+const TLF = 'https://randomthingsonlineatsk-cloud.github.io/tlf-programming-lab/';
+const PB = 'https://randomthingsonlineatsk-cloud.github.io/protocol-builder/';
 const sev = (s) => (s === 'error' ? 'high' : 'medium');
+const tag = (s) => (s.study ? `${s.study} ${s.dest.replace(/^(Table|Listing|Figure) /, (m) => m[0])}` : dc(s.leaf));
 // The text with each linked field shown as its value, marked so the source is visible.
 function Preview({ text, list }) {
   const parts = [];
   let last = 0;
-  for (const m of text.matchAll(/⟦([a-z0-9-]+)=([^⟧]*)⟧/g)) {
+  for (const m of text.matchAll(FIELD)) {
     parts.push(text.slice(last, m.index));
     const s = list.find((x) => x.id === m[1]);
     const stale = !s || s.value !== m[2];
-    parts.push(<mark key={m.index} className={stale ? 'm2-stale' : 'm2-field'} title={s ? `${s.label}: ${s.leaf} (${s.dest})${stale ? ` now says ${s.value}` : ''}` : 'Source not found'}>{m[2]}<sup className="small">{s ? dc(s.leaf) : '?'}</sup></mark>);
+    parts.push(<mark key={m.index} className={stale ? 'm2-stale' : 'm2-field'} title={s ? `${s.label}: ${s.study ? `${s.study}, ${s.dest}` : `${s.leaf} (${s.dest})`}${stale ? ` now says ${s.value}` : ''}` : 'Source not found'}>{m[2]}<sup className="small">{s ? tag(s) : '?'}</sup></mark>);
     last = m.index + m[0].length;
   }
   parts.push(text.slice(last));
   return <p style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{parts}</p>;
 }
 
+// Study outputs and protocols: bundled reference data, or the learner's own files.
+function Studies({ project, mutate, toast }) {
+  const studies = productStudies(project);
+  const run = (fn, ok) => { try { let r; mutate((p) => { r = fn(p); }); toast(ok(r)); } catch (e) { toast(e.message, 'error'); } };
+  const onOutputs = async (f) => { const b = new Uint8Array(await f.arrayBuffer()); run((p) => importOutputs(p, f.name, b), (r) => `Imported ${r.data.study}: ${r.changed.length ? `${r.changed.join(', ')} redrawn from your results` : 'no result differs from the reference'}. Linked fields that changed are now marked out of date.`); };
+  const onProtocol = async (f) => { const t = await f.text(); run((p) => importProtocol(p, f.name, t), (r) => `Imported the ${r.id} protocol: its design facts now come from your file.`); };
+  const reset = (id) => mutate((p) => { delete p.clinical.studies[id]; });
+  return (
+    <section className="panel">
+      <h3 style={{ marginTop: 0 }}>Study data</h3>
+      <p className="small muted">2.5 and 2.7 are checked against each study's outputs and protocol. The builder holds reference outputs for {studies.filter((s) => s.data).map((s) => s.id).join(' and ') || 'none of this product\'s studies'}. Bring your own: an analysis package from the <a href={TLF} target="_blank" rel="noreferrer">TLF Programming Lab</a> (Export, analysis package or reporting event), or a project file from the <a href={PB} target="_blank" rel="noreferrer">Protocol Builder</a>.</p>
+      <div className="table-wrap">
+        <table className="data">
+          <caption className="sr-only">Studies of the product and where their data come from</caption>
+          <thead><tr><th>Study</th><th>Results</th><th>Design</th><th /></tr></thead>
+          <tbody>{studies.map((s) => (
+            <tr key={s.id}><td><strong>{s.id}</strong> <span className="small muted">{s.title}</span></td>
+              <td className="small">{s.data ? (s.data.importedAt && project.clinical?.studies?.[s.id]?.outputs ? s.data.source : 'Reference outputs') : 'None: write the synopsis from the study report'}</td>
+              <td className="small">{s.data ? (s.data.protocolSource ?? 'Reference protocol') : '—'}</td>
+              <td>{project.clinical?.studies?.[s.id] && <button className="btn ghost small" onClick={() => reset(s.id)}>Use the reference data</button>}</td></tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <div className="row" style={{ flexWrap: 'wrap', marginTop: '.5rem' }}>
+        <label className="btn small">Import study outputs
+          <input type="file" accept=".zip,.json,application/zip,application/json" className="sr-only" onChange={(e) => { if (e.target.files[0]) onOutputs(e.target.files[0]); e.target.value = ''; }} />
+        </label>
+        <label className="btn small">Import a protocol
+          <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => { if (e.target.files[0]) onProtocol(e.target.files[0]); e.target.value = ''; }} />
+        </label>
+      </div>
+    </section>
+  );
+}
+
+// 2.5.6: key benefits and risks with their values, study, uncertainty and label section.
+const COLS = [['name', 'Name'], ['measure', 'Measure'], ['product', 'Product'], ['comparator', 'Comparator'], ['uncertainty', 'Uncertainty'], ['label', 'Label section']];
+function BenefitRisk({ project, doc, mutate, findings }) {
+  const rows = doc.br?.rows ?? [];
+  const studies = productStudies(project).filter((s) => s.data);
+  const lab = proposedLabel(project);
+  const set = (fn) => mutate((p) => { const d = getDoc(p, '2.5'); d.br ??= { rows: [] }; fn(d.br); d.updatedAt = new Date().toISOString(); });
+  return (
+    <div style={{ marginTop: '.75rem' }}>
+      <h4 style={{ margin: '0 0 .25rem' }}>Benefits and risks table (2.5.6)</h4>
+      <p className="small muted">Each key benefit and key risk, with the values from its study, what is uncertain about it and where the proposed label covers it.</p>
+      <div className="table-wrap">
+        <table className="data">
+          <caption className="sr-only">Key benefits and risks</caption>
+          <thead><tr><th>Type</th><th>Study</th>{COLS.map(([, l]) => <th key={l}>{l}</th>)}<th /></tr></thead>
+          <tbody>{rows.map((r, i) => (
+            <tr key={r.id}>
+              <td><select aria-label={`Row ${i + 1} type`} style={{ minWidth: "6.5rem" }} value={r.type} onChange={(e) => set((b) => { b.rows[i].type = e.target.value; })}><option value="benefit">Benefit</option><option value="risk">Risk</option></select></td>
+              <td><select aria-label={`Row ${i + 1} study`} style={{ minWidth: "7.5rem" }} value={r.study} onChange={(e) => set((b) => { b.rows[i].study = e.target.value; })}><option value="">—</option>{studies.map((s) => <option key={s.id}>{s.id}</option>)}</select></td>
+              {COLS.map(([k, l]) => <td key={k}><input aria-label={`Row ${i + 1} ${l.toLowerCase()}`} value={r[k]} onChange={(e) => set((b) => { b.rows[i][k] = e.target.value; })} style={{ minWidth: k === 'uncertainty' ? '14rem' : '7rem' }} /></td>)}
+              <td><button className="btn ghost small" aria-label={`Remove row ${i + 1}`} onClick={() => set((b) => { b.rows.splice(i, 1); })}>Remove</button></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <div className="row" style={{ marginTop: '.5rem', flexWrap: 'wrap' }}>
+        <button className="btn small" onClick={() => set((b) => { b.rows.push(blankRow('benefit')); })}>Add a benefit</button>
+        <button className="btn small" onClick={() => set((b) => { b.rows.push(blankRow('risk')); })}>Add a risk</button>
+      </div>
+      {findings.length > 0 && <ul className="small">{findings.map((f, i) => <li key={i}><span className={`pill ${sev(f.severity)}`}>{f.code}</span> {f.message}</li>)}</ul>}
+      {lab && (
+        <div className="callout small" style={{ marginTop: '.5rem' }}>
+          <strong>Proposed label (1.14.1.3)</strong>
+          <div>Indication: {lab.indication}.</div>
+          <div>Warnings and precautions: {lab.warnings.join('; ')}.</div>
+          <div>Adverse reactions: {lab.adverseReactions.map((a) => `${a.term} (${Object.entries(a.rates).map(([k, v]) => `${k} ${v}`).join(', ')})`).join('; ')}.</div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // The Module 2 writing workspace: write each summary heading by heading, insert values from their
-// Module 3 source as linked fields, check every claim, and place the summary in the tree.
+// Module 3 or study source as linked fields, check every claim, and place the summary in the tree.
 export default function Module2View({ project, seq, mutate, toast, setTab }) {
-  const [code, setCode] = useState('2.3');
-  const out = m2Doc(code);
+  const clinicalOnly = !!PRODUCTS[project.productId]?.clinicalOnly;
+  const [code, setCode] = useState(clinicalOnly ? '2.7.3' : '2.3');
+  const heads = headingsFor(project, code);
   const doc = project.module2?.docs?.[code] ?? blankDoc(project, code);
-  const [head, setHead] = useState(out.headings?.[0]?.code);
-  const h = out.headings?.find((x) => x.code === head) ?? out.headings?.[0];
+  const [head, setHead] = useState(heads[0]?.code);
+  const h = heads.find((x) => x.code === head) ?? heads[0];
   const list = useMemo(() => sources(project), [project]);
   const chk = useMemo(() => checkDoc(project, doc), [project, doc]);
   const area = useRef(null);
+  const [out, setOut] = useState('');
   const [pick, setPick] = useState('');
+  const clin = isClinical(code);
   const sec = doc.sections[h.code] ?? { text: '', na: false, reason: '' };
-  const inScope = list.filter((s) => h.code.startsWith(s.scope) || s.scope === '2.');
+  const inScope = clin ? list.filter((s) => s.kind && (!h.study || s.study === h.study)) : list.filter((s) => !s.kind && (h.code.startsWith(s.scope) || s.scope === '2.'));
+  const outputs = clin ? [...new Map(inScope.map((s) => [`${s.study}|${s.kind === 'design' ? 'Protocol' : s.output}`, `${s.study}: ${s.dest}`])).entries()] : [];
+  const choices = clin ? inScope.filter((s) => `${s.study}|${s.kind === 'design' ? 'Protocol' : s.output}` === out) : inScope;
   const byHead = (c) => chk.findings.filter((f) => f.heading === c);
-  const edit = (patch) => mutate((p) => { p.module2 ??= { docs: {} }; p.module2.docs[code] ??= blankDoc(p, code); Object.assign(p.module2.docs[code].sections[h.code], patch); p.module2.docs[code].updatedAt = new Date().toISOString(); });
+  const edit = (patch) => mutate((p) => { const d = getDoc(p, code); Object.assign(d.sections[h.code], patch); d.updatedAt = new Date().toISOString(); });
   const insert = () => {
     const s = list.find((x) => x.id === pick); if (!s) return;
     const el = area.current, at = el ? el.selectionStart : sec.text.length;
     edit({ text: `${sec.text.slice(0, at)}${fieldToken(s)}${sec.text.slice(at)}` });
-    toast(`Inserted ${s.label} from ${dc(s.leaf)}.`);
+    toast(`Inserted ${s.label} from ${s.study ? `${s.study} ${s.dest}` : dc(s.leaf)}.`);
   };
   const relink = () => mutate((p) => {
     const d = p.module2.docs[code];
-    for (const s of Object.values(d.sections)) s.text = s.text.replace(/⟦([a-z0-9-]+)=([^⟧]*)⟧/g, (m, id) => { const src = list.find((x) => x.id === id); return src ? fieldToken(src) : m; });
+    for (const s of Object.values(d.sections)) s.text = s.text.replace(FIELD, (m, id) => { const src = list.find((x) => x.id === id); return src ? fieldToken(src) : m; });
   });
   const stale = chk.findings.some((f) => f.stale);
   const words = docWords(doc), target = targetPages(project, code);
-  const ostrevia = project.productId === 'nce-tablet' && !project.mission;
+  const EX = !project.mission && ({ 'nce-tablet': { '2.2': example.introModel, '2.3': example.qosModel, '2.5': clinical.overview, '2.7.6': { ...Object.fromEntries(Object.entries(clinical.synopsesOther).map(([k, v]) => [`2.7.6.${k}`, v])), '2.7.6.HRP-301': clinical.synopsisHrp301 } }, 'glv-tablet': { '2.7.3': clinical.efficacyGlv, '2.7.5': clinical.efficacyRefs } })[project.productId]?.[code];
   const loadExample = () => {
     if (docWords(doc) && !window.confirm('Replace what you have written with the worked example?')) return;
-    mutate((p) => { p.module2 ??= { docs: {} }; const d = blankDoc(p, code); const src = code === '2.2' ? example.introModel : example.qosModel; for (const [k, t] of Object.entries(src)) if (d.sections[k]) d.sections[k].text = t; if (d.sections['2.3.A']) Object.assign(d.sections['2.3.A'], { na: true, reason: 'Not applicable: a chemically synthesised small molecule with no adventitious agents or novel excipients.' }); p.module2.docs[code] = d; });
+    mutate((p) => {
+      p.module2 ??= { docs: {} }; const d = blankDoc(p, code);
+      for (const [k, t] of Object.entries(EX)) if (d.sections[k]) d.sections[k].text = t;
+      if (d.sections['2.3.A']) Object.assign(d.sections['2.3.A'], { na: true, reason: 'Not applicable: a chemically synthesised small molecule with no adventitious agents or novel excipients.' });
+      if (code === '2.5') d.br = { rows: clinical.brRows.map((r) => ({ ...blankRow(r.type), ...r })) };
+      p.module2.docs[code] = d;
+    });
   };
   const place = () => { let r; if (mutate((p) => { r = placeSummary(p, seq.number, code); })) toast(`${r.message}${r.errors ? ` It still has ${r.errors} claim error${r.errors > 1 ? 's' : ''}; the validator will list them.` : ''}`, r.errors ? 'warn' : undefined); };
+  const choose = (c) => { setCode(c); setHead(headingsFor(project, c)[0]?.code); setPick(''); setOut(''); };
+  const title = (c) => (c === '2.5.6' ? '2.5.6 benefits and risks table' : c === '2.7.5' && code !== '2.7.5' ? '2.7.5 Literature References' : heads.find((x) => x.code === c)?.title ?? c);
 
   return (
     <div className="stack">
@@ -60,16 +156,16 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
         <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '.75rem' }}>
           <div>
             <h2 style={{ fontSize: 'var(--step-1)', margin: 0 }}>Module 2 Summary Writer</h2>
-            <span className="small muted">Write each summary from the dossier's own data. Insert values from their source so every claim links to Module 3, and fix what the checker finds before you place it.</span>
+            <span className="small muted">{clin ? 'Write each clinical summary from the study outputs and protocols. Insert results from their table so every number links to its source, and say no more than the results show.' : 'Write each summary from the dossier\'s own data. Insert values from their source so every claim links to Module 3, and fix what the checker finds before you place it.'}</span>
           </div>
           <label className="field" style={{ minWidth: 260 }}>Document
-            <select value={code} onChange={(e) => { setCode(e.target.value); setHead(m2Doc(e.target.value).headings?.[0]?.code); }}>
-              {M2.docs.map((d) => <option key={d.code} value={d.code} disabled={!BUILT.includes(d.code)}>{d.code} {d.title}{BUILT.includes(d.code) ? '' : ` (Phase ${d.phase})`}</option>)}
+            <select value={code} onChange={(e) => choose(e.target.value)}>
+              {M2.docs.map((d) => <option key={d.code} value={d.code} disabled={!available(project, d.code)}>{d.code} {d.title}{BUILT.includes(d.code) ? (available(project, d.code) ? '' : ' (no Module 3 for this product)') : ` (Phase ${d.phase})`}</option>)}
             </select>
           </label>
         </div>
         <div className="row" style={{ gap: '1.5rem', flexWrap: 'wrap', marginTop: '.75rem' }}>
-          <div><span className="small muted">Length</span><div style={{ fontWeight: 700 }}>{words} words, about {Math.max(1, Math.ceil(words / WORDS_PER_PAGE))} of {target} pages</div></div>
+          <div><span className="small muted">Length</span><div style={{ fontWeight: 700 }}>{words} words, about {Math.max(1, Math.ceil(words / WORDS_PER_PAGE))}{target ? ` of ${target}` : ''} pages</div></div>
           <div><span className="small muted">Linked fields</span><div style={{ fontWeight: 700 }}>{Object.values(doc.sections).reduce((n, s) => n + fieldsIn(s.text).length, 0)}</div></div>
           <div><span className="small muted">Claim errors</span><div style={{ fontWeight: 700 }}><span className={`pill ${chk.errors.length ? 'high' : 'ok'}`}>{chk.errors.length}</span></div></div>
           <div><span className="small muted">Warnings</span><div style={{ fontWeight: 700 }}><span className={`pill ${chk.warnings.length ? 'medium' : 'ok'}`}>{chk.warnings.length}</span></div></div>
@@ -77,21 +173,24 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
         <div className="row" style={{ marginTop: '.75rem', flexWrap: 'wrap' }}>
           <button className="btn primary" disabled={seq.status === 'published' || !words} onClick={place}>Place in {dc(code)} of sequence {seq.number}</button>
           {stale && <button className="btn" onClick={relink}>Update every linked field to its current value</button>}
-          {ostrevia && <button className="btn ghost small" onClick={loadExample}>Load the worked example</button>}
+          {EX && <button className="btn ghost small" onClick={loadExample}>Load the worked example</button>}
           <button className="btn ghost small" onClick={() => setTab('validate')}>Validation</button>
         </div>
       </section>
 
+      {clin && <Studies project={project} mutate={mutate} toast={toast} />}
+
       <div className="row" style={{ alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
         <nav className="panel" style={{ flex: '0 1 16rem', minWidth: '13rem' }} aria-label={`${code} headings`}>
           <h3 style={{ marginTop: 0 }}>Headings</h3>
+          {!heads.length && <p className="small muted">This product has no studies listed.</p>}
           <ol style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-            {out.headings.map((x) => {
-              const f = byHead(x.code), s = doc.sections[x.code];
+            {heads.map((x) => {
+              const f = [...byHead(x.code), ...(x.code === '2.5.6.2' ? byHead('2.5.6') : [])], s = doc.sections[x.code];
               const state = s?.na ? 'n/a' : !renderText(s?.text ?? '').trim() ? 'empty' : f.some((y) => y.severity === 'error') ? 'errors' : 'ok';
               return (
                 <li key={x.code}>
-                  <button className="btn ghost small" style={{ width: '100%', justifyContent: 'space-between', textAlign: 'left', fontWeight: x.code === h.code ? 700 : 400 }} aria-current={x.code === h.code} onClick={() => setHead(x.code)}>
+                  <button className="btn ghost small" style={{ width: '100%', justifyContent: 'space-between', textAlign: 'left', fontWeight: x.code === h.code ? 700 : 400 }} aria-current={x.code === h.code} onClick={() => { setHead(x.code); setOut(''); setPick(''); }}>
                     <span>{x.title}</span>
                     <span className={`pill ${state === 'errors' ? 'high' : state === 'ok' ? 'ok' : state === 'n/a' ? '' : 'medium'}`}>{state === 'errors' ? f.filter((y) => y.severity === 'error').length : state}</span>
                   </button>
@@ -101,34 +200,45 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
           </ol>
         </nav>
 
-        <section className="panel" style={{ flex: '1 1 30rem', minWidth: 0 }}>
-          <h3 style={{ marginTop: 0 }}>{h.title}</h3>
-          <p className="small">{h.guide}</p>
-          <label className="row small" style={{ gap: '.4rem' }}><input type="checkbox" checked={!!sec.na} onChange={(e) => edit({ na: e.target.checked })} />Not applicable to this product</label>
-          {sec.na ? (
-            <label className="field">Why it does not apply<input value={sec.reason ?? ''} onChange={(e) => edit({ reason: e.target.value })} /></label>
-          ) : (
-            <>
-              <label className="field">Text<textarea ref={area} rows={9} value={sec.text} onChange={(e) => edit({ text: e.target.value })} aria-describedby="m2-tokens" /></label>
-              <p id="m2-tokens" className="small muted">Linked fields appear in the text as ⟦source=value⟧. Leave them as they are; the preview shows the value and its source.</p>
-              <div className="row" style={{ flexWrap: 'wrap', gap: '.5rem' }}>
-                <label className="field" style={{ flex: '1 1 18rem' }}>Insert from source
-                  <select value={pick} onChange={(e) => setPick(e.target.value)}>
-                    <option value="">Choose a value…</option>
-                    {inScope.map((s) => <option key={s.id} value={s.id}>{s.label}: {s.value} ({dc(s.leaf)})</option>)}
-                  </select>
-                </label>
-                <button className="btn" disabled={!pick} onClick={insert}>Insert at the cursor</button>
-              </div>
-              <div className="callout small" style={{ marginTop: '.75rem' }}><strong>Preview</strong><Preview text={sec.text || ' '} list={list} /></div>
-            </>
-          )}
-          {byHead(h.code).length > 0 && (
-            <ul className="small" style={{ marginTop: '.75rem' }}>
-              {byHead(h.code).map((f, i) => <li key={i}><span className={`pill ${sev(f.severity)}`}>{f.code}</span> {f.message}</li>)}
-            </ul>
-          )}
-        </section>
+        {h && (
+          <section className="panel" style={{ flex: '1 1 30rem', minWidth: 0 }}>
+            <h3 style={{ marginTop: 0 }}>{h.title}</h3>
+            <p className="small">{h.guide}</p>
+            <label className="row small" style={{ gap: '.4rem' }}><input type="checkbox" checked={!!sec.na} onChange={(e) => edit({ na: e.target.checked })} />Not applicable to this product</label>
+            {sec.na ? (
+              <label className="field">Why it does not apply<input value={sec.reason ?? ''} onChange={(e) => edit({ reason: e.target.value })} /></label>
+            ) : (
+              <>
+                <label className="field">Text<textarea ref={area} rows={9} value={sec.text} onChange={(e) => edit({ text: e.target.value })} aria-describedby="m2-tokens" /></label>
+                <p id="m2-tokens" className="small muted">Linked fields appear in the text as ⟦source=value⟧. Leave them as they are; the preview shows the value and its source.{clin ? ' Name the study in each sentence that gives a result.' : ''}</p>
+                <div className="row" style={{ flexWrap: 'wrap', gap: '.5rem', alignItems: 'flex-end' }}>
+                  {clin && (
+                    <label className="field" style={{ flex: '1 1 14rem' }}>Study output
+                      <select aria-label="Study output" value={out} onChange={(e) => { setOut(e.target.value); setPick(''); }}>
+                        <option value="">Choose a table or the protocol…</option>
+                        {outputs.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                      </select>
+                    </label>
+                  )}
+                  <label className="field" style={{ flex: '1 1 18rem' }}>{clin ? 'Result' : 'Insert from source'}
+                    <select aria-label={clin ? "Result" : "Insert from source"} value={pick} onChange={(e) => setPick(e.target.value)} disabled={clin && !out}>
+                      <option value="">Choose a value…</option>
+                      {choices.map((s) => <option key={s.id} value={s.id}>{s.label}: {s.value}{s.cell && s.cell !== s.value ? ` (in “${s.cell}”)` : ''}{s.kind ? '' : ` (${dc(s.leaf)})`}</option>)}
+                    </select>
+                  </label>
+                  <button className="btn" disabled={!pick} onClick={insert}>Insert at the cursor</button>
+                </div>
+                <div className="callout small" style={{ marginTop: '.75rem' }}><strong>Preview</strong><Preview text={sec.text || ' '} list={list} /></div>
+              </>
+            )}
+            {byHead(h.code).length > 0 && (
+              <ul className="small" style={{ marginTop: '.75rem' }}>
+                {byHead(h.code).map((f, i) => <li key={i}><span className={`pill ${sev(f.severity)}`}>{f.code}</span> {f.message}</li>)}
+              </ul>
+            )}
+            {h.code === '2.5.6.2' && <BenefitRisk project={project} doc={doc} mutate={mutate} findings={byHead('2.5.6')} />}
+          </section>
+        )}
       </div>
 
       {chk.findings.length > 0 && (
@@ -139,11 +249,13 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
               <caption className="sr-only">Claim checker findings</caption>
               <thead><tr><th>Check</th><th>Heading</th><th>Finding</th></tr></thead>
               <tbody>{chk.findings.map((f, i) => (
-                <tr key={i}><td><span className={`pill ${sev(f.severity)}`}>{f.code}</span></td><td>{f.heading ? <button className="btn small ghost" onClick={() => setHead(f.heading)}>{out.headings.find((x) => x.code === f.heading)?.title ?? f.heading}</button> : '—'}</td><td>{f.message}</td></tr>
+                <tr key={i}><td><span className={`pill ${sev(f.severity)}`}>{f.code}</span></td><td>{f.heading && (heads.some((x) => x.code === f.heading) || f.heading === '2.5.6') ? <button className="btn small ghost" onClick={() => setHead(f.heading === '2.5.6' ? '2.5.6.2' : f.heading)}>{title(f.heading)}</button> : f.heading ? title(f.heading) : '—'}</td><td>{f.message}</td></tr>
               ))}</tbody>
             </table>
           </div>
-          <p className="small muted">C0 empty heading · C1 a number with no source · C2 a value that differs from its source or a linked field out of date · C3 a condition that differs · C12 not applicable without a valid reason · W1 a value typed rather than linked · L2 a link outside the dossier · LEN longer than the target.</p>
+          <p className="small muted">{clin
+            ? 'C0 empty heading or incomplete table row · C1 a number with no study named · C2 a linked result out of date · C4 a design fact that differs from the protocol · C5 a patient number that differs from the disposition table · C6 a statistic not in the study outputs · C7 wording stronger than the results · C8 a study not covered · C9 benefits, risks or indication that differ from the label · C10 a citation with no reference, or a reference not cited · C11 the overview repeats a summary · C12 not applicable without a valid reason · L2 a web link · LEN longer than the target.'
+            : 'C0 empty heading · C1 a number with no source · C2 a value that differs from its source or a linked field out of date · C3 a condition that differs · C12 not applicable without a valid reason · W1 a value typed rather than linked · L2 a link outside the dossier · LEN longer than the target.'}</p>
         </section>
       )}
     </div>

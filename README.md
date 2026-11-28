@@ -6,17 +6,18 @@ Built for regulatory affairs freshers and students, RAC candidates, and anyone w
 
 > **Training only.** Every product, company, document, study and person in the app is fictional. Section codes, form numbers and XML element names follow the public ICH and FDA specifications, but nothing the app produces is suitable for a real submission.
 
-## What is in this release (Phases 1 to 5, and Phase 6A of the Module 2 Summary Writer)
+## What is in this release (Phases 1 to 5, and Phases 6A and 6B of the Module 2 Summary Writer)
 
 **Learn.** Lessons 1–7 (What CTD is; CTD vs eCTD vs NeeS; Granularity; The backbone; Lifecycle; v3.2.2 vs v4.0; Regional differences), each with an interactive exercise and a quiz, eight lifecycle drills, and a searchable glossary.
 
-**Products.** Six fictional products, each with its own document library and structured facts:
+**Products.** Seven fictional products, each with its own document library and structured facts:
 - Ostrevia (lumiravostat) film-coated tablets: a new chemical entity (US NDA or EU MAA), with two granularity decoys.
 - Talmisartan tablets: a generic referencing a fictional listed drug (US ANDA), with bioequivalence studies and a biowaiver request.
 - Nelvaprox (velnaprozine) solution for injection in vials (US NDA or EU MAA), with sterile-product documents.
 - Arventa (olvecitamab) concentrate for infusion: a monoclonal antibody (US BLA under 351(a) or EU MAA), with cell bank, viral safety and immunogenicity documents.
 - Selvanta (olvecitamab-kzrt): a proposed biosimilar to Arventa (US 351(k) BLA or EU MAA with 1.5.2), with comparative analytical, PK and efficacy studies.
 - Talvera XR (talmisartan) extended-release capsules: a 505(b)(2) NDA relying on a listed drug and literature, bridged by a relative bioavailability study.
+- Glyvantra (GLV-12) film-coated tablets for type 2 diabetes (US NDA): clinical modules only, for writing Module 2. Its one study, GLYDE-3 (GLV-12-301), uses the same outputs as the CSR & Narrative Studio.
 
 Ostrevia can also be built as a US initial IND, a US Type II DMF (from the API maker's side), an EU decentralised or national procedure, an EU ASMF with applicant's and restricted parts, an India clinical trial application (Form CT-04), a Canadian new drug submission and a Swiss new active substance application.
 
@@ -33,7 +34,7 @@ Ostrevia can also be built as a US initial IND, a US Type II DMF (from the API m
 
 **Builder and publishing.** Drag and drop (or Pick up and Enter) into the CTD tree; misplacement and granularity warnings; required/optional view and a dossier map; real stub PDFs generated with pdf-lib (title page, bookmarks, linked table of contents, cross-document links, key facts, defects built into the file); a publishing tab with a bookmark editor, TOC generator, hyperlink manager, broken-link finder and leaf-title consistency checker.
 
-**Backbone and validation.** index.xml, the regional XML, index-md5.txt and study tagging files, shown raw and rendered, with a folder tree and publishing log; publishing records the MD5 of every file's real bytes. 125 rules across backbone, files and folders, PDF, lifecycle, eCTD v4.0, US, EU, Japan, India, Canada, Switzerland and China Module 1, study grouping, content and granularity, with a verdict line and PDF/CSV report download.
+**Backbone and validation.** index.xml, the regional XML, index-md5.txt and study tagging files, shown raw and rendered, with a folder tree and publishing log; publishing records the MD5 of every file's real bytes. 126 rules across backbone, files and folders, PDF, lifecycle, eCTD v4.0, US, EU, Japan, India, Canada, Switzerland and China Module 1, study grouping, content and granularity, with a verdict line and PDF/CSV report download.
 
 **eCTD v4.0.** One submissionunit.xml per unit, modelled on the ICH and PMDA v4.0 implementation guides: units numbered 1, 2, 3; documents placed by contexts of use with priority numbers; replacementOf for replace; statusCode "suspended" in place of delete; document reuse by reference (the file is not sent again); study keywords in place of study tagging files; SHA-256 checksums and sha256.txt.
 
@@ -45,7 +46,7 @@ Ostrevia can also be built as a US initial IND, a US Type II DMF (from the API m
 
 **Cross-module consistency QC.** Every document states structured facts (strengths, dosage form, shelf life, storage, manufacturers, limits, excipients, batches, patient numbers, indication). A matrix compares each fact wherever it is stated and highlights contradictions; reviewer's eye mode hides the highlights so you hunt first; corrections revise a draft document or create a new version to send with replace.
 
-**Missions.** Twenty-seven missions (25 dossier missions and, from Phase 6A, missions 26 and 27 on Module 2) at guided, standard and expert levels: 1 first NDA; 2 centralised MAA; 3 Japan NDA under v4.0; 4 information request; 5 EU list of questions; 6 new manufacturing site (PAS vs Type IB); 7 safety labelling update (CBE-0 vs Type II); 8 annual report and PADER; 9 DMF support; 10 paper to eCTD baseline; 11 rescue the dossier; 12 generic application; 13 biosimilar application; 14 new drug application in India; 15 renewal and transfer; 16 withdrawal; 17 initial IND; 18 505(b)(2) application; 19 Type II DMF and a letter of authorization; 20 decentralised procedure; 21 active substance master file; 22 clinical trial application in India; 23 new drug submission in Canada; 24 Switzerland under Article 13; 25 China: imported originator. Each is scored on technical validity, lifecycle correctness, cross-module consistency and time.
+**Missions.** Twenty-nine missions (25 dossier missions and, from Phase 6, missions 26 to 29 on Module 2) at guided, standard and expert levels: 1 first NDA; 2 centralised MAA; 3 Japan NDA under v4.0; 4 information request; 5 EU list of questions; 6 new manufacturing site (PAS vs Type IB); 7 safety labelling update (CBE-0 vs Type II); 8 annual report and PADER; 9 DMF support; 10 paper to eCTD baseline; 11 rescue the dossier; 12 generic application; 13 biosimilar application; 14 new drug application in India; 15 renewal and transfer; 16 withdrawal; 17 initial IND; 18 505(b)(2) application; 19 Type II DMF and a letter of authorization; 20 decentralised procedure; 21 active substance master file; 22 clinical trial application in India; 23 new drug submission in Canada; 24 Switzerland under Article 13; 25 China: imported originator. Each is scored on technical validity, lifecycle correctness, cross-module consistency and time.
 
 **Module 2 Summary Writer (Phase 6A).** A Module 2 tab in every project. Learners write the CTD summaries heading by heading from the dossier's own data, with the ICH guidance for each heading (paraphrased) and a length meter.
 - 2.2 Introduction and 2.3 Quality Overall Summary in this phase, on the ICH M4Q(R1) layout. The other Module 2 documents follow in Phases 6B to 6E.
@@ -55,6 +56,14 @@ Ostrevia can also be built as a US initial IND, a US Type II DMF (from the API m
 - **Missions 26 and 27:** write the 2.2 introduction; fix a QOS with 15 planted errors against Module 3. Lesson 11, "Module 2: what each part is for", has a where-does-it-go exercise and a quiz.
 - The completion certificate still covers missions 1 to 25 and lessons 1 to 10, so a certificate already earned stays earned. Module 2 gets its own badge in Phase 6E.
 - Ostrevia's study numbers now match the other apps: VERDANT-1 is a first cohort of 45 of 324 planned, and VERDANT-2 a first cohort of 48.
+
+**Module 2 Summary Writer (Phase 6B): the clinical overview and summaries.**
+- 2.5 Clinical Overview (2.5.1 to 2.5.7, with the 2.5.6 benefit-risk headings of M4E(R2)) and 2.7.1 to 2.7.6. 2.7.6 has one synopsis heading for each study of the product.
+- **Study data.** Each result in a study's tables (the TLF Programming Lab's reference outputs for HRP-301 and GLV-12-301) and its design facts from the protocol (duration, planned size, ages, arms, primary endpoint, registration) can be inserted as a linked field: choose the table, then the result. Learners can bring their own: an analysis package or reporting event from the [TLF Programming Lab](https://randomthingsonlineatsk-cloud.github.io/tlf-programming-lab/) redraws each table cell from their results, and a project file from the [Protocol Builder](https://randomthingsonlineatsk-cloud.github.io/protocol-builder/) replaces the design facts. Linked fields that change are marked out of date.
+- **Clinical checks.** Each sentence is read for the study it names. C4 durations, doses and planned size against the protocol; C5 the number randomised against the disposition table; C6 every statistic against the study's outputs (C1 when no study is named); C7 "significant" or "demonstrated" where no comparison reached p < 0.05; C8 a study not covered in its 2.7 summary; C9 the 2.5.6 key risks and the indication against the proposed label; C10 citations and reference lists (2.5.7, and 2.7.5 for all of 2.7); C11 sentences of the overview copied from 2.7.3 or 2.7.4.
+- **Benefits and risks table (2.5.6).** Each key benefit and risk with its measure, the values for the product and the comparator, its study, what is uncertain about it and the label section, checked against the outputs and the proposed label shown beside it.
+- **Validation.** C4 to C6 report under M2-01, C8 under M2-03, and the new Low rule M2-07 covers C7, C9, C10 and C11.
+- **Missions 28 and 29:** write Ostrevia's clinical overview and the VERDANT-1 synopsis; reconcile a 2.5.6 with seven planted problems against the outputs and the label. Worked examples: Ostrevia's 2.5 and 2.7.6, and Glyvantra's 2.7.3 with 2.7.5.
 
 **Region comparison.** The same Module 1 items side by side for the US, EU, Japan, India, Canada and Switzerland; "Where does it go?" and "One document, six regions" exercises; and a CTD to ASEAN ACTD conversion exercise.
 
