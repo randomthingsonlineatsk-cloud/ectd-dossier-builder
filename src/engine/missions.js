@@ -11,6 +11,11 @@ import m2Example from '../data/m2-ostrevia.json' with { type: 'json' };
 import m2Clinical from '../data/m2-clinical.json' with { type: 'json' };
 import m2Nc from '../data/m2-nonclinical.json' with { type: 'json' };
 import m2Var from '../data/m2-variants.json' with { type: 'json' };
+import m2Life from '../data/m2-lifecycle.json' with { type: 'json' };
+import newSitePkg from '../data/change-package-newsite.json' with { type: 'json' };
+import { applyDataCut, changeSummaryOk } from './lifecycle2.js';
+import { importChangePackage, parseChangePackage } from './changepkg.js';
+import { createSequence } from './ops.js';
 import { signOff, declarationFindings, AREAS } from './experts.js';
 import { placeSummary } from './module2.js';
 import { pools as poolsOf, poolFindings, placementVerdict } from './pooling.js';
@@ -126,6 +131,7 @@ export async function seedMission(id, difficulty, user) {
     return p;
   }
   if ([33, 34, 35, 37].includes(m.id)) return seedVariant(m, difficulty, user);
+  if (m.id === 31 || m.id === 32) return seedLifecycle(m, difficulty, user);
   if (m.id === 30) {
     const p = baseMissionProject(m, difficulty, user);
     buildComplete(p);
@@ -229,7 +235,7 @@ function seedMission11(m, difficulty, user) {
 
 export function evaluateMission(project) {
   const id = project.mission?.id ?? project.missionId;
-  const fn = { 33: evalM33, 34: evalM34, 35: evalM35, 37: evalM37, 30: evalM30, 36: evalM36, 28: evalM28, 29: evalM29, 26: evalM26, 27: evalM27, 25: evalM25, 23: evalM23, 24: evalM24, 22: evalM22, 20: evalM20, 21: evalM21, 17: evalM17, 18: evalM18, 19: evalM19, 3: evalM3, 13: evalM13, 14: evalM14, 15: evalM15, 16: evalM16, 1: evalM1, 2: evalM2, 4: evalM4, 5: evalM5, 6: evalM6, 7: evalM7, 8: evalM8, 9: evalM9, 10: evalM10, 11: evalM11, 12: evalM12 }[id];
+  const fn = { 31: evalM31, 32: evalM32, 33: evalM33, 34: evalM34, 35: evalM35, 37: evalM37, 30: evalM30, 36: evalM36, 28: evalM28, 29: evalM29, 26: evalM26, 27: evalM27, 25: evalM25, 23: evalM23, 24: evalM24, 22: evalM22, 20: evalM20, 21: evalM21, 17: evalM17, 18: evalM18, 19: evalM19, 3: evalM3, 13: evalM13, 14: evalM14, 15: evalM15, 16: evalM16, 1: evalM1, 2: evalM2, 4: evalM4, 5: evalM5, 6: evalM6, 7: evalM7, 8: evalM8, 9: evalM9, 10: evalM10, 11: evalM11, 12: evalM12 }[id];
   if (!fn) return null;
   const ev = fn(project);
   ev.axes = axesFor(project, ev);
@@ -832,6 +838,61 @@ function evalM37(p) {
     noErrors: !!c && c.errors.length === 0,
     placed: !!d,
     published: pub(p, '0000'),
+    quiz: quizOk(p),
+  }, v);
+}
+
+// ---------- lifecycle (Phase 6E) ----------
+async function seedLifecycle(m, difficulty, user) {
+  const p = baseMissionProject(m, difficulty, user);
+  buildComplete(p);
+  p.module2 = { docs: {} };
+  if (m.id === 31) {
+    applyDataCut(p, 'HRP-303', 'wk26');
+    const d = blankDoc(p, '2.7.4');
+    for (const [k, t] of Object.entries(m2Life.s274wk26)) d.sections[k].text = t;
+    p.module2.docs['2.7.4'] = d;
+    placeSummary(p, '0000', '2.7.4');
+    await publishWithFiles(p, '0000');
+    createSequence(p, { submissionType: 'original-application', subType: 'amendment', description: '120-day safety update: HRP-303 data at 52 weeks' });
+  } else {
+    const d = blankDoc(p, '2.3');
+    for (const [k, t] of Object.entries(m2Example.qosModel)) if (d.sections[k]) d.sections[k].text = t;
+    Object.assign(d.sections['2.3.A'], { na: true, reason: 'Not applicable: a chemically synthesised small molecule with no adventitious agents or novel excipients.' });
+    p.module2.docs['2.3'] = d;
+    placeSummary(p, '0000', '2.3');
+    await publishWithFiles(p, '0000');
+    addExtras(p, m);
+    importChangePackage(p, parseChangePackage(structuredClone(newSitePkg)));
+  }
+  return p;
+}
+const stale = (p, d) => !!d && checkPlaced(p, d).findings.some((f) => f.stale);
+const replacedIn = (p, n, code) => leavesIn(p, n).find((l) => l.nodeCode === code && l.operation === 'replace');
+function evalM31(p) {
+  const v = validate(p, '0001');
+  const l = replacedIn(p, '0001', '2.7.4'), d = l && docForLeaf(p, l);
+  return finish(31, {
+    cut: p.clinical?.studies?.['HRP-303']?.dataCut?.id === 'wk52',
+    fresh: !!d?.m2 && !stale(p, d),
+    event: !!d?.m2 && /thrombosis/i.test(renderText(Object.values(d.m2.sections).map((s) => s.text).join(' '))),
+    replaced: !!d?.m2,
+    summary: !!d?.m2 && changeSummaryOk(p, d.m2),
+    clean: !!d?.m2 && checkPlaced(p, d).errors.length === 0,
+    published: pub(p, '0001'),
+    quiz: quizOk(p),
+  }, v);
+}
+function evalM32(p) {
+  const v = validate(p, '0001');
+  const l = replacedIn(p, '0001', '2.3'), d = l && docForLeaf(p, l);
+  return finish(32, {
+    site: has(p, '0001', 'd-p31-v2', '3.2.P.3.1', ['replace']) && has(p, '0001', 'd-a1-v2', '3.2.A.1', ['replace']),
+    fresh: !!d?.m2 && !stale(p, d),
+    replaced: !!d?.m2,
+    summary: !!d?.m2 && changeSummaryOk(p, d.m2),
+    clean: !!d?.m2 && checkPlaced(p, d).errors.length === 0,
+    published: pub(p, '0001'),
     quiz: quizOk(p),
   }, v);
 }

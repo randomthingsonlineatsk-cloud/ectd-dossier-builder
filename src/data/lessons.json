@@ -934,5 +934,99 @@
     "why": "It was endorsed at Step 2 in May 2025; the work plan targets Step 4 in June 2027."
    }
   ]
+ },
+ {
+  "id": 12,
+  "module2": true,
+  "title": "Writing claims a reviewer can trust",
+  "minutes": 12,
+  "summary": "How to write Module 2 so every number traces to its source, every claim matches the strength of the evidence, and the summaries stay right when the dossier changes.",
+  "sections": [
+   {
+    "heading": "Every number has a home",
+    "body": [
+     "A reviewer checks Module 2 against Modules 3 to 5. Each number in a summary should come from one place: a Module 3 specification, a Module 4 study, or a cell of a study output table. Insert it from that source rather than retyping it, so it carries a link and is flagged when the source changes.",
+     "Name the study in every sentence that gives a result. 'IGA success was 31.3%' leaves the reader asking which study; 'In VERDANT-1, IGA success was 31.3% with 25 mg' does not."
+    ],
+    "interactive": "m2claims"
+   },
+   {
+    "heading": "Say no more than the results show",
+    "body": [
+     "Words such as 'significant', 'demonstrated' and 'superior' are claims about the statistics. Use them only where a pre-specified comparison reached its threshold. A small first cohort with p = 0.685 shows no difference; say so, and say why (the cohort is small).",
+     "In the benefit-risk section, give each key benefit and risk its uncertainty, and make the conclusion say how the uncertainties affect it. Every key risk should be in the proposed label."
+    ]
+   },
+   {
+    "heading": "Present, then interpret",
+    "body": [
+     "The summaries (2.3, 2.6, 2.7) present the data in order: in vitro before in vivo, species, route and duration for nonclinical studies, and one synopsis per study in 2.7.6. The overviews (2.4, 2.5) interpret: what the data mean for patients, the margins, the open questions. Copying a summary into the overview adds pages, not understanding.",
+     "Integrated analyses need a reason for each study pooled, and an explanation of any difference in design or results. In the US they go in the ISS and ISE in 5.3.5.3; elsewhere 2.7.3 and 2.7.4 hold them."
+    ]
+   },
+   {
+    "heading": "Keep it right over time",
+    "body": [
+     "When a Module 3 leaf is replaced (a new site, a new shelf life) or new data arrive (a 52-week data cut), the summaries that quote them must be updated and placed again, replacing the earlier version. Say at the top what changed. In the EU the expert signs again for the new version."
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "q": "A sentence in 2.7.3 says 'IGA success was 31.3%'. What is missing?",
+    "options": [
+     "Nothing",
+     "The study the result comes from",
+     "A p-value",
+     "A reference"
+    ],
+    "answer": 1,
+    "why": "Each result sentence names its study, so the reader and the checker know where it comes from."
+   },
+   {
+    "q": "When may 2.5 say a dose 'significantly improved' an endpoint?",
+    "options": [
+     "Whenever the rate is higher",
+     "When the pre-specified comparison reached its significance threshold",
+     "Never",
+     "When the reviewer agrees"
+    ],
+    "answer": 1,
+    "why": "'Significant' is a statistical claim and must match the result."
+   },
+   {
+    "q": "A 2.6.6 summary presents the 39-week dog study before the 26-week rat study. What does M4S expect?",
+    "options": [
+     "Longest first",
+     "Rat before dog: species order, then route and duration",
+     "Alphabetical order",
+     "Any order"
+    ],
+    "answer": 1,
+    "why": "Within a study type, in vitro before in vivo, then species (rodents before non-rodents), route and duration."
+   },
+   {
+    "q": "A source leaf is replaced in sequence 0001. What happens to a linked field in the QOS?",
+    "options": [
+     "Nothing",
+     "It is flagged as out of date until updated, and the QOS is placed again",
+     "It is deleted",
+     "It moves to Module 1"
+    ],
+    "answer": 1,
+    "why": "Linked fields follow their source; the updated summary replaces the earlier version with a change summary."
+   },
+   {
+    "q": "Which is a good benefit-risk conclusion in 2.5.6.4?",
+    "options": [
+     "The balance is positive.",
+     "The balance is positive; the main uncertainty is the size of the effect in a small cohort, which the full studies will settle.",
+     "See 2.7.",
+     "Benefits outweigh risks in all patients."
+    ],
+    "answer": 1,
+    "why": "The conclusion states the reasoning and how the uncertainties affect it."
+   }
+  ]
  }
 ]

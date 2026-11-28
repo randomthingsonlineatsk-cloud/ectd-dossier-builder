@@ -1110,6 +1110,14 @@
    "title": "The expert fits the area and declares their relationship",
    "explain": "Each expert must have qualifications for the area they sign for, and must state their relationship to the applicant (employee, consultant or independent).",
    "fix": "Assign an expert qualified for the area, with the relationship stated, and sign again."
+  },
+  {
+   "id": "M2-14",
+   "family": "Module 2",
+   "severity": "Medium",
+   "title": "A replaced Module 2 document says what changed",
+   "explain": "When a Module 2 summary is replaced in a later sequence, the reviewer needs to see what changed: a change summary at the top of the new version (or, in the EU, a tracked-changes copy as well).",
+   "fix": "Write the change summary for this version in the Module 2 tab and place the document again."
   }
  ],
  "required": {

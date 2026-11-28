@@ -202,7 +202,9 @@ export function clinicalFindings(project, code, headingCode, plain, extra = new 
     for (const i of withData) {
       if (!studyData(project, i)) continue;
       const p = studyData(project, i).protocol, fx = p?.facts ?? {};
-      for (const m of sen.matchAll(/(\d+)[- ]weeks?\b/gi)) if (![fx.treatmentWeeks, fx.followUpWeeks, fx.participationWeeks].map(String).includes(m[1])) f.push({ code: 'C4', heading: headingCode, severity: 'error', message: `${i}: "${m[0]}" does not match the protocol (${fx.treatmentWeeks} weeks of treatment).`, said: m[0] });
+      // weeks: right if any study the sentence names has that duration (or that data cut)
+      const weeksOk = (w) => withData.some((j) => { const d = studyData(project, j); const x = d?.protocol?.facts ?? {}; return [x.treatmentWeeks, x.followUpWeeks, x.participationWeeks, parseInt(d?.cut ?? '', 10)].map(String).includes(w); });
+      if (i === withData.find((j) => studyData(project, j))) for (const m of sen.matchAll(/(\d+)[- ]weeks?\b/gi)) if (!weeksOk(m[1])) f.push({ code: 'C4', heading: headingCode, severity: 'error', message: `${i}: "${m[0]}" does not match the protocol (${fx.treatmentWeeks} weeks of treatment)${studyData(project, i).cut ? ` or the data cut (${studyData(project, i).cut})` : ''}.`, said: m[0] });
       const doses = [...(p?.arms ?? []).map((a) => a.name), ...(p?.interventions ?? [])].flatMap((a) => [...a.matchAll(/(\d+(?:\.\d+)?)\s*mg/g)].map((x) => x[1]));
       for (const m of sen.matchAll(/(\d+(?:\.\d+)?)\s*mg\b/g)) if (doses.length && !doses.includes(m[1])) f.push({ code: 'C4', heading: headingCode, severity: 'error', message: `${i}: ${m[0]} is not a dose in the protocol (${doses.map((x) => `${x} mg`).join(', ')}).`, said: m[0] });
       const pl = /(\d+)\s*(?:participants|patients|subjects)\s*(?:were\s*)?planned|planned\s*(?:sample\s*size\s*(?:of|was)\s*)?(\d+)/i.exec(sen);
@@ -217,13 +219,17 @@ export function clinicalFindings(project, code, headingCode, plain, extra = new 
       else if (/\b(demonstrated|proved|established)\s+(efficacy|superiority|benefit)|\bsuperior to\b/i.test(sen) && ps.length && !ps.some((x) => x.v < 0.05)) f.push({ code: 'C7', heading: headingCode, severity: 'warning', message: `${i}: the claim is stronger than the results (no comparison reached p < 0.05).` });
     }
     // C6 statistics against the outputs (C1 when no study is named)
-    const stats = [...sen.matchAll(/(?<![\w.-])(<?-?\d+\.\d+(?!\.?\d)|\d+(?=\s*%)|\d+(?=\s*\(\d))/g)].map((m) => m[1]).filter((n) => !/^\d\.\d+(\.\d+)+$/.test(n));
+    const stats = [...sen.matchAll(/(?<![\w.±-])(<?-?\d+\.\d+(?!\.?\d)|\d+(?=\s*%)|\d+(?=\s*\(\d))/g)].map((m) => m[1]).filter((n) => !/^\d\.\d+(\.\d+)+$/.test(n));
     const xrefs = new Set([...sen.matchAll(/\b\d+(?:\.\d+){1,4}\b/g)].filter((m) => /^(?:[1-5]\.\d+(?:\.\d+)+|1[0-9]\.\d+(?:\.\d+)*)$/.test(m[0]) && m[0].split('.').length >= 3).map((m) => m[0]));
     for (const m of sen.matchAll(/\((\d\.\d)\)|\b(?:in|see|section|Module)\s+(\d\.\d)\b/g)) xrefs.add(m[1] ?? m[2]);
     for (const n of stats) {
       if (xrefs.has(n) || DESIGN.test(n)) continue;
       const nn = norm(n);
-      if (withData.length) { if (!pool.has(n) && !pool.has(nn) && !pool.has(norm(n.replace('-', '')))) f.push({ code: 'C6', heading: headingCode, severity: 'error', message: `${withData.join(', ')}: ${n} is not in the study's outputs.`, said: n }); }
+      if (withData.length) {
+        if (!pool.has(n) && !pool.has(nn) && !pool.has(norm(n.replace('-', '')))) f.push({ code: 'C6', heading: headingCode, severity: 'error', message: `${withData.join(', ')}: ${n} is not in the study's outputs.`, said: n });
+        // W1: a result typed rather than inserted from its table cell (statistics only, not design facts)
+        else if (/\./.test(n) || /%/.test(sen.slice(sen.indexOf(n), sen.indexOf(n) + n.length + 2))) f.push({ code: 'W1', heading: headingCode, severity: 'warning', message: `${n} is typed: insert it from ${withData[0]}'s outputs so it links to its table.`, said: n, unlinked: true });
+      }
       else if (/%|p\s*[=<]/.test(sen)) {
         const any = extra.has(n) || extra.has(nn) || productStudies(project).some((s) => s.data && (numbersOf(project, s.id).has(n) || numbersOf(project, s.id).has(nn)));
         if (!any) f.push({ code: 'C1', heading: headingCode, severity: 'error', message: `${n} has no source: name the study it comes from, or link it.`, said: n });

@@ -8,6 +8,7 @@ import { fillPooled, productHasStudies, newPool } from '../../engine/pooling.js'
 import Pooling from './Pooling.jsx';
 import ExpertSignOff from './ExpertSignOff.jsx';
 import { signOffRegion } from '../../engine/experts.js';
+import { m2Impact, replacesEarlier, dataCutsFor, applyDataCut } from '../../engine/lifecycle2.js';
 import variants from '../../data/m2-variants.json' with { type: 'json' };
 import nonclinical from '../../data/m2-nonclinical.json' with { type: 'json' };
 import example from '../../data/m2-ostrevia.json' with { type: 'json' };
@@ -58,6 +59,12 @@ function Studies({ project, mutate, toast }) {
           ))}</tbody>
         </table>
       </div>
+      {dataCutsFor(project).filter((c) => studies.some((s) => s.id === c.id)).map((c) => (
+        <div key={c.id} className="row small" style={{ flexWrap: 'wrap', gap: '.5rem', marginTop: '.5rem' }}>
+          <span><strong>{c.id} data cuts</strong>{c.current ? ` (now: ${c.current.label})` : ' (none applied)'}:</span>
+          {c.list.map((x) => <button key={x.id} className="btn small" disabled={c.current?.id === x.id} onClick={() => run((p) => applyDataCut(p, c.id, x.id), (r) => `Applied the ${r.cut} data cut of ${r.study}${r.previous ? ` (it replaces the ${r.previous} cut)` : ''}. Linked fields that changed are marked out of date.`)}>Apply the {x.label} cut</button>)}
+        </div>
+      ))}
       <div className="row" style={{ flexWrap: 'wrap', marginTop: '.5rem' }}>
         <label className="btn small">Import study outputs
           <input type="file" accept=".zip,.json,application/zip,application/json" className="sr-only" onChange={(e) => { if (e.target.files[0]) onOutputs(e.target.files[0]); e.target.value = ''; }} />
@@ -168,6 +175,8 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
     });
   };
   const place = () => { let r; if (mutate((p) => { r = placeSummary(p, seq.number, code); })) toast(`${r.message}${r.errors ? ` It still has ${r.errors} claim error${r.errors > 1 ? 's' : ''}; the validator will list them.` : ''}`, r.errors ? 'warn' : undefined); };
+  const impact = useMemo(() => m2Impact(project, seq.number), [project, seq.number]);
+  const replaces = replacesEarlier(project, seq.number, code);
   const choose = (c) => { setCode(c); setHead(headingsFor(project, c)[0]?.code); setPick(''); setOut(''); };
   const title = (c) => (c === '2.5.6' ? '2.5.6 benefits and risks table' : c === '2.7.5' && code !== '2.7.5' ? '2.7.5 Literature References' : heads.find((x) => x.code === c)?.title ?? c);
 
@@ -196,9 +205,28 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
           {stale && <button className="btn" onClick={relink}>Update every linked field to its current value</button>}
           {EX && <button className="btn ghost small" onClick={loadExample}>Load the worked example</button>}
           <button className="btn ghost small" onClick={() => setTab('validate')}>Validation</button>
+          {project.productId === 'nce-tablet' && project.region === 'US' && !project.mission && <button className="btn ghost small" onClick={async () => { const { module2Handoff } = await import('../../engine/m2handoff.js'); const h = module2Handoff(project); const blob = new Blob([JSON.stringify(h, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ostrevia-module2-handoff.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast('Module 2 hand-off saved. Check it on the Ostrevia journey page (step 9).'); }}>Hand-off for the Ostrevia journey (.json)</button>}
         </div>
       </section>
 
+      {impact.length > 0 && (
+        <section className="panel" aria-label="What this sequence changes in Module 2">
+          <h3 style={{ marginTop: 0 }}>What sequence {seq.number} changes in Module 2</h3>
+          <p className="small muted">From the change package, the Module 3 to 5 leaves in this sequence and any new data cut. Update each part, then place it again: it replaces the earlier version.</p>
+          <ul className="small">{impact.map((x) => {
+            const placedStale = Object.values(project.documents).some((d) => d.m2?.code === x.doc && checkDoc(project, { code: d.m2.code, sections: d.m2.sections, br: d.m2.br }).findings.some((f) => f.stale));
+            return <li key={`${x.doc}${x.heading}`}><button className="btn ghost small" disabled={!available(project, x.doc)} onClick={() => { choose(x.doc); if (x.heading) setHead(x.heading); }}>{x.heading ?? x.doc}</button> {placedStale && <span className="pill medium">linked fields out of date</span>} <span className="muted">{x.why.join('; ')}</span></li>;
+          })}</ul>
+        </section>
+      )}
+      {replaces && (
+        <section className="panel">
+          <label className="field">What changed in this version (shown at the top, above the summary)
+            <textarea rows={2} value={doc.changeSummary ?? ''} onChange={(e) => mutate((p) => { getDoc(p, code).changeSummary = e.target.value; })} />
+          </label>
+          {['EU', 'CH'].includes(project.region) && <label className="row small" style={{ gap: '.4rem' }}><input type="checkbox" checked={!!doc.trackedCopy} onChange={(e) => mutate((p) => { getDoc(p, code).trackedCopy = e.target.checked; })} />A tracked-changes copy is provided as well</label>}
+        </section>
+      )}
       {signOffRegion(project) && ['2.3', '2.4', '2.5'].includes(code) && <ExpertSignOff project={project} seq={seq} mutate={mutate} toast={toast} />}
       {project.productId === 'biosimilar-mab' && clin && (
         <section className="panel">

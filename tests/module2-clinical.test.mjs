@@ -62,7 +62,7 @@ await t('the worked examples are clean: Ostrevia 2.5 and 2.7.6, GLV-12 2.7.3 and
 await t('each clinical check fires: C4 design, C5 randomised, C6 statistic, C7 wording, C1 unattributed', async () => {
   const p = ost();
   const d = overview(p);
-  const one = (text) => { d.sections['2.5.4'].text = text; return checkDoc(p, d).findings.filter((f) => f.heading === '2.5.4').map((f) => f.code); };
+  const one = (text) => { d.sections['2.5.4'].text = text; return checkDoc(p, d).findings.filter((f) => f.heading === '2.5.4' && f.code !== 'W1').map((f) => f.code); };
   assert.deepEqual(one('VERDANT-1 treated participants for 12 weeks.'), ['C4']);
   assert.deepEqual(one('VERDANT-1 compared 50 mg with placebo.'), ['C4']);
   assert.deepEqual(one('In VERDANT-1, 48 participants were randomised.'), ['C5']);

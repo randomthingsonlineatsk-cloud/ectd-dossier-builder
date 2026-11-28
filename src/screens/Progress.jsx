@@ -3,7 +3,7 @@ import { getMeta, setMeta } from '../engine/db.js';
 import { download } from '../engine/io.js';
 import lessons from '../data/lessons.json' with { type: 'json' };
 import { useApp } from '../ctx.js';
-import { progressSummary, LEVELS, BADGES, certificateStatus } from '../engine/progress.js';
+import { progressSummary, LEVELS, BADGES, certificateStatus, module2BadgeStatus } from '../engine/progress.js';
 
 const AXIS_LABEL = { technical: 'Technical validity', lifecycle: 'Lifecycle correctness', consistency: 'Cross-module consistency', time: 'Time' };
 
@@ -79,7 +79,38 @@ export default function Progress() {
         </table>
       </div>
       <Certificate attempts={attempts} lessonProgress={lessonProgress} user={user} toast={toast} />
+      <Module2Badge attempts={attempts} lessonProgress={lessonProgress} user={user} toast={toast} />
     </div>
+  );
+}
+
+// The Module 2 writer badge: verified in the Skills Passport like the certificate, with an M2- code.
+function Module2Badge({ attempts, lessonProgress, user, toast }) {
+  const status = useMemo(() => module2BadgeStatus({ attempts, lessonProgress }), [attempts, lessonProgress]);
+  const [name, setName] = useState('');
+  useEffect(() => { getMeta('certName', '').then((n) => setName(n || '')).catch(() => {}); }, []);
+  const record = async () => {
+    if (!name.trim()) return toast('Enter the name to print first.', 'warn');
+    await setMeta('certName', name.trim());
+    const { module2Record } = await import('../engine/passport.js');
+    const date = new Date().toISOString().slice(0, 10);
+    const rec = module2Record({ name, userId: user?.userId, status, date });
+    download(`ectd-module2-writer-passport-${date}.json`, JSON.stringify(rec, null, 2));
+    toast(`Module 2 writer badge saved (code ${rec.code}). Add it to your Skills Passport on the pharmolecule site.`);
+  };
+  return (
+    <section className="panel" style={{ marginTop: '1.5rem' }} aria-labelledby="m2b-h">
+      <h2 id="m2b-h" style={{ fontSize: 'var(--step-1)' }}>Module 2 writer badge</h2>
+      <p className="small">A separate badge for the Module 2 Summary Writer, so the completion certificate is unchanged. A portfolio exercise, not an accreditation.</p>
+      <ul className="cert-list">
+        {status.criteria.map((c) => <li key={c.id}><span className={`tick ${c.met ? 'on' : ''}`} aria-hidden="true">{c.met ? '✓' : ''}</span> {c.label}<span className="small muted"> ({c.detail})</span><span className="sr-only">{c.met ? 'met' : 'not met'}</span></li>)}
+      </ul>
+      <div className="row" style={{ alignItems: 'end' }}>
+        <label className="field" style={{ minWidth: 280 }}>Name to print<input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" /></label>
+        <button className="btn" disabled={!status.eligible} onClick={record}>Badge passport record (JSON)</button>
+      </div>
+      {!status.eligible && <p className="small muted" style={{ marginBottom: 0 }}>The badge unlocks when both criteria are met.</p>}
+    </section>
   );
 }
 

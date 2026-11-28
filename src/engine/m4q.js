@@ -330,3 +330,22 @@ ${table(['Element', 'Established condition', 'Reporting category', 'Justificatio
 ${table(['Change', 'Studies', 'Acceptance criteria', 'Proposed category'], (d.pacmp ?? []).map((r) => [r.change, r.studies, r.criteria, r.category]))}
 </body></html>`;
 }
+
+// ---------- The learner's own QOS, re-cut into the R2 layout (Module 2 Summary Writer, Phase 6E) ----------
+// Each written R1 QOS heading goes to the R2 places its Module 3 counterpart maps to; the
+// introduction becomes 2.3.1 and pharmaceutical development 2.3.4. 2.3.5.1 is drafted from the
+// sequences that change quality documents and from each replaced QOS version's change summary.
+const R1_TO_R2 = { '2.3.intro': ['2.3.1'], '2.3.SIM': ['2.3.4.IN'], '2.3.P.2': ['2.3.2.2', '2.3.4.DP'], '2.3.S.3': ['2.3.3.DS', '2.3.4.DS'], '2.3.R': [] };
+export function qosRecut(project) {
+  const doc = project.module2?.docs?.['2.3'];
+  if (!doc) return null;
+  const rows = [];
+  for (const [code, sec] of Object.entries(doc.sections)) {
+    if (sec.na || !String(sec.text ?? '').trim()) continue;
+    const to = R1_TO_R2[code] ?? mapFor(code.replace(/^2\.3\./, '3.2.'))?.core ?? [];
+    rows.push({ r1: code, r2: to.map((c) => label(c)), text: sec.text.replace(/⟦[^=]*=([^⟧]*)⟧/g, '$1'), note: to.length ? '' : 'No place in the R2 draft: regional information goes only where a regional requirement cannot be avoided.' });
+  }
+  const placed = Object.values(project.documents).filter((d) => d.m2?.code === '2.3' && d.m2.replaces);
+  const changes = changeSummary(project).map((c) => ({ ...c, summary: placed.find((d) => sortedSequences(project).find((s) => s.number === c.seq)?.leaves.some((l) => l.docId === d.id))?.m2.changeSummary ?? '' }));
+  return { rows, changes };
+}

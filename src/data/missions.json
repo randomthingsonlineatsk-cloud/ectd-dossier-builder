@@ -3711,6 +3711,263 @@
      "label": "Quiz answered correctly"
     }
    ]
+  },
+  {
+   "id": 31,
+   "phase": 6,
+   "module2": true,
+   "region": "US",
+   "regionCode": "US",
+   "version": "3.2.2",
+   "productId": "nce-tablet",
+   "appType": "nda",
+   "title": "Module 2: update 2.7.4 after the 52-week data cut",
+   "minutes": {
+    "standard": 35,
+    "expert": 25
+   },
+   "brief": "Sequence 0000 went out with 2.7.4 written from HRP-303's 26-week data cut. The 52-week cut has arrived for the 120-day safety update (sequence 0001). Apply it, bring every linked field in 2.7.4 up to date, report the new adverse event, say what changed, replace 2.7.4 in sequence 0001 and publish.",
+   "quiz": [
+    {
+     "id": "m31stale",
+     "q": "After a new data cut, what happens to a linked field in 2.7.4?",
+     "options": [
+      "Nothing: it is fixed text",
+      "It is flagged as out of date, so the new value must be checked and inserted",
+      "It is deleted",
+      "It moves to 2.5"
+     ],
+     "answer": 1,
+     "why": "A linked field remembers the value it was inserted with; when the source changes, the field is stale."
+    },
+    {
+     "id": "m31op",
+     "q": "How does the updated 2.7.4 go into sequence 0001?",
+     "options": [
+      "As a new leaf beside the old one",
+      "As a replace of the 2.7.4 leaf in sequence 0000",
+      "As a delete",
+      "In Module 1"
+     ],
+     "answer": 1,
+     "why": "The new version replaces the current one, so the current view shows only the latest 2.7.4."
+    },
+    {
+     "id": "m31cs",
+     "q": "What must a replaced Module 2 document carry?",
+     "options": [
+      "Nothing more",
+      "A summary of what changed (in the EU, a tracked-changes copy may be asked for too)",
+      "The old version pasted in",
+      "A new title only"
+     ],
+     "answer": 1,
+     "why": "The reviewer needs to see what changed between versions."
+    }
+   ],
+   "steps": [
+    "Open the Module 2 tab and choose 2.7.4. In Study data, apply the 52-week data cut of HRP-303.",
+    "Update every linked field to its current value, change the wording from 26 to 52 weeks, and report the new adverse event.",
+    "Write the change summary, place 2.7.4 in sequence 0001 (it replaces the 0000 version), answer the quiz, validate and publish 0001."
+   ],
+   "hints": [
+    "The banner at the top lists what the data cut touches.",
+    "A new event in the 52-week table is a class risk in the label."
+   ],
+   "checks": [
+    {
+     "id": "cut",
+     "label": "The 52-week data cut applied"
+    },
+    {
+     "id": "fresh",
+     "label": "No linked field out of date in 2.7.4"
+    },
+    {
+     "id": "event",
+     "label": "The new adverse event reported"
+    },
+    {
+     "id": "replaced",
+     "label": "2.7.4 replaced in sequence 0001"
+    },
+    {
+     "id": "summary",
+     "label": "A change summary for the new version"
+    },
+    {
+     "id": "clean",
+     "label": "No claim errors in 2.7.4"
+    },
+    {
+     "id": "published",
+     "label": "Sequence 0001 published"
+    },
+    {
+     "id": "quiz",
+     "label": "Quiz answered correctly"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "phase": 6,
+   "module2": true,
+   "region": "US",
+   "regionCode": "US",
+   "version": "3.2.2",
+   "productId": "nce-tablet",
+   "appType": "nda",
+   "title": "Module 2: update the QOS after a new manufacturing site",
+   "minutes": {
+    "standard": 40,
+    "expert": 30
+   },
+   "extraDocuments": [
+    {
+     "id": "d-356h-s1",
+     "section": "1.1",
+     "form": "fda-356h",
+     "title": "Form FDA 356h",
+     "fileName": "fda-356h.pdf",
+     "pages": 4,
+     "irOnly": true,
+     "version": 2,
+     "note": "Completed for the supplement: lists both drug product sites.",
+     "factOverrides": {
+      "dpManufacturer": "Halcyon Ridge Manufacturing LLC, Fictionville, NJ, USA; Northgate Contract Manufacturing Inc., Exampleton, PA, USA"
+     }
+    },
+    {
+     "id": "d-p31-v2",
+     "section": "3.2.P.3.1",
+     "title": "Manufacturer(s)",
+     "fileName": "manufacturers.pdf",
+     "pages": 3,
+     "version": 2,
+     "irOnly": true,
+     "note": "Adds the Northgate site.",
+     "factOverrides": {
+      "dpManufacturer": "Halcyon Ridge Manufacturing LLC, Fictionville, NJ, USA; Northgate Contract Manufacturing Inc., Exampleton, PA, USA"
+     }
+    },
+    {
+     "id": "d-p35-siteb",
+     "section": "3.2.P.3.5",
+     "title": "Process Validation - Northgate Site",
+     "fileName": "process-validation-northgate.pdf",
+     "pages": 24,
+     "bookmarks": 9,
+     "irOnly": true,
+     "factExclude": [
+      "batches"
+     ]
+    },
+    {
+     "id": "d-p83-siteb",
+     "section": "3.2.P.8.3",
+     "title": "Stability Data - Northgate Batches",
+     "fileName": "stability-data-northgate.pdf",
+     "pages": 30,
+     "bookmarks": 12,
+     "irOnly": true,
+     "factExclude": [
+      "batches"
+     ]
+    },
+    {
+     "id": "d-a1-v2",
+     "section": "3.2.A.1",
+     "title": "Facilities and Equipment",
+     "fileName": "facilities-equipment.pdf",
+     "pages": 7,
+     "version": 2,
+     "irOnly": true,
+     "note": "Adds the Northgate facility.",
+     "factOverrides": {
+      "dpManufacturer": "Halcyon Ridge Manufacturing LLC, Fictionville, NJ, USA; Northgate Contract Manufacturing Inc., Exampleton, PA, USA"
+     }
+    }
+   ],
+   "brief": "Ostrevia is approved and Halcyon Ridge is adding Northgate as a second drug product site. The Variations Classifier's change package has started sequence 0001, a prior approval supplement. Place the new site's Module 3 documents, then update the QOS that sequence 0000 carried: the change touches 2.3.P.3 and 2.3.A. Say what changed, replace 2.3 and publish.",
+   "quiz": [
+    {
+     "id": "m32where",
+     "q": "A new drug product site is added. Which QOS sections does it touch?",
+     "options": [
+      "2.3.S.2 only",
+      "2.3.P.3 (manufacture) and 2.3.A (facilities)",
+      "2.3.P.8 only",
+      "None"
+     ],
+     "answer": 1,
+     "why": "The QOS summarises 3.2.P.3.1 and 3.2.A.1, so it must say what they now say."
+    },
+    {
+     "id": "m32r2",
+     "q": "In the M4Q(R2) draft, where would the change itself be summarised?",
+     "options": [
+      "2.3.1",
+      "2.3.5.1, the change summary and justifications",
+      "2.3.6",
+      "Module 1 only"
+     ],
+     "answer": 1,
+     "why": "R2 adds 2.3.5 for product lifecycle management, including a summary of the changes in the submission."
+    },
+    {
+     "id": "m32link",
+     "q": "Why did the manufacturer field in 2.3.P.3 turn stale?",
+     "options": [
+      "A bug",
+      "Its source leaf, 3.2.P.3.1, was replaced by a document that names both sites",
+      "The QOS expired",
+      "The field was typed"
+     ],
+     "answer": 1,
+     "why": "A linked field follows its source; a replaced source leaf changes the value."
+    }
+   ],
+   "steps": [
+    "Open the Sequences tab: sequence 0001 has the change package's to-do list. In the Builder, place the new site documents (replace 3.2.P.3.1 and 3.2.A.1; add the validation and stability data).",
+    "Open the Module 2 tab: the banner lists the QOS sections the change touches. Update the stale fields in 2.3.P.3 and say what the change is in 2.3.A.",
+    "Write the change summary, place 2.3 in sequence 0001 (it replaces the 0000 version), and look at the M4Q(R2) what-if tab to see where 2.3.5 would carry the change.",
+    "Answer the quiz, validate and publish 0001."
+   ],
+   "hints": [
+    "The new 3.2.P.3.1 names both sites.",
+    "\"Update every linked field to its current value\" brings the QOS in line."
+   ],
+   "checks": [
+    {
+     "id": "site",
+     "label": "3.2.P.3.1 and 3.2.A.1 replaced with the new site documents"
+    },
+    {
+     "id": "fresh",
+     "label": "No linked field out of date in 2.3"
+    },
+    {
+     "id": "replaced",
+     "label": "2.3 replaced in sequence 0001"
+    },
+    {
+     "id": "summary",
+     "label": "A change summary for the new version"
+    },
+    {
+     "id": "clean",
+     "label": "No claim errors in 2.3"
+    },
+    {
+     "id": "published",
+     "label": "Sequence 0001 published"
+    },
+    {
+     "id": "quiz",
+     "label": "Quiz answered correctly"
+    }
+   ]
   }
  ]
 }

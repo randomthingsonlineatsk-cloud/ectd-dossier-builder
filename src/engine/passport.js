@@ -29,3 +29,18 @@ export function ectdRecord({ name, userId, status, date }) {
     criteria: status.criteria.map((c) => ({ label: c.label, met: !!c.met })), distinction: !!status.distinction,
   });
 }
+
+// The Module 2 writer badge: its own record (app ectd-module2-writer) with an M2- code.
+
+export const M2_APP = 'ectd-module2-writer';
+export const module2Basis = ({ name, userId, status, date }) => JSON.stringify({ app: M2_APP, name: name.trim(), userId, date, missions: status.missionScores.map((m) => [m.id, m.score]), lessons: status.lessonScores.map((l) => [l.id, l.score]) });
+export function module2Code(args) { const h = sha256(module2Basis(args)).toUpperCase(); return `M2-${h.slice(0, 4)}-${h.slice(4, 8)}-${h.slice(8, 12)}`; }
+export function module2Record({ name, userId, status, date }) {
+  return passportRecord({
+    app: M2_APP, appName: 'eCTD Dossier Builder: Module 2 writer', certificate: 'Module 2 writer badge',
+    appUrl: 'https://randomthingsonlineatsk-cloud.github.io/ectd-dossier-builder/#/progress',
+    name: name.trim(), userId, issued: date,
+    basis: module2Basis({ name, userId, status, date }), code: module2Code({ name, userId, status, date }),
+    criteria: status.criteria.map((c) => ({ label: c.label, met: !!c.met })), distinction: false,
+  });
+}

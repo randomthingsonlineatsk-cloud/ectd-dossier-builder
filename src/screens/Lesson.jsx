@@ -230,7 +230,36 @@ function Module2Where() {
   );
 }
 
-const INTERACTIVES = { m2where: Module2Where,  versions: Versions, regions: Regions, modules: ModulesTriangle, compare: Compare, status: StatusTable, granularity: Granularity, leaf: LeafAnatomy, lifecycle: Lifecycle };
+// Lesson 12: is each sentence a claim a reviewer can trust?
+const CLAIMS = [
+  ['In VERDANT-1, IGA-CHE treatment success was ⟦31.3⟧% with 25 mg (Table 14.2.1).', 'ok', 'Named study, value linked to its table cell.'],
+  ['IGA-CHE treatment success was 31.3% with 25 mg.', 'source', 'No study named: the reader cannot tell where it comes from.'],
+  ['In VERDANT-1, lumiravostat 25 mg significantly improved IGA-CHE success (p = 0.685).', 'overclaim', 'p = 0.685 does not support "significantly".'],
+  ['The 26-week rat study (HRN-0326) had a NOAEL of 50 mg/kg/day.', 'mismatch', 'Module 4 gives 30 mg/kg/day.'],
+  ['All quality attributes were within the similarity ranges.', 'overclaim', 'Acidic charge variants were above the range in some lots; say so and explain.'],
+  ['The drug product is made at ⟦Halcyon Ridge Manufacturing LLC⟧ (stale: 3.2.P.3.1 now lists two sites).', 'stale', 'The source leaf was replaced; update the field and place the QOS again.'],
+];
+const KIND = { ok: 'Trustworthy', source: 'No source named', overclaim: 'Claims more than the data', mismatch: 'Differs from its source', stale: 'Out of date' };
+function ClaimSort() {
+  const [ans, setAns] = useState({});
+  const right = CLAIMS.filter(([, k], i) => ans[i] === k).length;
+  return (
+    <div className="callout">
+      <p className="small"><strong>Try it:</strong> what is each sentence?</p>
+      {CLAIMS.map(([t, k, why], i) => (
+        <label key={i} className="field" style={{ marginBottom: '.4rem' }}>{t}
+          <select value={ans[i] ?? ''} onChange={(e) => setAns({ ...ans, [i]: e.target.value })} aria-describedby={ans[i] ? `m2c-${i}` : undefined}>
+            <option value="">Choose…</option>{Object.entries(KIND).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+          {ans[i] && <span id={`m2c-${i}`} className={`small ${ans[i] === k ? '' : 'muted'}`}>{ans[i] === k ? 'Right.' : `Not quite: ${KIND[k].toLowerCase()}.`} {why}</span>}
+        </label>
+      ))}
+      {Object.keys(ans).length === CLAIMS.length && <p className="small"><strong>{right} of {CLAIMS.length}</strong> right.</p>}
+    </div>
+  );
+}
+
+const INTERACTIVES = { m2claims: ClaimSort, m2where: Module2Where,  versions: Versions, regions: Regions, modules: ModulesTriangle, compare: Compare, status: StatusTable, granularity: Granularity, leaf: LeafAnatomy, lifecycle: Lifecycle };
 
 function Quiz({ lesson }) {
   const { saveLesson, toast } = useApp();

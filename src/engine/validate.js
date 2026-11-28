@@ -6,6 +6,7 @@ import { needsStudyTag, isValidTag, suggestedStudy } from './stf.js';
 import { checkPlaced } from './module2.js';
 import { pools, poolFindings } from './pooling.js';
 import { declarationFindings } from './experts.js';
+import { changeSummaryOk } from './lifecycle2.js';
 
 export const RULES = Object.fromEntries(rulesData.rules.map((r) => [r.id, r]));
 export const REQUIRED = Object.fromEntries(Object.entries(rulesData.required).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, new Set(v)]));
@@ -269,6 +270,7 @@ export function validate(project, seqNumber) {
       const c = checkPlaced(project, doc);
       const RULE = { C0: 'M2-03', C12: 'M2-03', C8: 'M2-03', C1: 'M2-02', C2: 'M2-01', C3: 'M2-01', C4: 'M2-01', C5: 'M2-01', C6: 'M2-01', L2: 'M2-04', W1: 'M2-05', C7: 'M2-07', C9: 'M2-07', C10: 'M2-07', C11: 'M2-07', C13: 'M2-09', Q1: 'M2-03', C15: 'M2-01', C16: 'M2-01', C17: 'M2-01', C18: 'M2-01' };
       c.findings.forEach((f, i) => { if (RULE[f.code]) add(RULE[f.code], `${l.id}:${i}`, `${dc(l.nodeCode)}${f.heading && f.heading !== l.nodeCode ? `, ${f.heading.replace('.intro', ' introduction')}` : ''}: ${f.message}`, where); });
+      if (doc.m2.replaces && l.operation === 'replace' && !changeSummaryOk(project, doc.m2)) add('M2-14', `${l.id}:cs`, `${dc(l.nodeCode)} replaces an earlier version but does not say what changed: add a change summary at the top${['EU', 'CH'].includes(project.region) ? ', or provide a tracked-changes copy' : ''}.`, where);
       if (doc.m2.code === '2.3') for (const t of doc.links ?? []) if (!t.startsWith('3.')) add('M2-06', `${l.id}:${t}`, `${dc(l.nodeCode)} links to ${dc(t)}, outside Module 3.`, where);
     }
 

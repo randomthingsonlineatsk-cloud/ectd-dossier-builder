@@ -1,0 +1,124 @@
+{
+ "kind": "variations-classifier/change-package",
+ "schema": 1,
+ "createdAt": "2026-11-29T00:00:00Z",
+ "notice": "Training only. Fictional product and company; not suitable for a real submission.",
+ "app": {
+  "name": "Variations Classifier",
+  "author": "Khan Gulrez Shagufa Fazal Ahmed"
+ },
+ "userId": null,
+ "classId": null,
+ "caseId": "c-m32-newsite",
+ "product": {
+  "id": "nce-tablet",
+  "ectdProductId": "nce-tablet",
+  "brandName": "Ostrevia",
+  "inn": "lumiravostat",
+  "appType": "nda",
+  "applicationNumber": "999101",
+  "holder": "Halcyon Ridge Pharmaceuticals, Inc."
+ },
+ "region": "US",
+ "pack": {
+  "id": "us",
+  "edition": "2026.1"
+ },
+ "submission": {
+  "category": "PAS",
+  "categoryLabel": "Prior approval supplement",
+  "kind": "cmc",
+  "ectd": {
+   "submissionType": "chemistry-manufacturing-controls-supplement",
+   "subType": "application",
+   "submissionMode": "single"
+  },
+  "mode": "single",
+  "alsoProducts": [],
+  "description": "Add a drug product manufacturing site (Northgate Contract Manufacturing)",
+  "implementation": {
+   "badge": "Wait for approval",
+   "rule": "Distribute product from the new site only after FDA approves the supplement."
+  },
+  "submitDate": "2026-11-29",
+  "earliestUse": null,
+  "related": false
+ },
+ "changes": [
+  {
+   "id": "ch-newsite",
+   "changeId": "site-dp-new",
+   "title": "Add a drug product manufacturing site",
+   "note": "Northgate Contract Manufacturing Inc., Exampleton, PA",
+   "category": "PAS",
+   "categoryLabel": "Prior approval supplement",
+   "entry": {
+    "src": "g04",
+    "source": "Guidance: Changes to an Approved NDA or ANDA",
+    "at": "VII.B"
+   },
+   "why": "A new site for an immediate-release tablet without a comparability protocol."
+  }
+ ],
+ "module1": [
+  {
+   "code": "1.1",
+   "label": "Form FDA 356h"
+  },
+  {
+   "code": "1.2",
+   "label": "Cover letter"
+  }
+ ],
+ "ctd": [
+  {
+   "code": "1.1",
+   "label": "Form FDA 356h",
+   "operation": "new",
+   "why": [
+    "Regional Module 1"
+   ]
+  },
+  {
+   "code": "1.2",
+   "label": "Cover letter",
+   "operation": "new",
+   "why": [
+    "Regional Module 1"
+   ]
+  },
+  {
+   "code": "3.2.P.3.1",
+   "label": "Manufacturer(s)",
+   "operation": "replace",
+   "why": [
+    "Add a drug product manufacturing site"
+   ]
+  },
+  {
+   "code": "3.2.P.3.5",
+   "label": "Process validation at the new site",
+   "operation": "new",
+   "why": [
+    "Add a drug product manufacturing site"
+   ]
+  },
+  {
+   "code": "3.2.P.8.3",
+   "label": "Stability data for batches from the new site",
+   "operation": "new",
+   "why": [
+    "Add a drug product manufacturing site"
+   ]
+  },
+  {
+   "code": "3.2.A.1",
+   "label": "Facilities and equipment",
+   "operation": "replace",
+   "why": [
+    "Add a drug product manufacturing site"
+   ]
+  }
+ ],
+ "coverLetter": "Prior approval supplement to NDA 999101 (Ostrevia): addition of a drug product manufacturing site."
+}

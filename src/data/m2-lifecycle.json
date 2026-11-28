@@ -1,0 +1,18 @@
+{
+ "_about": "Mission 31: 2.7.4 at the 26-week data cut of HRP-303, and the worked update at 52 weeks. Built by tools/build-m2-lifecycle.mjs; fictional.",
+ "s274wk26": {
+  "2.7.4.1": "The safety database is VERDANT-1, VERDANT-2 and the open-label extension HRP-303, here at its 26-week data cut. In HRP-303, ⟦HRP-303.T6.1.2.0=78⟧ participants took lumiravostat, for ⟦HRP-303.T6.3.2.0=37.1⟧ participant-years.",
+  "2.7.4.2": "In HRP-303 at the 26-week data cut, ⟦HRP-303.T2.0.1.1=52.5⟧% of participants on 25 mg and ⟦HRP-303.T2.0.0.1=44.7⟧% on 10 mg had at least one treatment-emergent adverse event. In HRP-303, herpes zoster was reported in ⟦HRP-303.T2.3.1.1=5.0⟧% on 25 mg and ⟦HRP-303.T2.3.0.1=2.6⟧% on 10 mg.",
+  "2.7.4.3": "No clinically important laboratory changes were seen apart from those expected from the mechanism.",
+  "2.7.4.4": "Vital signs did not change with treatment.",
+  "2.7.4.5": "Few participants were aged 65 or older; no other special group was studied."
+ },
+ "s274wk52": {
+  "2.7.4.1": "The safety database is VERDANT-1, VERDANT-2 and the open-label extension HRP-303, here at its 52-week data cut. In HRP-303, ⟦HRP-303.T6.1.2.0=78⟧ participants took lumiravostat, for ⟦HRP-303.T6.3.2.0=71.2⟧ participant-years.",
+  "2.7.4.2": "In HRP-303 at the 52-week data cut, ⟦HRP-303.T2.0.1.1=72.5⟧% of participants on 25 mg and ⟦HRP-303.T2.0.0.1=63.2⟧% on 10 mg had at least one treatment-emergent adverse event. In HRP-303, herpes zoster was reported in ⟦HRP-303.T2.3.1.1=10.0⟧% on 25 mg and ⟦HRP-303.T2.3.0.1=5.3⟧% on 10 mg. One participant on 25 mg had a deep vein thrombosis in HRP-303, a class risk already in the label.",
+  "2.7.4.3": "No clinically important laboratory changes were seen apart from those expected from the mechanism.",
+  "2.7.4.4": "Vital signs did not change with treatment.",
+  "2.7.4.5": "Few participants were aged 65 or older; no other special group was studied."
+ },
+ "changeSummary": "Updated for the 52-week data cut of HRP-303: exposure and adverse event rates in 2.7.4.1 and 2.7.4.2, and one deep vein thrombosis added."
+}

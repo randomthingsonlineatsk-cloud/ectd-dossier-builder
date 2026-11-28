@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { download } from '../../engine/io.js';
 import { displayCode as dc, slug } from '../../engine/tree.js';
 import { PRODUCTS } from '../../engine/model.js';
-import { analyseM4q, m4qCsv, r2Structure, starterDrafts, changeSummary, checkDrafts, draftsHtml, EC_CATEGORIES } from '../../engine/m4q.js';
+import { analyseM4q, m4qCsv, r2Structure, starterDrafts, changeSummary, checkDrafts, draftsHtml, EC_CATEGORIES, qosRecut } from '../../engine/m4q.js';
 
 const ACTION = { move: ['Move', 'ok'], split: ['Split', 'medium'], rewrite: ['Rewrite', 'high'], none: ['No place', 'high'] };
 const sevPill = (s) => (s === 'High' ? 'high' : s === 'Medium' ? 'medium' : 'ok');
@@ -78,12 +78,12 @@ export default function M4qView({ project, mutate, focusNode, setTab, toast }) {
       <section className="panel">
         <h3>New in R2: write it</h3>
         <p className="small">These R2 sections have no R1 heading of their own. Start from the product's facts, then make every row your own: the starting rows are suggestions for practice, not the answer.</p>
-        <table className="data">
+        <div className="table-wrap"><table className="data">
           <thead><tr><th>R2 section</th><th>What it holds</th><th>Draw on</th><th>Status</th></tr></thead>
           <tbody>
             {a.gaps.map((g) => <tr key={g.code}><td>{g.label}</td><td className="small">{g.why}</td><td className="small">{g.sources.length ? g.sources.map(dc).join(', ') : <span className="muted">nothing in this dossier yet</span>}</td><td>{g.drafted ? <span className="pill ok">Drafted</span> : <span className="pill medium">To write</span>}</td></tr>)}
           </tbody>
-        </table>
+        </table></div>
         <div className="row"><button className="btn primary" onClick={start}>{d ? 'Start again from the product' : 'Start from the product'}</button></div>
       </section>
 
@@ -188,6 +188,29 @@ export default function M4qView({ project, mutate, focusNode, setTab, toast }) {
           </div>
         )}
       </section>
+      <QosRecut project={project} />
     </div>
+  );
+}
+
+// The QOS written in the Module 2 tab, re-cut into the R2 layout, with 2.3.5.1 drafted from the
+// changes in the dossier's sequences.
+function QosRecut({ project }) {
+  const r = useMemo(() => qosRecut(project), [project]);
+  if (!r) return null;
+  return (
+    <section className="panel">
+      <h3 style={{ marginTop: 0 }}>Your QOS in the R2 layout</h3>
+      <p className="small muted">The Quality Overall Summary you wrote in the Module 2 tab, heading by heading, with the R2 places its text would go to. In R2, 2.3 is the core quality information itself, so this is a starting point for a rewrite, not a move. A what-if only.</p>
+      <div className="table-wrap">
+        <table className="data">
+          <caption className="sr-only">R1 QOS headings and their R2 places</caption>
+          <thead><tr><th>R1 heading</th><th>R2 place</th><th>Your text</th></tr></thead>
+          <tbody>{r.rows.map((x) => <tr key={x.r1}><td>{x.r1.replace('.intro', ' introduction')}</td><td>{x.r2.join('; ') || <span className="small muted">{x.note}</span>}</td><td className="small" style={{ minWidth: '16rem' }}>{x.text.length > 240 ? `${x.text.slice(0, 240)}…` : x.text}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <h4>2.3.5.1 Change summary and justifications (drafted from the dossier)</h4>
+      {r.changes.length ? <ul className="small">{r.changes.map((c) => <li key={c.seq}><strong>Sequence {c.seq}</strong>: {c.what}. {c.quality.slice(0, 6).join('; ')}{c.quality.length > 6 ? '…' : ''}{c.summary ? <div>QOS change summary: {c.summary}</div> : null}</li>)}</ul> : <p className="small muted">No sequence changes a quality document yet.</p>}
+    </section>
   );
 }

@@ -15,7 +15,8 @@
   "biologics": "Biologics and biosimilars",
   "review": "Review and responses",
   "publishing": "PDF and publishing",
-  "postapproval": "Post-approval changes"
+  "postapproval": "Post-approval changes",
+  "module2": "Module 2 summaries"
  },
  "questions": [
   {
@@ -1080,6 +1081,486 @@
    ],
    "answer": 1,
    "why": "1.10.2 and 1.10.3."
+  },
+  {
+   "id": "m2q1",
+   "topic": "module2",
+   "links": [
+    "lesson:11"
+   ],
+   "q": "Which Module 2 document is about one page long?",
+   "options": [
+    "2.2 Introduction",
+    "2.3 QOS",
+    "2.5 Clinical overview",
+    "2.7 Clinical summary"
+   ],
+   "answer": 0,
+   "why": "ICH M4 puts the introduction at about one page."
+  },
+  {
+   "id": "m2q2",
+   "topic": "module2",
+   "links": [
+    "lesson:11"
+   ],
+   "q": "About how long is the QOS for a small molecule?",
+   "options": [
+    "5 pages",
+    "About 40 pages of text (80 for biologics or complex processes)",
+    "150 pages",
+    "No limit"
+   ],
+   "answer": 1,
+   "why": "M4Q(R1) says the QOS should normally stay within about 40 pages, or 80 for biotech and complex processes."
+  },
+  {
+   "id": "m2q3",
+   "topic": "module2",
+   "links": [
+    "lesson:11"
+   ],
+   "q": "Can the QOS include data not in Module 3?",
+   "options": [
+    "Yes",
+    "No: it summarises Module 3 and other parts of the CTD",
+    "Only for generics",
+    "Only stability data"
+   ],
+   "answer": 1,
+   "why": "M4Q(R1): no information, data or justification that is not already in Module 3 or elsewhere in the CTD."
+  },
+  {
+   "id": "m2q4",
+   "topic": "module2",
+   "links": [
+    "lesson:11"
+   ],
+   "q": "Which documents interpret the data?",
+   "options": [
+    "2.6 and 2.7",
+    "2.4 and 2.5",
+    "2.3",
+    "2.2"
+   ],
+   "answer": 1,
+   "why": "The overviews interpret; the summaries present."
+  },
+  {
+   "id": "m2q5",
+   "topic": "module2",
+   "links": [
+    "lesson:11"
+   ],
+   "q": "About how long is the clinical overview?",
+   "options": [
+    "5 pages",
+    "About 30 pages",
+    "400 pages",
+    "One page"
+   ],
+   "answer": 1,
+   "why": "M4E(R2) suggests about 30 pages."
+  },
+  {
+   "id": "m2q6",
+   "topic": "module2",
+   "links": [
+    "lesson:11"
+   ],
+   "q": "What does 2.7.6 hold?",
+   "options": [
+    "Literature references",
+    "The synopses of the individual studies",
+    "The tabular listing",
+    "The ISS"
+   ],
+   "answer": 1,
+   "why": "One synopsis per study, as in each study report."
+  },
+  {
+   "id": "m2q7",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "What is 2.5.6 in M4E(R2)?",
+   "options": [
+    "Literature",
+    "The structured benefit-risk section: context, benefits, risks, assessment",
+    "Safety tables",
+    "The label"
+   ],
+   "answer": 1,
+   "why": "M4E(R2) gave 2.5.6 a structured benefit-risk format."
+  },
+  {
+   "id": "m2q8",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "A key risk is weighed in 2.5.6 but is not in the proposed label. What should happen?",
+   "options": [
+    "Nothing",
+    "The label and 2.5.6 must agree: add it to the label or it is not a key risk",
+    "Move it to 2.7.5",
+    "Delete the study"
+   ],
+   "answer": 1,
+   "why": "Key risks and the label must match."
+  },
+  {
+   "id": "m2q9",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "Where do the ISS and ISE go in a US NDA?",
+   "options": [
+    "2.7.4 and 2.7.3",
+    "5.3.5.3, with 2.7.3 and 2.7.4 summarising them",
+    "Module 1",
+    "4.2.3"
+   ],
+   "answer": 1,
+   "why": "FDA expects full integrated summaries in 5.3.5.3."
+  },
+  {
+   "id": "m2q10",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "Where do the integrated analyses go in an EU MAA?",
+   "options": [
+    "A separate ISS and ISE",
+    "2.7.3 and 2.7.4, with multi-study reports in 5.3.5.3 if too large",
+    "Module 1.4",
+    "2.5 only"
+   ],
+   "answer": 1,
+   "why": "Outside the US there is no separate ISS or ISE."
+  },
+  {
+   "id": "m2q11",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "Two studies are pooled, one 16 weeks and one 52 weeks. What does the summary need?",
+   "options": [
+    "Nothing",
+    "An explanation of why the different designs can be pooled, or keep them apart",
+    "A new study",
+    "A footnote only"
+   ],
+   "answer": 1,
+   "why": "Differences in design must be justified before pooling."
+  },
+  {
+   "id": "m2q12",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "An efficacy pool includes an open-label extension. What is the problem?",
+   "options": [
+    "None",
+    "It has no placebo group, so it cannot add to a difference from placebo",
+    "It is too long",
+    "It is in Module 4"
+   ],
+   "answer": 1,
+   "why": "A pooled difference from placebo needs placebo-controlled studies."
+  },
+  {
+   "id": "m2q13",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "In 2.6, which comes first among genotoxicity studies?",
+   "options": [
+    "The in vivo micronucleus study",
+    "The bacterial reverse mutation assay (in vitro)",
+    "Carcinogenicity",
+    "Any"
+   ],
+   "answer": 1,
+   "why": "In vitro before in vivo."
+  },
+  {
+   "id": "m2q14",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "What is an exposure margin?",
+   "options": [
+    "The dose in mg/kg",
+    "Animal exposure at the NOAEL over human exposure at the highest proposed dose",
+    "The number of animals",
+    "A safety factor of 10"
+   ],
+   "answer": 1,
+   "why": "Usually AUC at the NOAEL divided by human AUC."
+  },
+  {
+   "id": "m2q15",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "How long should the toxicology brief summary in 2.6.6 be?",
+   "options": [
+    "One line",
+    "Up to about six pages",
+    "30 pages",
+    "No limit"
+   ],
+   "answer": 1,
+   "why": "M4S: about 2–3 pages for pharmacology and PK, up to 6 for toxicology."
+  },
+  {
+   "id": "m2q16",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "A generic's QOS in QbR format: what is it?",
+   "options": [
+    "Free text",
+    "Answers to FDA's published questions under each 2.3 heading",
+    "A form",
+    "The BE report"
+   ],
+   "answer": 1,
+   "why": "FDA OGD published a QbR QOS outline."
+  },
+  {
+   "id": "m2q17",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "A BE study's Cmax 90% CI is 78.20–104.02%. Can it support bioequivalence?",
+   "options": [
+    "Yes",
+    "No: the CI must lie within 80.00–125.00%",
+    "Only fed",
+    "Only for 20 mg"
+   ],
+   "answer": 1,
+   "why": "Both Cmax and AUC must have 90% CIs within the limits."
+  },
+  {
+   "id": "m2q18",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "A biosimilar's 2.3 leads with what?",
+   "options": [
+    "Stability",
+    "The comparative analytical assessment against the reference product",
+    "The label",
+    "Literature"
+   ],
+   "answer": 1,
+   "why": "The QOS leads with comparability: attributes ranked by criticality, ranges and results."
+  },
+  {
+   "id": "m2q19",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "One attribute is outside its similarity range. What does 2.3 do?",
+   "options": [
+    "Says all are within range",
+    "Reports it, explains the cause and why it does not matter clinically",
+    "Drops it",
+    "Narrows the range"
+   ],
+   "answer": 1,
+   "why": "Every difference is reported and justified."
+  },
+  {
+   "id": "m2q20",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "When can a biosimilar leave out a comparative efficacy study?",
+   "options": [
+    "Never",
+    "When analytical, PK and immunogenicity data leave no residual uncertainty",
+    "Always",
+    "Only in India"
+   ],
+   "answer": 1,
+   "why": "EMA's reflection paper and FDA's draft guidance allow it when the data are enough."
+  },
+  {
+   "id": "m2q21",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "Under which rule can India waive a local clinical trial?",
+   "options": [
+    "Rule 101 of the New Drugs and Clinical Trials Rules, 2019",
+    "Schedule Y only",
+    "There is none",
+    "Rule 122E"
+   ],
+   "answer": 0,
+   "why": "An order of 7 August 2024 named the US, UK, Japan, Australia, Canada and the EU."
+  },
+  {
+   "id": "m2q22",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "Which guideline covers ethnic factors when applying foreign data?",
+   "options": [
+    "ICH E5",
+    "ICH E6",
+    "ICH Q1A",
+    "ICH M4"
+   ],
+   "answer": 0,
+   "why": "ICH E5."
+  },
+  {
+   "id": "m2q23",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "In the EU, who signs the Module 2 overviews?",
+   "options": [
+    "The applicant's lawyer",
+    "A qualified expert for each area, with a declaration in 1.4",
+    "The agency",
+    "No one"
+   ],
+   "answer": 1,
+   "why": "Directive 2001/83/EC, Annex I: experts' information and declarations in 1.4."
+  },
+  {
+   "id": "m2q24",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "An EU overview is replaced in a later sequence. The expert declaration…",
+   "options": [
+    "stays valid",
+    "is out of date: the expert signs for the new version",
+    "moves to 2.5",
+    "is deleted"
+   ],
+   "answer": 1,
+   "why": "The declaration names the version reviewed."
+  },
+  {
+   "id": "m2q25",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "Can an expert sign an overview with open claim errors?",
+   "options": [
+    "Yes",
+    "No: the errors must be fixed first",
+    "Only quality experts",
+    "Only in Switzerland"
+   ],
+   "answer": 1,
+   "why": "An expert attests to the content."
+  },
+  {
+   "id": "m2q26",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "A 52-week data cut arrives. Which Module 2 parts does it touch?",
+   "options": [
+    "2.2",
+    "2.7.4, 2.5.5 and 2.5.6",
+    "2.3 only",
+    "None"
+   ],
+   "answer": 1,
+   "why": "New safety data change the safety summary, the safety overview and the benefit-risk section."
+  },
+  {
+   "id": "m2q27",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "A replaced Module 2 document must…",
+   "options": [
+    "keep the old text",
+    "say what changed (a change summary at the top)",
+    "be deleted first",
+    "be in Module 1"
+   ],
+   "answer": 1,
+   "why": "Reviewers need to see what changed."
+  },
+  {
+   "id": "m2q28",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "A new drug product site is added. Which QOS sections are touched?",
+   "options": [
+    "2.3.S.2",
+    "2.3.P.3 and 2.3.A",
+    "2.3.P.8",
+    "None"
+   ],
+   "answer": 1,
+   "why": "Manufacture and facilities."
+  },
+  {
+   "id": "m2q29",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "In the M4Q(R2) draft, where is a change in a submission summarised?",
+   "options": [
+    "2.3.1",
+    "2.3.5.1 change summary and justifications",
+    "2.3.6",
+    "Module 1"
+   ],
+   "answer": 1,
+   "why": "R2 adds 2.3.5 for lifecycle management."
+  },
+  {
+   "id": "m2q30",
+   "topic": "module2",
+   "links": [
+    "lesson:12"
+   ],
+   "q": "Why insert values from the source instead of typing them?",
+   "options": [
+    "It is faster to type",
+    "The field links to its source and is flagged when the source changes",
+    "Typed values are forbidden",
+    "For the font"
+   ],
+   "answer": 1,
+   "why": "Linked fields keep Module 2 traceable and current."
   }
  ]
 }

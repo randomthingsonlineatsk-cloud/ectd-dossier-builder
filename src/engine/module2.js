@@ -10,6 +10,7 @@ import { factsForDoc } from './consistency.js';
 import { placeDoc, updateLeaf } from './ops.js';
 import { nonclinicalSources, nonclinicalFindings, studyOrder, nonclinicalCoverage, isNonclinical } from './nonclinical.js';
 import { poolSources } from './pooling.js';
+import { replacedFacts, replacesEarlier } from './lifecycle2.js';
 import { similaritySources, similarityFindings, cesFindings, indiaFindings } from './variants.js';
 import { clinicalSources, clinicalFindings, coverage, referenceFindings, repetition, brFindings, indicationFinding, productStudies, studyLeaf, studyNames } from './clinical.js';
 
@@ -39,15 +40,24 @@ export function headingsFor(project, code) {
 export function sources(project) {
   const prod = PRODUCTS[project.productId];
   const list = [...(prod.m2sources ?? []).map((s) => ({ ...s })), ...clinicalSources(project), ...poolSources(project), ...nonclinicalSources(project), ...similaritySources(project)];
+  // A source whose Module 3 leaf was replaced in a later sequence follows the new document, so a
+  // field linked to the old value goes stale (a new site, a new shelf life).
+  const rf = replacedFacts(project);
+  for (const s of list) {
+    const r = s.fact && FOLLOWS.includes(s.fact) && rf[`${s.leaf}|${s.fact}`];
+    if (r) { s.value = r.value; s.changedIn = r.seq; s.replacedBy = r.docId; }
+  }
   // A Module 3 document that states a fact differently (a planted contradiction) is noted on the
   // source, so the writer sees that Module 3 itself disagrees.
   for (const s of list) {
-    if (!s.fact) continue;
+    if (!s.fact || s.changedIn) continue;
     const d = Object.values(project.documents).find((x) => x.section === s.leaf && !x.decoy && x.factOverrides?.[s.fact] && factsForDoc(project, x)[s.fact] !== prod.facts?.[s.fact]);
     if (d) s.overriddenBy = d.id;
   }
   return list;
 }
+// Facts whose source value is written the same way in the product file and in a replacing document.
+const FOLLOWS = ['dpManufacturer', 'dsManufacturer', 'shelfLife', 'strengths'];
 export const sourceById = (project, id) => sources(project).find((s) => s.id === id);
 
 // ---------------------------------------------------------------- authored documents
@@ -336,7 +346,7 @@ export function placeSummary(project, seqNumber, code) {
     id, section: code, title: m2Doc(code).title, fileName: FILE[code] ?? `m2-${code.replace(/\./g, '-')}.pdf`,
     pages: chk.pages + 1, bookmarks: Math.max(2, heads.length), links: linksOf(project, doc), version,
     factOverrides: statedFacts(project, doc),
-    m2: { code, version, words: docWords(doc), sections: structuredClone(doc.sections), ...(doc.br ? { br: structuredClone(doc.br) } : {}), errors: chk.errors.length, placedAt: new Date().toISOString() },
+    m2: { code, version, words: docWords(doc), sections: structuredClone(doc.sections), ...(doc.br ? { br: structuredClone(doc.br) } : {}), replaces: replacesEarlier(project, seqNumber, code), changeSummary: doc.changeSummary ?? '', trackedCopy: !!doc.trackedCopy, errors: chk.errors.length, placedAt: new Date().toISOString() },
     userId: project.userId, classId: project.classId ?? null,
   });
   // In this sequence already: point the leaf at the new version. In an earlier sequence: replace it.
