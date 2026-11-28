@@ -630,7 +630,17 @@
    "title": "Study HRN-0101: In vitro and in vivo primary pharmacodynamics",
    "fileName": "hrn-0101.pdf",
    "pages": 46,
-   "bookmarks": 16
+   "bookmarks": 16,
+   "nc": {
+    "study": "HRN-0101",
+    "type": "Primary pharmacodynamics",
+    "system": "STRK1 enzyme assays and human keratinocytes; mouse contact dermatitis model",
+    "inVitro": true,
+    "species": "mouse",
+    "route": "oral",
+    "duration": "14 days",
+    "finding": "Inhibits STRK1 (IC50 4 nM) and reduces skin inflammation in mice from 3 mg/kg"
+   }
   },
   {
    "id": "d-4213",
@@ -638,7 +648,20 @@
    "title": "Study HRN-0130: Cardiovascular safety pharmacology in telemetered dogs",
    "fileName": "hrn-0130.pdf",
    "pages": 38,
-   "bookmarks": 14
+   "bookmarks": 14,
+   "nc": {
+    "study": "HRN-0130",
+    "type": "Safety pharmacology",
+    "system": "Beagle dog (telemetry)",
+    "inVitro": false,
+    "species": "dog",
+    "route": "oral",
+    "duration": "single dose",
+    "noael": "100 mg/kg",
+    "margin": "35-fold",
+    "marginBasis": "Cmax",
+    "finding": "No effect on blood pressure, heart rate or QTc up to 100 mg/kg"
+   }
   },
   {
    "id": "d-4221",
@@ -646,7 +669,17 @@
    "title": "Study HRN-0201: Bioanalytical method validation in rat and dog plasma",
    "fileName": "hrn-0201.pdf",
    "pages": 29,
-   "bookmarks": 11
+   "bookmarks": 11,
+   "nc": {
+    "study": "HRN-0201",
+    "type": "Methods of analysis",
+    "system": "Rat and dog plasma (LC-MS/MS)",
+    "inVitro": true,
+    "species": "rat",
+    "route": "—",
+    "duration": "—",
+    "finding": "Validated over 1 to 2,000 ng/mL"
+   }
   },
   {
    "id": "d-4224",
@@ -654,7 +687,17 @@
    "title": "Study HRN-0240: Metabolite profiling across species",
    "fileName": "hrn-0240.pdf",
    "pages": 33,
-   "bookmarks": 12
+   "bookmarks": 12,
+   "nc": {
+    "study": "HRN-0240",
+    "type": "Metabolism",
+    "system": "Hepatocytes from mouse, rat, rabbit, dog and human",
+    "inVitro": true,
+    "species": "rat",
+    "route": "—",
+    "duration": "—",
+    "finding": "No human-specific metabolite; the main metabolite M3 is formed in rat and dog"
+   }
   },
   {
    "id": "d-4231",
@@ -662,7 +705,18 @@
    "title": "Study HRN-0301: Single-dose oral toxicity in rats",
    "fileName": "hrn-0301.pdf",
    "pages": 22,
-   "bookmarks": 9
+   "bookmarks": 9,
+   "nc": {
+    "study": "HRN-0301",
+    "type": "Single-dose toxicity",
+    "system": "Sprague-Dawley rat",
+    "inVitro": false,
+    "species": "rat",
+    "route": "oral",
+    "duration": "single dose",
+    "noael": "2000 mg/kg",
+    "finding": "No deaths; maximum tolerated dose above 2000 mg/kg"
+   }
   },
   {
    "id": "d-4232a",
@@ -670,7 +724,20 @@
    "title": "Study HRN-0326: 26-week oral toxicity study in rats",
    "fileName": "hrn-0326.pdf",
    "pages": 212,
-   "bookmarks": 40
+   "bookmarks": 40,
+   "nc": {
+    "study": "HRN-0326",
+    "type": "Repeat-dose toxicity",
+    "system": "Sprague-Dawley rat",
+    "inVitro": false,
+    "species": "rat",
+    "route": "oral",
+    "duration": "26 weeks",
+    "noael": "30 mg/kg/day",
+    "margin": "12-fold",
+    "marginBasis": "AUC",
+    "finding": "Lymphoid depletion and reduced neutrophils at 100 mg/kg/day, reversible"
+   }
   },
   {
    "id": "d-4232b",
@@ -678,7 +745,20 @@
    "title": "Study HRN-0339: 39-week oral toxicity study in dogs",
    "fileName": "hrn-0339.pdf",
    "pages": 198,
-   "bookmarks": 38
+   "bookmarks": 38,
+   "nc": {
+    "study": "HRN-0339",
+    "type": "Repeat-dose toxicity",
+    "system": "Beagle dog",
+    "inVitro": false,
+    "species": "dog",
+    "route": "oral",
+    "duration": "39 weeks",
+    "noael": "10 mg/kg/day",
+    "margin": "4-fold",
+    "marginBasis": "AUC",
+    "finding": "Skin infections and lymphoid depletion at 30 mg/kg/day; thrombosis in one dog at 30 mg/kg/day"
+   }
   },
   {
    "id": "d-42331",
@@ -686,7 +766,17 @@
    "title": "Study HRN-0410: Bacterial reverse mutation assay",
    "fileName": "hrn-0410.pdf",
    "pages": 24,
-   "bookmarks": 8
+   "bookmarks": 8,
+   "nc": {
+    "study": "HRN-0410",
+    "type": "Genotoxicity",
+    "system": "Salmonella and E. coli strains",
+    "inVitro": true,
+    "species": "bacteria",
+    "route": "in vitro",
+    "duration": "—",
+    "finding": "Negative"
+   }
   },
   {
    "id": "d-42332",
@@ -694,7 +784,18 @@
    "title": "Study HRN-0420: In vivo micronucleus assay in rats",
    "fileName": "hrn-0420.pdf",
    "pages": 27,
-   "bookmarks": 9
+   "bookmarks": 9,
+   "nc": {
+    "study": "HRN-0420",
+    "type": "Genotoxicity",
+    "system": "Sprague-Dawley rat (bone marrow)",
+    "inVitro": false,
+    "species": "rat",
+    "route": "oral",
+    "duration": "2 days",
+    "noael": "2000 mg/kg",
+    "finding": "Negative"
+   }
   },
   {
    "id": "d-42341",
@@ -702,7 +803,20 @@
    "title": "Study HRN-0510: 2-year carcinogenicity study in rats",
    "fileName": "hrn-0510.pdf",
    "pages": 340,
-   "bookmarks": 52
+   "bookmarks": 52,
+   "nc": {
+    "study": "HRN-0510",
+    "type": "Carcinogenicity",
+    "system": "Sprague-Dawley rat",
+    "inVitro": false,
+    "species": "rat",
+    "route": "oral",
+    "duration": "104 weeks",
+    "noael": "30 mg/kg/day",
+    "margin": "9-fold",
+    "marginBasis": "AUC",
+    "finding": "No drug-related tumours"
+   }
   },
   {
    "id": "d-42342",
@@ -710,7 +824,20 @@
    "title": "Study HRN-0520: 6-month carcinogenicity study in transgenic mice",
    "fileName": "hrn-0520.pdf",
    "pages": 188,
-   "bookmarks": 36
+   "bookmarks": 36,
+   "nc": {
+    "study": "HRN-0520",
+    "type": "Carcinogenicity",
+    "system": "rasH2 transgenic mouse",
+    "inVitro": false,
+    "species": "mouse",
+    "route": "oral",
+    "duration": "26 weeks",
+    "noael": "100 mg/kg/day",
+    "margin": "15-fold",
+    "marginBasis": "AUC",
+    "finding": "No drug-related tumours"
+   }
   },
   {
    "id": "d-42351",
@@ -718,7 +845,20 @@
    "title": "Study HRN-0610: Fertility and early embryonic development in rats",
    "fileName": "hrn-0610.pdf",
    "pages": 96,
-   "bookmarks": 21
+   "bookmarks": 21,
+   "nc": {
+    "study": "HRN-0610",
+    "type": "Fertility and early embryonic development",
+    "system": "Sprague-Dawley rat",
+    "inVitro": false,
+    "species": "rat",
+    "route": "oral",
+    "duration": "10 weeks",
+    "noael": "100 mg/kg/day",
+    "margin": "40-fold",
+    "marginBasis": "AUC",
+    "finding": "No effect on fertility"
+   }
   },
   {
    "id": "d-42352",
@@ -726,7 +866,28 @@
    "title": "Study HRN-0620: Embryo-fetal development in rats and rabbits",
    "fileName": "hrn-0620.pdf",
    "pages": 142,
-   "bookmarks": 30
+   "bookmarks": 30,
+   "nc": {
+    "study": "HRN-0620",
+    "type": "Embryo-fetal development",
+    "system": "Sprague-Dawley rat and New Zealand White rabbit",
+    "inVitro": false,
+    "species": "rat",
+    "route": "oral",
+    "duration": "12 days",
+    "noael": "30 mg/kg/day",
+    "margin": "11-fold",
+    "marginBasis": "AUC",
+    "finding": "Skeletal variations at 100 mg/kg/day in rats; in rabbits, lower fetal weight above the NOAEL",
+    "also": [
+     {
+      "key": "rabbit",
+      "label": "rabbit",
+      "noael": "10 mg/kg/day",
+      "margin": "3-fold"
+     }
+    ]
+   }
   },
   {
    "id": "d-42353",
@@ -734,7 +895,20 @@
    "title": "Study HRN-0630: Pre- and postnatal development in rats",
    "fileName": "hrn-0630.pdf",
    "pages": 118,
-   "bookmarks": 26
+   "bookmarks": 26,
+   "nc": {
+    "study": "HRN-0630",
+    "type": "Pre- and postnatal development",
+    "system": "Sprague-Dawley rat",
+    "inVitro": false,
+    "species": "rat",
+    "route": "oral",
+    "duration": "41 days",
+    "noael": "30 mg/kg/day",
+    "margin": "10-fold",
+    "marginBasis": "AUC",
+    "finding": "Lower pup weight at 100 mg/kg/day"
+   }
   },
   {
    "id": "d-43",
@@ -1503,5 +1677,59 @@
     }
    }
   ]
+ },
+ "nonclinical": {
+  "_about": "Human exposure used for the margins: steady-state at the highest proposed dose (fictional).",
+  "humanDose": "25 mg once daily",
+  "humanAuc": "1.9 µg·h/mL",
+  "humanCmax": "0.21 µg/mL"
+ },
+ "designs": {
+  "HRP-101": {
+   "phase": "Phase 1",
+   "population": "Healthy subjects",
+   "weeks": 2,
+   "control": "Placebo"
+  },
+  "HRP-102": {
+   "phase": "Phase 1",
+   "population": "Healthy subjects",
+   "weeks": 1,
+   "control": "None (crossover)"
+  },
+  "HRP-103": {
+   "phase": "Phase 1",
+   "population": "Healthy subjects",
+   "weeks": 2,
+   "control": "None (fixed sequence)"
+  },
+  "HRP-104": {
+   "phase": "Phase 1",
+   "population": "Hepatic impairment and matched healthy subjects",
+   "weeks": 1,
+   "control": "None"
+  },
+  "HRP-201": {
+   "phase": "Phase 2",
+   "population": "Chronic hand eczema",
+   "weeks": 12,
+   "control": "Placebo",
+   "doses": [
+    "2 mg",
+    "5 mg",
+    "10 mg",
+    "25 mg"
+   ]
+  },
+  "HRP-303": {
+   "phase": "Phase 3 extension",
+   "population": "Completers of VERDANT-1 or VERDANT-2",
+   "weeks": 52,
+   "control": "None (open-label)",
+   "doses": [
+    "10 mg",
+    "25 mg"
+   ]
+  }
  }
 }

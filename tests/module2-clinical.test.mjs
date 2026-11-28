@@ -71,7 +71,7 @@ await t('each clinical check fires: C4 design, C5 randomised, C6 statistic, C7 w
   assert.deepEqual(one('In VERDANT-1, IGA-CHE success was 31.3%.'), []);
   assert.deepEqual(one('Lumiravostat 25 mg significantly improved IGA-CHE in VERDANT-1.'), ['C7']);
   assert.deepEqual(one('Lumiravostat was not significantly different from placebo in VERDANT-1.'), []);
-  assert.deepEqual(one('IGA-CHE success was 44% with lumiravostat.'), ['C1']);
+  assert.deepEqual(one('IGA-CHE success was 77% with lumiravostat.'), ['C1']);
   assert.deepEqual(one('Results are in 5.3.5.1 and 2.7.3.'), []);
   // significance is allowed where the outputs support it
   const g = glv(); const e = fill(g, '2.7.3', ex.efficacyGlv);

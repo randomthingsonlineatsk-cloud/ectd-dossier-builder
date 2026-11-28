@@ -3,13 +3,20 @@ import { displayCode as dc } from '../../engine/tree.js';
 import { M2, BUILT, FIELD, m2Doc, sources, blankDoc, getDoc, checkDoc, fieldToken, fieldsIn, renderText, docWords, targetPages, placeSummary, headingsFor, isClinical, available, WORDS_PER_PAGE } from '../../engine/module2.js';
 import { productStudies, importOutputs, importProtocol, blankRow, proposedLabel } from '../../engine/clinical.js';
 import { PRODUCTS } from '../../engine/model.js';
+import { isNonclinical, tabulated } from '../../engine/nonclinical.js';
+import { fillPooled, productHasStudies, newPool } from '../../engine/pooling.js';
+import Pooling from './Pooling.jsx';
+import nonclinical from '../../data/m2-nonclinical.json' with { type: 'json' };
 import example from '../../data/m2-ostrevia.json' with { type: 'json' };
 import clinical from '../../data/m2-clinical.json' with { type: 'json' };
 
 const TLF = 'https://randomthingsonlineatsk-cloud.github.io/tlf-programming-lab/';
 const PB = 'https://randomthingsonlineatsk-cloud.github.io/protocol-builder/';
 const sev = (s) => (s === 'error' ? 'high' : 'medium');
-const tag = (s) => (s.study ? `${s.study} ${s.dest.replace(/^(Table|Listing|Figure) /, (m) => m[0])}` : dc(s.leaf));
+const tag = (s) => (s.kind === 'pool' ? 'pooled' : s.kind === 'nc' ? s.study : s.study ? `${s.study} ${s.dest.replace(/^(Table|Listing|Figure) /, (m) => m[0])}` : dc(s.leaf));
+// The group a source is chosen from: a study table, its protocol, a pool, or a Module 4 study.
+const groupOf = (s) => (s.kind === 'pool' ? `pool|${s.pool}` : s.kind === 'nc' ? `nc|${s.study}` : `${s.study}|${s.kind === 'design' ? 'Protocol' : s.output}`);
+const groupLabel = (s) => (s.kind === 'pool' ? `Pooled: ${s.dest}` : s.kind === 'nc' ? `${s.study} (${s.leaf})` : `${s.study}: ${s.dest}`);
 // The text with each linked field shown as its value, marked so the source is visible.
 function Preview({ text, list }) {
   const parts = [];
@@ -116,18 +123,18 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
   const area = useRef(null);
   const [out, setOut] = useState('');
   const [pick, setPick] = useState('');
-  const clin = isClinical(code);
+  const clin = isClinical(code), nonc = isNonclinical(code), grouped = clin || nonc;
   const sec = doc.sections[h.code] ?? { text: '', na: false, reason: '' };
-  const inScope = clin ? list.filter((s) => s.kind && (!h.study || s.study === h.study)) : list.filter((s) => !s.kind && (h.code.startsWith(s.scope) || s.scope === '2.'));
-  const outputs = clin ? [...new Map(inScope.map((s) => [`${s.study}|${s.kind === 'design' ? 'Protocol' : s.output}`, `${s.study}: ${s.dest}`])).entries()] : [];
-  const choices = clin ? inScope.filter((s) => `${s.study}|${s.kind === 'design' ? 'Protocol' : s.output}` === out) : inScope;
+  const inScope = clin ? list.filter((s) => ['result', 'design', 'pool'].includes(s.kind) && (!h.study || s.study === h.study)) : nonc ? list.filter((s) => s.kind === 'nc') : list.filter((s) => !s.kind && (h.code.startsWith(s.scope) || s.scope === '2.'));
+  const outputs = grouped ? [...new Map(inScope.map((s) => [groupOf(s), groupLabel(s)])).entries()] : [];
+  const choices = grouped ? inScope.filter((s) => groupOf(s) === out) : inScope;
   const byHead = (c) => chk.findings.filter((f) => f.heading === c);
   const edit = (patch) => mutate((p) => { const d = getDoc(p, code); Object.assign(d.sections[h.code], patch); d.updatedAt = new Date().toISOString(); });
   const insert = () => {
     const s = list.find((x) => x.id === pick); if (!s) return;
     const el = area.current, at = el ? el.selectionStart : sec.text.length;
     edit({ text: `${sec.text.slice(0, at)}${fieldToken(s)}${sec.text.slice(at)}` });
-    toast(`Inserted ${s.label} from ${s.study ? `${s.study} ${s.dest}` : dc(s.leaf)}.`);
+    toast(`Inserted ${s.label} from ${s.kind === 'pool' ? s.dest : s.kind === 'nc' ? `${s.study} (${s.leaf})` : s.study ? `${s.study} ${s.dest}` : dc(s.leaf)}.`);
   };
   const relink = () => mutate((p) => {
     const d = p.module2.docs[code];
@@ -135,12 +142,20 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
   });
   const stale = chk.findings.some((f) => f.stale);
   const words = docWords(doc), target = targetPages(project, code);
-  const EX = !project.mission && ({ 'nce-tablet': { '2.2': example.introModel, '2.3': example.qosModel, '2.5': clinical.overview, '2.7.6': { ...Object.fromEntries(Object.entries(clinical.synopsesOther).map(([k, v]) => [`2.7.6.${k}`, v])), '2.7.6.HRP-301': clinical.synopsisHrp301 } }, 'glv-tablet': { '2.7.3': clinical.efficacyGlv, '2.7.5': clinical.efficacyRefs } })[project.productId]?.[code];
+  const NC = { '2.4': nonclinical.overview, '2.6.1': nonclinical.s261, '2.6.2': nonclinical.s262, '2.6.4': nonclinical.s264, '2.6.6': nonclinical.s266, '2.7.3': { ...nonclinical.drafts273, '2.7.3.3': nonclinical.pooled['2.7.3.3'] }, '2.7.4': { ...nonclinical.drafts274, '2.7.4.2': nonclinical.pooled['2.7.4.2'] } };
+  const EX = !project.mission && ({ 'nce-tablet': { ...NC, '2.2': example.introModel, '2.3': example.qosModel, '2.5': clinical.overview, '2.7.6': { ...Object.fromEntries(Object.entries(clinical.synopsesOther).map(([k, v]) => [`2.7.6.${k}`, v])), '2.7.6.HRP-301': clinical.synopsisHrp301 } }, 'glv-tablet': { '2.7.3': clinical.efficacyGlv, '2.7.5': clinical.efficacyRefs } })[project.productId]?.[code];
   const loadExample = () => {
     if (docWords(doc) && !window.confirm('Replace what you have written with the worked example?')) return;
     mutate((p) => {
       p.module2 ??= { docs: {} }; const d = blankDoc(p, code);
-      for (const [k, t] of Object.entries(EX)) if (d.sections[k]) d.sections[k].text = t;
+      // The pooled examples need the VERDANT pools: add them if they are not there.
+      if (['2.7.3', '2.7.4'].includes(code) && p.productId === 'nce-tablet') {
+        p.module2.pools ??= [];
+        for (const purpose of ['efficacy', 'safety']) if (!p.module2.pools.some((x) => x.purpose === purpose)) {
+          const x = newPool(p, purpose); x.studies = ['HRP-301', 'HRP-302']; x.justification = { ...nonclinical.justification }; x.heterogeneity = nonclinical.heterogeneity; x.placement = { US: 'separate', EU: 'module2' }; p.module2.pools.push(x);
+        }
+      }
+      for (const [k, t] of Object.entries(EX)) if (d.sections[k]) d.sections[k].text = fillPooled(p, t);
       if (d.sections['2.3.A']) Object.assign(d.sections['2.3.A'], { na: true, reason: 'Not applicable: a chemically synthesised small molecule with no adventitious agents or novel excipients.' });
       if (code === '2.5') d.br = { rows: clinical.brRows.map((r) => ({ ...blankRow(r.type), ...r })) };
       p.module2.docs[code] = d;
@@ -156,7 +171,7 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
         <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '.75rem' }}>
           <div>
             <h2 style={{ fontSize: 'var(--step-1)', margin: 0 }}>Module 2 Summary Writer</h2>
-            <span className="small muted">{clin ? 'Write each clinical summary from the study outputs and protocols. Insert results from their table so every number links to its source, and say no more than the results show.' : 'Write each summary from the dossier\'s own data. Insert values from their source so every claim links to Module 3, and fix what the checker finds before you place it.'}</span>
+            <span className="small muted">{nonc ? 'Write each nonclinical summary from the Module 4 studies. Insert each NOAEL and exposure margin from its study, and present the studies in the M4S order.' : clin ? 'Write each clinical summary from the study outputs and protocols. Insert results from their table so every number links to its source, and say no more than the results show.' : 'Write each summary from the dossier\'s own data. Insert values from their source so every claim links to Module 3, and fix what the checker finds before you place it.'}</span>
           </div>
           <label className="field" style={{ minWidth: 260 }}>Document
             <select value={code} onChange={(e) => choose(e.target.value)}>
@@ -179,6 +194,7 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
       </section>
 
       {clin && <Studies project={project} mutate={mutate} toast={toast} />}
+      {['2.7.3', '2.7.4'].includes(code) && productHasStudies(project) && <Pooling project={project} mutate={mutate} />}
 
       <div className="row" style={{ alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap' }}>
         <nav className="panel" style={{ flex: '0 1 16rem', minWidth: '13rem' }} aria-label={`${code} headings`}>
@@ -212,22 +228,28 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
                 <label className="field">Text<textarea ref={area} rows={9} value={sec.text} onChange={(e) => edit({ text: e.target.value })} aria-describedby="m2-tokens" /></label>
                 <p id="m2-tokens" className="small muted">Linked fields appear in the text as ⟦source=value⟧. Leave them as they are; the preview shows the value and its source.{clin ? ' Name the study in each sentence that gives a result.' : ''}</p>
                 <div className="row" style={{ flexWrap: 'wrap', gap: '.5rem', alignItems: 'flex-end' }}>
-                  {clin && (
-                    <label className="field" style={{ flex: '1 1 14rem' }}>Study output
-                      <select aria-label="Study output" value={out} onChange={(e) => { setOut(e.target.value); setPick(''); }}>
-                        <option value="">Choose a table or the protocol…</option>
+                  {grouped && (
+                    <label className="field" style={{ flex: '1 1 14rem' }}>{nonc ? 'Module 4 study' : 'Study output'}
+                      <select aria-label={nonc ? 'Module 4 study' : 'Study output'} value={out} onChange={(e) => { setOut(e.target.value); setPick(''); }}>
+                        <option value="">{nonc ? 'Choose a study…' : 'Choose a table, the protocol or a pool…'}</option>
                         {outputs.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                       </select>
                     </label>
                   )}
-                  <label className="field" style={{ flex: '1 1 18rem' }}>{clin ? 'Result' : 'Insert from source'}
-                    <select aria-label={clin ? "Result" : "Insert from source"} value={pick} onChange={(e) => setPick(e.target.value)} disabled={clin && !out}>
+                  <label className="field" style={{ flex: '1 1 18rem' }}>{grouped ? 'Result' : 'Insert from source'}
+                    <select aria-label={grouped ? 'Result' : 'Insert from source'} value={pick} onChange={(e) => setPick(e.target.value)} disabled={grouped && !out}>
                       <option value="">Choose a value…</option>
                       {choices.map((s) => <option key={s.id} value={s.id}>{s.label}: {s.value}{s.cell && s.cell !== s.value ? ` (in “${s.cell}”)` : ''}{s.kind ? '' : ` (${dc(s.leaf)})`}</option>)}
                     </select>
                   </label>
                   <button className="btn" disabled={!pick} onClick={insert}>Insert at the cursor</button>
                 </div>
+                {m2Doc(code).tabulated && (
+                  <div className="row" style={{ marginTop: '.5rem', flexWrap: 'wrap' }}>
+                    <button className="btn small" onClick={() => { if (sec.text.trim() && !window.confirm('Replace the table with one generated from Module 4?')) return; edit({ text: tabulated(project, code, fieldToken) }); toast(`Generated the table from ${m2Doc(code).tabulated}, in M4S order.`); }}>Generate from Module 4</button>
+                    <span className="small muted">One row per study in {m2Doc(code).tabulated}, cells split by |.</span>
+                  </div>
+                )}
                 <div className="callout small" style={{ marginTop: '.75rem' }}><strong>Preview</strong><Preview text={sec.text || ' '} list={list} /></div>
               </>
             )}
@@ -253,7 +275,9 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
               ))}</tbody>
             </table>
           </div>
-          <p className="small muted">{clin
+          <p className="small muted">{nonc
+            ? 'C0 empty heading · C1 a NOAEL, margin or study with no source in Module 4 · C2 a NOAEL, margin or duration that differs from its study, or a linked field out of date · C8 a Module 4 study not covered · C12 not applicable without a valid reason · C13 studies out of the M4S order · L2 a web link · LEN longer than the target, or a brief summary longer than M4S suggests.'
+            : clin
             ? 'C0 empty heading or incomplete table row · C1 a number with no study named · C2 a linked result out of date · C4 a design fact that differs from the protocol · C5 a patient number that differs from the disposition table · C6 a statistic not in the study outputs · C7 wording stronger than the results · C8 a study not covered · C9 benefits, risks or indication that differ from the label · C10 a citation with no reference, or a reference not cited · C11 the overview repeats a summary · C12 not applicable without a valid reason · L2 a web link · LEN longer than the target.'
             : 'C0 empty heading · C1 a number with no source · C2 a value that differs from its source or a linked field out of date · C3 a condition that differs · C12 not applicable without a valid reason · W1 a value typed rather than linked · L2 a link outside the dossier · LEN longer than the target.'}</p>
         </section>

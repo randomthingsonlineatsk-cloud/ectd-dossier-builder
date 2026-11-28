@@ -9,6 +9,9 @@ import { publishSequence } from './backbone.js';
 import { blankDoc, checkPlaced, fieldsIn, renderText } from './module2.js';
 import m2Example from '../data/m2-ostrevia.json' with { type: 'json' };
 import m2Clinical from '../data/m2-clinical.json' with { type: 'json' };
+import m2Nc from '../data/m2-nonclinical.json' with { type: 'json' };
+import { pools as poolsOf, poolFindings, placementVerdict } from './pooling.js';
+import { studyOrder, nonclinicalCoverage } from './nonclinical.js';
 
 export const MISSIONS = missionsData.missions;
 export const LEVELS = missionsData.levels;
@@ -119,6 +122,26 @@ export async function seedMission(id, difficulty, user) {
     }
     return p;
   }
+  if (m.id === 30) {
+    const p = baseMissionProject(m, difficulty, user);
+    buildComplete(p);
+    const seq = p.sequences[0];
+    seq.leaves = seq.leaves.filter((l) => !(l.nodeCode === '5.3.5.3' && ['d-5353a', 'd-5353b'].includes(l.docId)));
+    const d3 = blankDoc(p, '2.7.3'), d4 = blankDoc(p, '2.7.4');
+    for (const [k, t] of Object.entries(m2Nc.drafts273)) d3.sections[k].text = t;
+    for (const [k, t] of Object.entries(m2Nc.drafts274)) d4.sections[k].text = t;
+    p.module2 = { docs: { '2.7.3': d3, '2.7.4': d4 }, pools: [] };
+    return p;
+  }
+  if (m.id === 36) {
+    const p = baseMissionProject(m, difficulty, user);
+    buildComplete(p);
+    const d = blankDoc(p, '2.6.6');
+    for (const [k, t] of Object.entries(m2Nc.s266Planted)) d.sections[k].text = t;
+    p.module2 = { docs: { '2.6.6': d } };
+    p.mission.planted = [...m2Nc.planted36];
+    return p;
+  }
   if (m.id === 28 || m.id === 29) {
     const p = baseMissionProject(m, difficulty, user);
     buildComplete(p);
@@ -202,7 +225,7 @@ function seedMission11(m, difficulty, user) {
 
 export function evaluateMission(project) {
   const id = project.mission?.id ?? project.missionId;
-  const fn = { 28: evalM28, 29: evalM29, 26: evalM26, 27: evalM27, 25: evalM25, 23: evalM23, 24: evalM24, 22: evalM22, 20: evalM20, 21: evalM21, 17: evalM17, 18: evalM18, 19: evalM19, 3: evalM3, 13: evalM13, 14: evalM14, 15: evalM15, 16: evalM16, 1: evalM1, 2: evalM2, 4: evalM4, 5: evalM5, 6: evalM6, 7: evalM7, 8: evalM8, 9: evalM9, 10: evalM10, 11: evalM11, 12: evalM12 }[id];
+  const fn = { 30: evalM30, 36: evalM36, 28: evalM28, 29: evalM29, 26: evalM26, 27: evalM27, 25: evalM25, 23: evalM23, 24: evalM24, 22: evalM22, 20: evalM20, 21: evalM21, 17: evalM17, 18: evalM18, 19: evalM19, 3: evalM3, 13: evalM13, 14: evalM14, 15: evalM15, 16: evalM16, 1: evalM1, 2: evalM2, 4: evalM4, 5: evalM5, 6: evalM6, 7: evalM7, 8: evalM8, 9: evalM9, 10: evalM10, 11: evalM11, 12: evalM12 }[id];
   if (!fn) return null;
   const ev = fn(project);
   ev.axes = axesFor(project, ev);
@@ -671,6 +694,57 @@ function evalM29(p) {
     noErrors: !!d && c.errors.length === 0,
     label: !!d && !c.findings.some((f) => f.code === 'C9'),
     placed: !!d,
+    published: pub(p, '0000'),
+    quiz: quizOk(p),
+  }, v);
+  return { ...ev, fixed: fixed.length, total };
+}
+
+// ---------- integrated analyses and nonclinical (Phase 6C) ----------
+const VERDANT = ['HRP-301', 'HRP-302'];
+const poolOk = (p, purpose) => poolsOf(p).some((x) => x.purpose === purpose && VERDANT.every((s) => x.studies.includes(s)) && poolFindings(p, x).length === 0);
+const poolFields = (d) => Object.values(d.m2.sections).reduce((n, s) => n + fieldsIn(s.text).filter((f) => f.id.startsWith('pool.')).length, 0);
+function evalM30(p) {
+  const v = validate(p, '0000');
+  const d3 = placedM2(p, '0000', '2.7.3'), d4 = placedM2(p, '0000', '2.7.4');
+  const ids = new Set(v.findings.map((f) => f.ruleId));
+  const ps = poolsOf(p).filter((x) => VERDANT.every((s) => x.studies.includes(s)));
+  return finish(30, {
+    pools: poolOk(p, 'efficacy') && poolOk(p, 'safety'),
+    placement: ps.length >= 2 && ps.every((x) => placementVerdict('US', x.placement?.US).ok && placementVerdict('EU', x.placement?.EU).ok),
+    pooled: !!d3 && !!d4 && poolFields(d3) >= 2 && poolFields(d4) >= 2 && checkPlaced(p, d3).errors.length === 0 && checkPlaced(p, d4).errors.length === 0,
+    iss: leavesIn(p, '0000').some((l) => l.docId === 'd-5353a' && !isRetireOp(l.operation)) && leavesIn(p, '0000').some((l) => l.docId === 'd-5353b' && !isRetireOp(l.operation)) && !ids.has('M2-08') && !ids.has('M2-10') && !!d3,
+    placed: !!d3 && !!d4,
+    published: pub(p, '0000'),
+    quiz: quizOk(p),
+  }, v);
+}
+// The four planted problems in 2.6.6 for mission 36, each found fixed on its own.
+export function ncFixes(p) {
+  const d = placedM2(p, '0000', '2.6.6');
+  const doc = d ? { code: '2.6.6', sections: d.m2.sections } : p.module2?.docs?.['2.6.6'] ?? { code: '2.6.6', sections: {} };
+  const c = checkPlaced(p, { m2: { code: '2.6.6', sections: doc.sections } });
+  const has = (code, re) => c.findings.some((f) => f.code === code && re.test(f.message));
+  const fixed = [
+    !has('C13', /HRN-0326 is presented after HRN-0339/) && 'order',
+    !has('C2', /HRN-0326: the text gives the NOAEL/) && /HRN-0326/.test(JSON.stringify(doc.sections)) && 'noael',
+    !has('C2', /HRN-0339: the text gives the exposure margin/) && /HRN-0339/.test(JSON.stringify(doc.sections)) && 'margin',
+    !has('C8', /HRN-0520/) && 'coverage',
+  ].filter(Boolean);
+  return { d, c, fixed, total: 4 };
+}
+function evalM36(p) {
+  const v = validate(p, '0000');
+  const o = placedM2(p, '0000', '2.4'), t = placedM2(p, '0000', '2.6.7');
+  const { d, c, fixed, total } = ncFixes(p);
+  const ncLinks = o ? Object.values(o.m2.sections).reduce((n, s) => n + fieldsIn(s.text).filter((f) => /\.(noael|margin)$/.test(f.id)).length, 0) : 0;
+  const ev = finish(36, {
+    overview: !!o && checkPlaced(p, o).errors.length === 0,
+    linked: ncLinks >= 4,
+    fixed: fixed.length === total,
+    order: !!d && !c.findings.some((f) => f.code === 'C13'),
+    tabulated: !!t && checkPlaced(p, t).errors.length === 0 && /HRN-0326/.test(t.m2.sections['2.6.7']?.text ?? ''),
+    placed: !!o && !!d && !!t,
     published: pub(p, '0000'),
     quiz: quizOk(p),
   }, v);

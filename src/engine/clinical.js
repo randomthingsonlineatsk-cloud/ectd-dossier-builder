@@ -5,9 +5,10 @@
 import { unzipSync, strFromU8 } from 'fflate';
 import hrp301 from '../data/clinical/hrp-301.json' with { type: 'json' };
 import glv301 from '../data/clinical/glv-12-301.json' with { type: 'json' };
+import hrp302 from '../data/clinical/hrp-302.json' with { type: 'json' };
 import { PRODUCTS } from './model.js';
 
-export const BUNDLED = { 'HRP-301': hrp301, 'GLV-12-301': glv301 };
+export const BUNDLED = { 'HRP-301': hrp301, 'HRP-302': hrp302, 'GLV-12-301': glv301 };
 export const STUDY_FORMAT = 'ectd-dossier-builder/clinical-study';
 
 // ---------------------------------------------------------------- the studies of a project
@@ -102,7 +103,7 @@ export function redraw(text, ref, mine) {
   });
 }
 function applyResults(study, tables, source) {
-  const base = BUNDLED[study]; if (!base) throw new Error(`The file is for ${study}, which has no outputs in the builder (HRP-301 and GLV-12-301 do).`);
+  const base = BUNDLED[study]; if (!base) throw new Error(`The file is for ${study}, which has no outputs in the builder (HRP-301, HRP-302 and GLV-12-301 do).`);
   const data = structuredClone(base), changed = [];
   for (const o of data.outputs) {
     if (o.kind !== 'ard' || !tables[o.id]) continue;
@@ -149,7 +150,7 @@ export function readProtocolFile(text) {
   const data = j?.format === 'protocol-builder-project' ? (j.project ?? j).versions?.at(-1)?.data : null;
   if (!data?.title) throw new Error('This is not a Protocol Builder project file (Export page, project file).');
   const t = data.title, id = t['Sponsor Protocol Identifier'];
-  if (!BUNDLED[id]) throw new Error(`The protocol is for ${id}; the builder has outputs for HRP-301 and GLV-12-301 only.`);
+  if (!BUNDLED[id]) throw new Error(`The protocol is for ${id}; the builder has outputs for HRP-301, HRP-302 and GLV-12-301 only.`);
   return { id, protocol: { title: t['Full Title'], acronym: t['Trial Acronym'], id, phase: t['Trial Phase'], nct: (t['NCT Number'] ?? '').replace(' (fictional)', ''), population: data.design?.['Population Diagnosis or Condition'], control: data.design?.['Control Description'], randomisation: data.design?.['Randomisation Type'], facts: data.facts, arms: (data.arms ?? []).map((a) => ({ name: a.name, intervention: a.intervention, ratio: a.ratio })), endpoints: (data.endpoints ?? []).map((e) => ({ level: e.level, text: e.text })), interventions: (data.interventions ?? []).map((i) => `${i.name}: ${i.dose}`) } };
 }
 export function importOutputs(project, name, bytes) {
@@ -171,7 +172,7 @@ export function importProtocol(project, name, text) {
 // ---------------------------------------------------------------- the clinical checks
 const SENT = /(?<=[.;!?])\s+(?=[A-Z(])|\n+/;
 const DESIGN = /^(?:0|1|2|3|4|5|10|25|65|75|95|100|2024|2025|2026|2027)$/;
-export function clinicalFindings(project, code, headingCode, plain) {
+export function clinicalFindings(project, code, headingCode, plain, extra = new Set()) {
   const f = [];
   const names = studyNames(project);
   const studiesIn = (t) => [...new Set(names.filter((n) => n.re.test(t)).map((n) => n.id))];
@@ -179,7 +180,7 @@ export function clinicalFindings(project, code, headingCode, plain) {
   for (const sen of plain.split(SENT).map((x) => x.trim()).filter(Boolean)) {
     const ids = headStudy ? [headStudy] : studiesIn(sen);
     const withData = ids.filter((i) => studyData(project, i));
-    const pool = new Set(withData.flatMap((i) => [...numbersOf(project, i)]));
+    const pool = new Set([...withData.flatMap((i) => [...numbersOf(project, i)]), ...extra]);
     // C4 design facts: duration, doses and planned size
     for (const i of withData) {
       const p = studyData(project, i).protocol, fx = p?.facts ?? {};
@@ -205,7 +206,7 @@ export function clinicalFindings(project, code, headingCode, plain) {
       const nn = norm(n);
       if (withData.length) { if (!pool.has(n) && !pool.has(nn) && !pool.has(norm(n.replace('-', '')))) f.push({ code: 'C6', heading: headingCode, severity: 'error', message: `${withData.join(', ')}: ${n} is not in the study's outputs.`, said: n }); }
       else if (/%|p\s*[=<]/.test(sen)) {
-        const any = productStudies(project).some((s) => s.data && (numbersOf(project, s.id).has(n) || numbersOf(project, s.id).has(nn)));
+        const any = extra.has(n) || extra.has(nn) || productStudies(project).some((s) => s.data && (numbersOf(project, s.id).has(n) || numbersOf(project, s.id).has(nn)));
         if (!any) f.push({ code: 'C1', heading: headingCode, severity: 'error', message: `${n} has no source: name the study it comes from, or link it.`, said: n });
       }
     }

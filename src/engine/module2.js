@@ -8,17 +8,20 @@ import outline from '../data/module2.json' with { type: 'json' };
 import { PRODUCTS, makeDoc, seqByNumber, lifecycleState, docForLeaf, touch, isRetireOp } from './model.js';
 import { factsForDoc } from './consistency.js';
 import { placeDoc, updateLeaf } from './ops.js';
+import { nonclinicalSources, nonclinicalFindings, studyOrder, nonclinicalCoverage, isNonclinical } from './nonclinical.js';
+import { poolSources } from './pooling.js';
 import { clinicalSources, clinicalFindings, coverage, referenceFindings, repetition, brFindings, indicationFinding, productStudies, studyLeaf, studyNames } from './clinical.js';
 
 export const M2 = outline;
 export const WORDS_PER_PAGE = outline.wordsPerPage;
 export const m2Doc = (code) => outline.docs.find((d) => d.code === code);
-export const BUILT = outline.docs.filter((d) => ['6A', '6B'].includes(d.phase)).map((d) => d.code);
+export const BUILT = outline.docs.filter((d) => ['6A', '6B', '6C'].includes(d.phase)).map((d) => d.code);
 // Source ids: Module 3 values (p-shelf) and study results (HRP-301.T3.1.2.0, HRP-301.p.weeks).
 export const FIELD = /⟦([A-Za-z0-9.:_-]+)=([^⟧]*)⟧/g;
 export const isClinical = (code) => /^2\.(5|7)/.test(code);
 /** The documents this product can write: a clinical-only product has no Module 3 to summarise. */
 export const available = (project, code) => BUILT.includes(code) && !(PRODUCTS[project.productId]?.clinicalOnly && !isClinical(code));
+export { isNonclinical };
 /** The headings of a document. 2.7.6 has one synopsis heading per study of the product. */
 export function headingsFor(project, code) {
   const d = m2Doc(code);
@@ -32,7 +35,7 @@ export function headingsFor(project, code) {
 // so the sources follow the dossier, not just the product file.
 export function sources(project) {
   const prod = PRODUCTS[project.productId];
-  const list = [...(prod.m2sources ?? []).map((s) => ({ ...s })), ...clinicalSources(project)];
+  const list = [...(prod.m2sources ?? []).map((s) => ({ ...s })), ...clinicalSources(project), ...poolSources(project), ...nonclinicalSources(project)];
   // A Module 3 document that states a fact differently (a planted contradiction) is noted on the
   // source, so the writer sees that Module 3 itself disagrees.
   for (const s of list) {
@@ -146,8 +149,9 @@ export function claimsIn(project, headingCode, text, list = sources(project)) {
 const UNIT = /(\d+(?:\.\d+)?)\s*(%|mg|months?|°\s*C|µm|minutes?|g\/mol)/g;
 export function checkDoc(project, doc, docs = project.module2?.docs ?? {}) {
   if (isClinical(doc.code)) return checkClinical(project, doc, docs);
+  if (isNonclinical(doc.code)) return checkNonclinical(project, doc);
   const list = sources(project);
-  const all = new Set(list.flatMap((s) => [s.value, ...(s.value.match(/\d+(?:\.\d+)?/g) ?? [])]));
+  const all = new Set(list.filter((s) => !s.kind).flatMap((s) => [s.value, ...(s.value.match(/\d+(?:\.\d+)?/g) ?? [])]));
   const findings = [];
   const add = (code, heading, severity, message, extra = {}) => findings.push({ code, heading, severity, message, ...extra });
   const out = m2Doc(doc.code);
@@ -187,6 +191,7 @@ export function checkDoc(project, doc, docs = project.module2?.docs ?? {}) {
 // repetition, plus empty headings, linked fields, links and length.
 function checkClinical(project, doc, docs) {
   const list = sources(project);
+  const pooled = new Set(list.filter((s) => s.kind === 'pool').flatMap((s) => [s.value, String(Number(s.value))]));
   const findings = [];
   const add = (code, heading, severity, message, extra = {}) => findings.push({ code, heading, severity, message, ...extra });
   const heads = headingsFor(project, doc.code);
@@ -203,7 +208,7 @@ function checkClinical(project, doc, docs) {
       if (!s) add('C2', h.code, 'error', `A linked field points to a result that is not in the study outputs now (${f.id}).`, { stale: true });
       else if (s.value !== f.value) add('C2', h.code, 'error', `Linked field out of date: ${s.label} is now ${s.value} in ${s.study ?? s.leaf} ${s.dest} (the text says ${f.value}).`, { source: s.id, stale: true });
     }
-    for (const x of clinicalFindings(project, doc.code, h.code, plainOf(sec.text))) findings.push(x);
+    for (const x of clinicalFindings(project, doc.code, h.code, plainOf(sec.text), pooled)) findings.push(x);
     if (/https?:\/\/|file:\/\/|[A-Z]:\\/.test(sec.text)) add('L2', h.code, 'error', 'The text has an absolute or web link; Module 2 links point to leaves in the dossier.');
   }
   // the dossier-level checks
@@ -234,6 +239,37 @@ function checkClinical(project, doc, docs) {
   return { findings, errors: findings.filter((f) => f.severity === 'error'), warnings: findings.filter((f) => f.severity === 'warning'), pages: Math.max(1, Math.ceil(pages)), target };
 }
 
+// The nonclinical checker for 2.4 and 2.6: NOAELs, margins and durations against Module 4 (C1, C2),
+// coverage of the Module 4 studies (C8), the M4S study order (C13), brief-summary lengths, plus
+// empty headings, linked fields, links and length.
+function checkNonclinical(project, doc) {
+  const list = sources(project);
+  const findings = [];
+  const add = (code, heading, severity, message, extra = {}) => findings.push({ code, heading, severity, message, ...extra });
+  const heads = headingsFor(project, doc.code);
+  for (const h of heads) {
+    const sec = doc.sections[h.code] ?? { text: '', na: false };
+    if (sec.na) {
+      if (h.required) add('C12', h.code, 'error', `${h.title} cannot be marked not applicable.`);
+      else if ((sec.reason ?? '').trim().split(/\s+/).length < 4) add('C12', h.code, 'error', `${h.title} is marked not applicable: give the reason.`);
+      continue;
+    }
+    if (!renderText(sec.text).trim()) { if (h.required) add('C0', h.code, 'error', `${h.title} is empty.`); continue; }
+    for (const f of fieldsIn(sec.text)) {
+      const s = list.find((x) => x.id === f.id);
+      if (!s) add('C2', h.code, 'error', `A linked field points to a study fact that no longer exists (${f.id}).`, { stale: true });
+      else if (s.value !== f.value) add('C2', h.code, 'error', `Linked field out of date: ${s.label} is now ${s.value} in ${s.leaf} (the text says ${f.value}).`, { source: s.id, stale: true });
+    }
+    findings.push(...nonclinicalFindings(project, h.code, plainOf(sec.text)));
+    if (h.maxPages && words(sec.text) / WORDS_PER_PAGE > h.maxPages) add('LEN', h.code, 'warning', `${h.title} is about ${Math.ceil(words(sec.text) / WORDS_PER_PAGE)} pages; M4S suggests no more than ${h.maxPages}.`);
+    if (/https?:\/\/|file:\/\/|[A-Z]:\\/.test(sec.text)) add('L2', h.code, 'error', 'The text has an absolute or web link; Module 2 links point to leaves in the dossier.');
+  }
+  findings.push(...nonclinicalCoverage(project, doc), ...studyOrder(project, doc, heads));
+  const pages = docWords(doc) / WORDS_PER_PAGE, target = targetPages(project, doc.code);
+  if (target && pages > target) add('LEN', null, 'warning', `About ${Math.ceil(pages)} pages against a target of ${target}.`);
+  return { findings, errors: findings.filter((f) => f.severity === 'error'), warnings: findings.filter((f) => f.severity === 'warning'), pages: Math.max(1, Math.ceil(pages)), target };
+}
+
 // The Module 3 leaves a document links to: every linked field's leaf, and every section number
 // the text cites.
 export function linksOf(project, doc) {
@@ -242,8 +278,13 @@ export function linksOf(project, doc) {
     if (sec.na) continue;
     for (const f of fieldsIn(sec.text)) { const s = list.find((x) => x.id === f.id); if (s) out.add(s.leaf); }
     for (const m of plainOf(sec.text).matchAll(/\b(3\.2\.[SPAR](?:\.\d+){0,2})\b/g)) out.add(m[1]);
+    if (isNonclinical(doc.code)) {
+      const t = plainOf(sec.text);
+      for (const m of t.matchAll(/\b(4\.2(?:\.\d+){1,3}|4\.3|2\.6\.[1-7])\b/g)) if (m[1] !== doc.code) out.add(m[1]);
+    }
     if (isClinical(doc.code)) {
       const t = plainOf(sec.text);
+      if (/\b(pooled|integrated)\b/i.test(t) || fieldsIn(sec.text).some((f) => f.id.startsWith('pool.'))) out.add('5.3.5.3');
       for (const n of studyNames(project)) if (n.re.test(t)) out.add(studyLeaf(project, n.id));
       for (const m of t.matchAll(/\b(5\.3\.\d(?:\.\d)?|5\.[24]|2\.7\.[1-6])\b/g)) if (m[1] !== doc.code) out.add(m[1]);
     }
@@ -273,7 +314,7 @@ export function statedFacts(project, doc) {
 }
 
 // ---------------------------------------------------------------- placing in the tree
-const FILE = { '2.2': 'introduction.pdf', '2.3': 'quality-overall-summary.pdf', '2.5': 'clinical-overview.pdf', '2.7.1': 'summary-biopharm.pdf', '2.7.2': 'summary-clin-pharm.pdf', '2.7.3': 'summary-clin-efficacy.pdf', '2.7.4': 'summary-clin-safety.pdf', '2.7.5': 'literature-references.pdf', '2.7.6': 'synopses.pdf' };
+const FILE = { '2.2': 'introduction.pdf', '2.3': 'quality-overall-summary.pdf', '2.4': 'nonclinical-overview.pdf', '2.6.1': 'introduction-nonclinical.pdf', '2.6.2': 'pharmacology-written-summary.pdf', '2.6.3': 'pharmacology-tabulated-summary.pdf', '2.6.4': 'pk-written-summary.pdf', '2.6.5': 'pk-tabulated-summary.pdf', '2.6.6': 'toxicology-written-summary.pdf', '2.6.7': 'toxicology-tabulated-summary.pdf', '2.5': 'clinical-overview.pdf', '2.7.1': 'summary-biopharm.pdf', '2.7.2': 'summary-clin-pharm.pdf', '2.7.3': 'summary-clin-efficacy.pdf', '2.7.4': 'summary-clin-safety.pdf', '2.7.5': 'literature-references.pdf', '2.7.6': 'synopses.pdf' };
 export function placeSummary(project, seqNumber, code) {
   const seq = seqByNumber(project, seqNumber);
   if (!seq || seq.status === 'published') throw new Error(`Sequence ${seqNumber} is published. Create a new sequence to send the summary.`);

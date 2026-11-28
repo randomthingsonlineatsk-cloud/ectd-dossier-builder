@@ -3166,6 +3166,199 @@
      "label": "Quiz answered correctly"
     }
    ]
+  },
+  {
+   "id": 30,
+   "phase": 6,
+   "module2": true,
+   "region": "US",
+   "regionCode": "US",
+   "version": "3.2.2",
+   "productId": "nce-tablet",
+   "appType": "nda",
+   "title": "Module 2: pool VERDANT-1 and VERDANT-2, and place the ISS and ISE",
+   "minutes": {
+    "standard": 50,
+    "expert": 35
+   },
+   "brief": "Ostrevia's 2.7.3 and 2.7.4 need the integrated analyses. Pool the first cohorts of VERDANT-1 and VERDANT-2 for efficacy and for safety, justify each study, and decide where the integrated summaries go for this US NDA and for the EU MAA that follows. Then write the pooled parts of 2.7.3 and 2.7.4, place the ISE and ISS in 5.3.5.3 (they are not in the sequence yet) and publish.",
+   "quiz": [
+    {
+     "id": "m30us",
+     "q": "In a US NDA, where do the Integrated Summary of Safety and the Integrated Summary of Efficacy go?",
+     "options": [
+      "In 2.7.4 and 2.7.3, which replace them",
+      "In 5.3.5.3; 2.7.3 and 2.7.4 summarise them",
+      "In Module 1",
+      "Nowhere: FDA no longer asks for them"
+     ],
+     "answer": 1,
+     "why": "FDA's guidance on the ISS and ISE places them in 5.3.5.3; the 2.7 summaries do not replace them, and relying on them alone can lead to a refusal to file."
+    },
+    {
+     "id": "m30eu",
+     "q": "In an EU MAA, where do the integrated analyses go?",
+     "options": [
+      "In a separate ISS and ISE in 5.3.5.3",
+      "In 2.7.3 and 2.7.4, with multi-study reports in 5.3.5.3 only if they are too large",
+      "In Module 1.4",
+      "In 2.5 only"
+     ],
+     "answer": 1,
+     "why": "Outside the US there is no separate ISS or ISE: 2.7.3 and 2.7.4 hold the integrated analyses."
+    },
+    {
+     "id": "m30pool",
+     "q": "Why not pool the 52-week open-label extension with the 16-week placebo-controlled studies for a difference from placebo?",
+     "options": [
+      "It has too many patients",
+      "It has no placebo group and a different duration, so it cannot add to the comparison",
+      "Extensions are never reported",
+      "It is in another module"
+     ],
+     "answer": 1,
+     "why": "A pooled difference from placebo needs studies with a placebo group, and differences in design must be explained or kept apart."
+    }
+   ],
+   "steps": [
+    "Open the Module 2 tab and choose 2.7.3. The draft is there, without its pooled part.",
+    "In Pooled analyses, add an efficacy pool and a safety pool with VERDANT-1 (HRP-301) and VERDANT-2 (HRP-302). Say why each study belongs, and how the studies differ.",
+    "Choose where the integrated summaries go for the US and for the EU.",
+    "Write 2.7.3.3 and 2.7.4.2 with the pooled results inserted from the pools, and say where the ISE and ISS are.",
+    "Place the ISE and ISS in 5.3.5.3 (Builder tab), place 2.7.3 and 2.7.4, answer the quiz, validate and publish."
+   ],
+   "hints": [
+    "The pooled results become linked fields: choose the pool in Study output.",
+    "A pool with a study that has no outputs, or no placebo group, is flagged."
+   ],
+   "checks": [
+    {
+     "id": "pools",
+     "label": "An efficacy pool and a safety pool of VERDANT-1 and VERDANT-2, each justified"
+    },
+    {
+     "id": "placement",
+     "label": "The right placement for the US and for the EU"
+    },
+    {
+     "id": "pooled",
+     "label": "Pooled results linked in 2.7.3 and 2.7.4, with no claim errors"
+    },
+    {
+     "id": "iss",
+     "label": "The ISE and ISS in 5.3.5.3, with 2.7.3 and 2.7.4 pointing to them"
+    },
+    {
+     "id": "placed",
+     "label": "2.7.3 and 2.7.4 placed in sequence 0000"
+    },
+    {
+     "id": "published",
+     "label": "Sequence 0000 published"
+    },
+    {
+     "id": "quiz",
+     "label": "Quiz answered correctly"
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "phase": 6,
+   "module2": true,
+   "region": "US",
+   "regionCode": "US",
+   "version": "3.2.2",
+   "productId": "nce-tablet",
+   "appType": "nda",
+   "title": "Module 2: write 2.4 and fix the toxicology summary",
+   "minutes": {
+    "standard": 50,
+    "expert": 35
+   },
+   "brief": "Ostrevia's nonclinical overview (2.4) is still to be written, and the toxicology written summary (2.6.6) drafted by a contractor has four problems against Module 4. Write 2.4 with each NOAEL and margin linked to its study, fix 2.6.6, generate the toxicology tabulated summary (2.6.7) from Module 4, place all three and publish.",
+   "quiz": [
+    {
+     "id": "m36order",
+     "q": "In 2.6, in what order go the studies of one type?",
+     "options": [
+      "By report date",
+      "In vitro before in vivo, then by species, route and duration, shortest first",
+      "Longest first",
+      "Alphabetically by study number"
+     ],
+     "answer": 1,
+     "why": "ICH M4S sets this order so the reader can follow the programme."
+    },
+    {
+     "id": "m36margin",
+     "q": "What is an exposure margin?",
+     "options": [
+      "The dose in mg/kg",
+      "The animal exposure at the NOAEL divided by the human exposure at the highest proposed dose",
+      "The number of animals",
+      "The difference between two species"
+     ],
+     "answer": 1,
+     "why": "It compares exposure (usually AUC) at the NOAEL with the human exposure at the clinical dose."
+    },
+    {
+     "id": "m36brief",
+     "q": "How long should the toxicology brief summary in 2.6.6 be?",
+     "options": [
+      "One line",
+      "No more than about six pages",
+      "At least 30 pages",
+      "As long as the study reports"
+     ],
+     "answer": 1,
+     "why": "M4S suggests brief summaries of about two or three pages for pharmacology and pharmacokinetics, and up to six for toxicology."
+    }
+   ],
+   "steps": [
+    "Open the Module 2 tab and choose 2.4 Nonclinical Overview. Write each heading; insert each NOAEL and margin from its study.",
+    "Choose 2.6.6: fix the study order, the values that differ from Module 4, and the study that is missing.",
+    "Choose 2.6.7 and generate the tabulated summary from Module 4.",
+    "Place 2.4, 2.6.6 and 2.6.7 in sequence 0000, answer the quiz, validate and publish."
+   ],
+   "hints": [
+    "The checker names the pair of studies out of order and the M4S reason.",
+    "Every Module 4 study of a type must appear in its 2.6 summary."
+   ],
+   "checks": [
+    {
+     "id": "overview",
+     "label": "2.4 written with no claim errors"
+    },
+    {
+     "id": "linked",
+     "label": "At least four NOAELs or margins linked in 2.4"
+    },
+    {
+     "id": "fixed",
+     "label": "All four problems in 2.6.6 fixed"
+    },
+    {
+     "id": "order",
+     "label": "2.6.6 in the M4S study order"
+    },
+    {
+     "id": "tabulated",
+     "label": "2.6.7 generated and without errors"
+    },
+    {
+     "id": "placed",
+     "label": "2.4, 2.6.6 and 2.6.7 placed in sequence 0000"
+    },
+    {
+     "id": "published",
+     "label": "Sequence 0000 published"
+    },
+    {
+     "id": "quiz",
+     "label": "Quiz answered correctly"
+    }
+   ]
   }
  ]
 }

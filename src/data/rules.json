@@ -1062,6 +1062,38 @@
    "title": "The clinical summaries say what the evidence supports",
    "explain": "A clinical summary uses stronger words than the results allow, weighs a risk the label does not have (or misses one it has), cites a reference that is not listed, or copies the clinical summary into the overview instead of interpreting it.",
    "fix": "Open the summary in the Module 2 tab and follow the checker's finding."
+  },
+  {
+   "id": "M2-08",
+   "family": "Module 2",
+   "severity": "High",
+   "title": "US: the ISS and ISE are in 5.3.5.3",
+   "explain": "2.7.3 or 2.7.4 presents pooled analyses, but there is no Integrated Summary of Safety or Efficacy in 5.3.5.3. FDA expects the ISS and ISE as documents in 5.3.5.3; 2.7.3 and 2.7.4 summarise them and do not replace them. Relying on Module 2 alone can lead to a refusal to file.",
+   "fix": "Place the ISS and ISE in 5.3.5.3 (a small one may keep its narrative in 2.7.3 or 2.7.4 and its tables in 5.3.5.3, each pointing to the other)."
+  },
+  {
+   "id": "M2-09",
+   "family": "Module 2",
+   "severity": "Low",
+   "title": "Nonclinical studies in the M4S order",
+   "explain": "In 2.6, studies of each type go in vitro before in vivo, then by species, route and duration (shortest first), so the reader can follow the programme.",
+   "fix": "Reorder the studies in the Module 2 tab; the checker names the pair out of order."
+  },
+  {
+   "id": "M2-10",
+   "family": "Module 2",
+   "severity": "Low",
+   "title": "2.7.3 and 2.7.4 point to the integrated summaries",
+   "explain": "When an ISS or ISE is in 5.3.5.3, the summary that uses its pooled data should say where the full analysis is, so the reviewer can find it.",
+   "fix": "Add a sentence that points to the ISS or ISE in 5.3.5.3."
+  },
+  {
+   "id": "M2-11",
+   "family": "Module 2",
+   "severity": "Medium",
+   "title": "Pooled analyses are justified",
+   "explain": "A pooled analysis used in Module 2 needs a reason for each study it pools, and an explanation of any difference in design, population, control or results between them.",
+   "fix": "Open the pooling workspace in the Module 2 tab and justify each study, or leave out the one that does not belong."
   }
  ],
  "required": {

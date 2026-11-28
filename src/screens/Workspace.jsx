@@ -157,7 +157,7 @@ export default function Workspace({ id }) {
           <strong>Mission {project.mission.id}</strong>
           <span className="pill">{project.mission.difficulty}</span>
           <Timer mission={project.mission} onExpire={() => { toast('Time is up. Your mission has been submitted for scoring.', 'warn'); submitMission(); }} />
-          <span>Score now <strong>{evaluation.score}%</strong>{project.mission.id === 11 ? ` (${evaluation.fixed}/${evaluation.total} defects fixed)` : project.mission.id === 27 || project.mission.id === 29 ? ` (${evaluation.fixed}/${evaluation.total} ${project.mission.id === 29 ? 'problems' : 'errors'} fixed)` : ''}</span>
+          <span>Score now <strong>{evaluation.score}%</strong>{project.mission.id === 11 ? ` (${evaluation.fixed}/${evaluation.total} defects fixed)` : [27, 29, 36].includes(project.mission.id) ? ` (${evaluation.fixed}/${evaluation.total} ${project.mission.id === 27 ? 'errors' : 'problems'} fixed)` : ''}</span>
           <span className={`pill ${validation.counts.High ? 'high' : validation.counts.Medium ? 'medium' : 'ok'}`}>Seq {seq.number}: {validation.counts.High} high, {validation.counts.Medium} medium</span>
         </div>
       )}

@@ -4,6 +4,7 @@ import { INDEX, ancestors, REGION_PACKS, displayCode as dc, inRegion, euCountry 
 import { docForLeaf, leafPath, lifecycleState, seqByNumber, sortedSequences, PRODUCTS, optionFor, isRetireOp } from './model.js';
 import { needsStudyTag, isValidTag, suggestedStudy } from './stf.js';
 import { checkPlaced } from './module2.js';
+import { pools, poolFindings } from './pooling.js';
 
 export const RULES = Object.fromEntries(rulesData.rules.map((r) => [r.id, r]));
 export const REQUIRED = Object.fromEntries(Object.entries(rulesData.required).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, new Set(v)]));
@@ -265,7 +266,7 @@ export function validate(project, seqNumber) {
     // Module 2 written in the Summary Writer: its claims against Module 3.
     if (doc.m2 && !isRetireOp(l.operation)) {
       const c = checkPlaced(project, doc);
-      const RULE = { C0: 'M2-03', C12: 'M2-03', C8: 'M2-03', C1: 'M2-02', C2: 'M2-01', C3: 'M2-01', C4: 'M2-01', C5: 'M2-01', C6: 'M2-01', L2: 'M2-04', W1: 'M2-05', C7: 'M2-07', C9: 'M2-07', C10: 'M2-07', C11: 'M2-07' };
+      const RULE = { C0: 'M2-03', C12: 'M2-03', C8: 'M2-03', C1: 'M2-02', C2: 'M2-01', C3: 'M2-01', C4: 'M2-01', C5: 'M2-01', C6: 'M2-01', L2: 'M2-04', W1: 'M2-05', C7: 'M2-07', C9: 'M2-07', C10: 'M2-07', C11: 'M2-07', C13: 'M2-09' };
       c.findings.forEach((f, i) => { if (RULE[f.code]) add(RULE[f.code], `${l.id}:${i}`, `${dc(l.nodeCode)}${f.heading && f.heading !== l.nodeCode ? `, ${f.heading.replace('.intro', ' introduction')}` : ''}: ${f.message}`, where); });
       if (doc.m2.code === '2.3') for (const t of doc.links ?? []) if (!t.startsWith('3.')) add('M2-06', `${l.id}:${t}`, `${dc(l.nodeCode)} links to ${dc(t)}, outside Module 3.`, where);
     }
@@ -318,6 +319,16 @@ export function validate(project, seqNumber) {
   for (const code of requiredFor(project, seq)) {
     if (!currentAfterCodes.has(code)) add('CT-01', code, `${dc(code)} ${INDEX.map[code]?.title ?? ''} has no document.`, { nodeCode: code });
   }
+
+  // Integrated analyses (Module 2, Phase 6C): where the ISS and ISE go, and the pools behind them.
+  const cur = [...after.entries.values()].filter((e) => e.status === 'current').map((e) => ({ e, doc: docForLeaf(project, e.leaf) }));
+  const sums = cur.filter((x) => ['2.7.3', '2.7.4'].includes(x.e.leaf.nodeCode) && x.doc?.m2).map((x) => x.doc);
+  const iss = cur.filter((x) => x.e.leaf.nodeCode === '5.3.5.3' && /integrated summary of (safety|efficacy)|\bIS[SE]\b/i.test(`${x.doc?.title ?? ''} ${x.doc?.study ?? ''} ${x.e.leaf.title ?? ''}`));
+  const pooledIn = (d) => Object.values(d.m2.sections).some((s) => !s.na && (/⟦pool\./.test(s.text) || /\b(pooled|integrated analys)/i.test(s.text)));
+  if (project.region === 'US' && ['nda', 'bla'].includes(project.appType) && sums.some(pooledIn) && !iss.length) add('M2-08', 'iss', 'Pooled analyses are in 2.7.3 or 2.7.4, but 5.3.5.3 has no ISS or ISE. FDA expects them there; pooled data only in Module 2 can lead to a refusal to file.', { nodeCode: '5.3.5.3' });
+  if (project.region === 'US' && iss.length) for (const d of sums) if (pooledIn(d) && !Object.values(d.m2.sections).some((s) => /5\.3\.5\.3|integrated summary/i.test(s.text))) add('M2-10', `ptr:${d.m2.code}`, `${dc(d.m2.code)} uses pooled data but does not point to the integrated summary in 5.3.5.3.`, { nodeCode: d.m2.code });
+  const used = new Set(sums.flatMap((d) => Object.values(d.m2.sections).flatMap((s) => [...s.text.matchAll(/⟦pool\.([^.]+)\./g)].map((m) => m[1]))));
+  for (const p of pools(project)) if (used.has(p.id)) poolFindings(project, p).forEach((f, i) => add('M2-11', `${p.id}:${i}`, f.message, { nodeCode: '5.3.5.3' }));
 
   return summarise(findings);
 }
