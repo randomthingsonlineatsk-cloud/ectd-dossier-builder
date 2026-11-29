@@ -1,0 +1,134 @@
+{
+  "_about": "Phase 7D data: Module 2 questions from the agency, the structured benefit-risk methods, the KASA-style quality risk view and the Japanese Module 2. All products, studies, questions and translations are fictional and for training. Framework and method names are the agencies' own (FDA Benefit-Risk Framework, final guidance October 2023; EMA Benefit-Risk Methodology Project, PrOACT-URL; FDA KASA and PQ/CMC; MHLW notice of 6 September 2024 on English-language applications).",
+  "questionKinds": {
+    "US": "Information request",
+    "EU": "Day 120 list of questions",
+    "CH": "List of questions",
+    "JP": "照会事項 (inquiry)",
+    "CA": "Clarification request",
+    "CN": "Supplementary information request",
+    "IN": "Query letter"
+  },
+  "questions": {
+    "nce-tablet": [
+      {
+        "id": "m2q-dvt",
+        "doc": "2.5",
+        "heading": "2.5.5",
+        "also": ["2.5.6.3"],
+        "concern": "major",
+        "text": "The 52-week data cut of HRP-303 reports deep vein thrombosis on lumiravostat, but 2.5.5 states that no thrombosis was reported. Update 2.5.5 and 2.5.6.3 with the cases, their relationship to treatment and how the risk will be managed.",
+        "needs": [{ "heading": "2.5.5", "pattern": "deep vein thrombosis|\\bDVT\\b", "say": "2.5.5 does not yet discuss the deep vein thrombosis cases." }, { "heading": "2.5.6.3", "pattern": "deep vein thrombosis|\\bDVT\\b|HRP-303", "say": "2.5.6.3 does not yet weigh the thrombosis risk." }]
+      },
+      {
+        "id": "m2q-tables",
+        "doc": "2.7.4",
+        "heading": "2.7.4.1",
+        "also": ["2.7.4.2"],
+        "concern": "other",
+        "text": "In 2.7.4, present the extent of exposure by duration and the treatment-emergent adverse events by system class and preferred term for the pooled studies, as tables.",
+        "needs": [{ "heading": "2.7.4.1", "table": "exposure", "say": "2.7.4.1 has no exposure-by-duration table." }, { "heading": "2.7.4.2", "table": "ae", "say": "2.7.4.2 has no table of adverse events by system class and preferred term." }]
+      },
+      {
+        "id": "m2q-br",
+        "doc": "2.5",
+        "heading": "2.5.6.4",
+        "concern": "other",
+        "text": "Present the benefit-risk assessment in a structured way: the key benefits and risks, the evidence and the uncertainties for each, and the reasons for the conclusion.",
+        "needs": [{ "heading": "2.5.6.4", "structuredBR": true, "say": "The structured benefit-risk assessment is not complete." }]
+      },
+      {
+        "id": "m2q-shelf",
+        "doc": "2.3",
+        "heading": "2.3.P.8",
+        "concern": "other",
+        "text": "2.3.P.8 does not state the proposed shelf life and storage condition. State them as in 3.2.P.8.1, linked to it.",
+        "needs": [{ "heading": "2.3.P.8", "fields": ["p-shelf", "p-storage"], "say": "2.3.P.8 does not link the shelf life and the storage condition from 3.2.P.8.1." }]
+      }
+    ]
+  },
+  "fdaFramework": {
+    "rows": [
+      { "id": "condition", "label": "Analysis of Condition", "from": ["2.5.1"], "prompt": "The disease: how serious it is, who has it and what it does to patients." },
+      { "id": "options", "label": "Current Treatment Options", "from": ["2.5.1"], "prompt": "What is available now, how well it works and the unmet need." },
+      { "id": "benefit", "label": "Benefit", "from": ["2.5.4", "2.5.6.2"], "prompt": "The effects seen, their size and how sure they are." },
+      { "id": "risk", "label": "Risk and Risk Management", "from": ["2.5.5", "2.5.6.3"], "prompt": "The risks seen and expected, and how labelling or other measures manage them." },
+      { "id": "conclusion", "label": "Conclusions Regarding Benefit-Risk", "from": ["2.5.6.4"], "prompt": "The overall judgement and the reasons for it." }
+    ],
+    "columns": [
+      { "id": "evidence", "label": "Evidence and Uncertainties" },
+      { "id": "conclusion", "label": "Conclusions and Reasons" }
+    ],
+    "source": "FDA, Benefit-Risk Assessment for New Drug and Biological Products, final guidance, October 2023 (the Benefit-Risk Framework)."
+  },
+  "proact": {
+    "steps": [
+      { "id": "P", "label": "Problems", "prompt": "The decision to be made, for which population and indication.", "from": ["2.5.1"] },
+      { "id": "r", "label": "Objectives", "prompt": "The favourable and unfavourable effects that matter for the decision (the value tree).", "auto": "tree" },
+      { "id": "O", "label": "Alternatives", "prompt": "The options compared: each dose and the comparator.", "auto": "alternatives" },
+      { "id": "A", "label": "Consequences", "prompt": "The effects table: each effect for each alternative.", "auto": "effects" },
+      { "id": "C", "label": "Trade-offs", "prompt": "How the favourable effects weigh against the unfavourable ones, and why." },
+      { "id": "T", "label": "Uncertainty", "prompt": "What is uncertain about each key effect and how it changes the balance.", "from": ["2.5.6.4"] },
+      { "id": "U", "label": "Risk attitudes", "prompt": "How much uncertainty is acceptable for this condition and these patients." },
+      { "id": "R", "label": "Linked decisions", "prompt": "Other decisions this one affects: other indications, later data, conditions of approval." }
+    ],
+    "source": "EMA Benefit-Risk Methodology Project; PrOACT-URL as described by the IMI PROTECT project."
+  },
+  "quality": {
+    "nce-tablet": {
+      "cqas": [
+        { "id": "diss", "name": "Dissolution", "type": "product", "severity": 4, "occurrence": 3, "detectability": 3, "controls": ["p-diss"], "discuss": ["2.3.P.2", "2.3.P.5"], "keys": "dissolution", "why": "A weakly basic drug substance (pKa 6.8) with low solubility at intestinal pH: release depends on particle size and on the compression force." },
+        { "id": "psd", "name": "Drug substance particle size", "type": "material", "severity": 3, "occurrence": 3, "detectability": 3, "controls": ["s-psd"], "discuss": ["2.3.S.4", "2.3.P.2"], "keys": "particle size|D90", "why": "Particle size drives dissolution; it can drift with a change in the milling step." },
+        { "id": "assay", "name": "Assay", "type": "product", "severity": 4, "occurrence": 2, "detectability": 2, "controls": ["p-assay"], "discuss": ["2.3.P.5"], "keys": "assay", "why": "Direct compression: blend uniformity sets the content of each tablet." },
+        { "id": "deg", "name": "Degradation products", "type": "product", "severity": 4, "occurrence": 2, "detectability": 2, "controls": ["p-deg-any", "p-deg-total"], "discuss": ["2.3.P.5", "2.3.P.8"], "keys": "degradation", "why": "An amide that hydrolyses slowly at high humidity." },
+        { "id": "cu", "name": "Content uniformity", "type": "product", "severity": 3, "occurrence": 2, "detectability": 2, "controls": [], "compendial": "Uniformity of dosage units by the pharmacopoeial test (3.2.P.5.1).", "discuss": ["2.3.P.5"], "keys": "uniformity", "why": "A 10 mg strength in a direct-compression blend." },
+        { "id": "water", "name": "Water content of the drug substance", "type": "material", "severity": 2, "occurrence": 2, "detectability": 1, "controls": ["s-water"], "discuss": ["2.3.S.4"], "keys": "water", "why": "Non-hygroscopic Form A." }
+      ]
+    }
+  },
+  "kasa": {
+    "bands": [{ "id": "high", "min": 27 }, { "id": "medium", "min": 12 }, { "id": "low", "min": 0 }],
+    "about": "Scored here as severity × occurrence × detectability (each 1 to 5), in the style of an FMEA. FDA's Knowledge-aided Assessment and Structured Application (KASA) rates the risk of each quality attribute and how the control strategy mitigates it; its real scales and tools are FDA's own."
+  },
+  "japan": {
+    "titles": {
+      "2.2": "緒言",
+      "2.3": "品質に関する概括資料",
+      "2.4": "非臨床試験の概括評価",
+      "2.5": "臨床に関する概括評価",
+      "2.5.1": "製品開発の根拠",
+      "2.5.2": "生物薬剤学に関する概括評価",
+      "2.5.3": "臨床薬理に関する概括評価",
+      "2.5.4": "有効性の概括評価",
+      "2.5.5": "安全性の概括評価",
+      "2.5.6": "ベネフィットとリスクに関する結論",
+      "2.5.6.1": "治療の背景",
+      "2.5.6.2": "ベネフィット",
+      "2.5.6.3": "リスク",
+      "2.5.6.4": "ベネフィット・リスク評価",
+      "2.5.6.5": "付録",
+      "2.5.7": "参考文献",
+      "2.6": "非臨床試験の概要文及び概要表",
+      "2.7": "臨床概要",
+      "2.7.1": "生物薬剤学試験及び関連する分析法の概要",
+      "2.7.2": "臨床薬理試験の概要",
+      "2.7.3": "臨床的有効性の概要",
+      "2.7.4": "臨床的安全性の概要",
+      "2.7.5": "参考文献",
+      "2.7.6": "個々の試験のまとめ"
+    },
+    "samples": {
+      "2.5.1": "慢性手湿疹は、再発を繰り返す一般的な炎症性皮膚疾患である。多くの成人患者はステロイド外用剤で十分にコントロールされず、これらの患者に承認された経口治療薬はない。経口STRK1阻害薬であるルミラボスタット（オストレビア）は、ステロイド外用剤で効果不十分な中等症から重症の成人慢性手湿疹の治療薬として申請する。臨床開発プログラムは、臨床薬理試験4試験、用量設定試験HRP-201、第III相検証試験2試験（VERDANT-1及びVERDANT-2）並びに非盲検継続投与試験HRP-303から構成される。開発は、第II相終了時会議におけるFDAの助言に従って実施した[1]。",
+      "2.5.5": "VERDANT-1では、1件以上の治験薬投与後に発現した有害事象が認められた被験者の割合は、25 mg群で⟦HRP-301.T2.0.2.1=62.5⟧%、10 mg群で⟦HRP-301.T2.0.1.1=57.1⟧%、プラセボ群で⟦HRP-301.T2.0.0.1=53.3⟧%であった。VERDANT-1では、感染症が25 mg群の⟦HRP-301.T2.1.2.1=37.5⟧%及びプラセボ群の⟦HRP-301.T2.1.0.1=33.3⟧%に報告され、これには25 mg群の帯状疱疹1例が含まれる。VERDANT-1では、悪心及びざ瘡は25 mg群（⟦HRP-301.T2.11.2.1=12.5⟧%及び⟦HRP-301.T2.13.2.1=12.5⟧%）でプラセボ群より多かった。最初のコホートでは悪性腫瘍及び血栓症は報告されなかったが、コホートの規模が小さく、これらのクラスリスクを否定することはできない（2.7.4）。",
+      "2.5.6.4": "VERDANT-1の最初のコホートでは、25 mgで期待された方向の効果が認められ、有害事象のプロファイルは同じクラスの薬剤と一致していた。主な不確実性はベネフィットの大きさである。コホートの規模は小さく、信頼区間は効果なしを含んでいる。第二の不確実性はクラスリスクであり、これは試験全体及び継続投与試験によってのみ評価できる。ベネフィット・リスクバランスは、VERDANT-1及びVERDANT-2の完了後にのみ結論付けることができる。"
+    },
+    "englishTrial": {
+      "conditions": [
+        { "id": "noOffice", "label": "The applicant is a foreign company with no corporation or office in Japan." },
+        { "id": "category", "label": "The product is a new active ingredient, a new combination prescription drug or a new route of administration." },
+        { "id": "consulted", "label": "The applicant consulted PMDA's Office of Review Management before submitting in English." }
+      ],
+      "source": "MHLW administrative notice of 6 September 2024 (PMDA provisional English translation, September 2024): a trial that lets the entire application be submitted in English under these conditions. Before it, only CTD Modules 3, 4 and 5 could be in English."
+    }
+  }
+}

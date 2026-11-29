@@ -30,7 +30,7 @@ const arms = (head) => head.map((h, i) => ({ i, arm: armOf(h), N: Number(/N=(\d+
 /** Exposure, adverse events and binary efficacy endpoints, pooled over the studies with outputs. */
 export function poolResults(project, pool) {
   const studies = pool.studies.map((id) => ({ id, d: studyData(project, id) })).filter((s) => s.d);
-  const res = { studies: studies.map((s) => s.id), arms: [], exposure: {}, ae: [], efficacy: [] };
+  const res = { studies: studies.map((s) => s.id), arms: [], exposure: {}, durcats: [], durcat: {}, ae: [], efficacy: [] };
   if (!studies.length) return res;
   const armSet = new Set();
   // exposure: participants and participant-years by arm
@@ -41,6 +41,11 @@ export function poolResults(project, pool) {
       armSet.add(a.arm);
       const e = (res.exposure[a.arm] ??= { n: 0, py: 0 });
       e.n += nOf(n?.cells[a.i]?.text) ?? 0; e.py += Number(py?.cells[a.i]?.text) || 0;
+      // duration categories ("1-28 days", ">84 days"), summed over the studies
+      for (const r of t.display.rows.filter((x) => /^\s*[<>≥]?\s*\d+(-\d+)?\s*days\s*$/.test(x.label))) {
+        const lab = r.label.trim(); if (!res.durcats.includes(lab)) res.durcats.push(lab);
+        const c = (res.durcat[a.arm] ??= {}); c[lab] = (c[lab] ?? 0) + (nOf(r.cells[a.i]?.text) ?? 0);
+      }
     }
   }
   // adverse events by row (system class or preferred term), summed counts over summed N
@@ -101,7 +106,11 @@ export function poolSources(project) {
   for (const p of pools(project)) {
     const r = poolResults(project, p); if (!r.studies.length) continue;
     const add = (k, label, value) => outList.push({ id: `pool.${p.id}.${k.replace(/\s+/g, '')}`, pool: p.id, leaf: '5.3.5.3', dest: `${p.name} (${r.studies.join(' + ')})`, label, value: String(value), kind: 'pool', scope: '2.' });
-    for (const [a, e] of Object.entries(r.exposure)) { add(`exp.${a}.n`, `${a}: participants exposed`, e.n); add(`exp.${a}.py`, `${a}: participant-years`, fmt(e.py)); }
+    for (const [a, e] of Object.entries(r.exposure)) {
+      add(`exp.${a}.n`, `${a}: participants exposed`, e.n); add(`exp.${a}.py`, `${a}: participant-years`, fmt(e.py));
+      r.durcats.forEach((c, i) => { const n = r.durcat[a]?.[c] ?? 0; add(`exp.${a}.cat${i}.n`, `${a}: exposed ${c}`, n); add(`exp.${a}.cat${i}.pct`, `${a}: exposed ${c}, %`, e.n ? fmt((100 * n) / e.n) : '0.0'); });
+    }
+    for (const [a, n] of Object.entries(r.aeN ?? {})) if (Number.isFinite(n)) add(`aeN.${a}`, `${a}: participants in the safety pool`, n);
     r.ae.forEach((x, i) => { for (const [a, v] of Object.entries(x.pct)) if (v !== '') { add(`ae.${i}.${a}.n`, `${x.term}, ${a}: participants`, x.n[a]); add(`ae.${i}.${a}.pct`, `${x.term}, ${a}: %`, v); } });
     for (const e of r.efficacy) for (const [a, v] of Object.entries(e.pooled)) { add(`eff.${e.output}.${a}.diff`, `${e.name}, ${a} vs placebo: pooled difference`, v.diff); add(`eff.${e.output}.${a}.lcl`, `${e.name}, ${a}: lower 95% limit`, v.lcl); add(`eff.${e.output}.${a}.ucl`, `${e.name}, ${a}: upper 95% limit`, v.ucl); }
   }

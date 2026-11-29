@@ -1174,6 +1174,46 @@
    "title": "Reused content blocks are current and unedited",
    "explain": "A block reused from the content library must match the library: a newer version in the library, or a local edit, breaks the reuse.",
    "fix": "Update the block in the document, or make the change in the library."
+  },
+  {
+   "id": "M2-22",
+   "family": "Module 2",
+   "severity": "Low",
+   "title": "A structured benefit-risk assessment, once started, is complete",
+   "explain": "2.5.6 can carry the region's structured method: FDA's Benefit-Risk Framework (five dimensions, each with its evidence and uncertainties and its conclusions and reasons) or PrOACT-URL with the effects table (EMA). A started framework with empty cells reads as an unfinished assessment.",
+   "fix": "Complete each dimension or step, or leave the framework out."
+  },
+  {
+   "id": "M2-23",
+   "family": "Module 2",
+   "severity": "Medium",
+   "title": "Agency questions about Module 2 are answered in Module 2",
+   "explain": "An information request, a Day 120 list of questions or a PMDA inquiry that points at a Module 2 section is answered by placing the updated summary in the response sequence, not only in the response letter.",
+   "fix": "Update the Module 2 heading the question names and place the new version in the response sequence."
+  },
+  {
+   "id": "M2-24",
+   "family": "Module 2",
+   "severity": "High",
+   "title": "Module 2 for Japan is in Japanese",
+   "explain": "PMDA expects Module 2 in Japanese; Modules 3 to 5 may be in English. Since the MHLW notice of 6 September 2024, a trial lets a foreign company with no office in Japan file the whole application in English for a new active ingredient, a new combination prescription drug or a new route, after consulting PMDA.",
+   "fix": "Write the Japanese text for each heading, or confirm every condition of the English-language trial."
+  },
+  {
+   "id": "M2-25",
+   "family": "Module 2",
+   "severity": "High",
+   "title": "The Japanese and English versions state the same values",
+   "explain": "A translated Module 2 must carry the same linked values and the same numbers as the English it was translated from; a figure lost or changed in translation is a factual error in the filed document.",
+   "fix": "Correct the Japanese so every linked value and every number with a unit matches the English."
+  },
+  {
+   "id": "M2-26",
+   "family": "Module 2",
+   "severity": "Low",
+   "title": "The QOS discusses each high-risk quality attribute and its control",
+   "explain": "In a structured, risk-based quality assessment (FDA's KASA approach), each critical quality attribute is rated for risk and tied to its controls. A high-risk attribute that the QOS does not discuss, or one with no control in the structured data, leaves the assessor to find the control strategy alone.",
+   "fix": "Discuss the attribute and its control in the QOS heading named, or add its control to Module 3."
   }
  ],
  "required": {

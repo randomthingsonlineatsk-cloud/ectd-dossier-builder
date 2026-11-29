@@ -125,7 +125,7 @@ export default function Workspace({ id }) {
   const consistencyCount = consistencyIssues;
   const tabs = [
     ...(project.mission ? [['mission', 'Mission']] : []),
-    ['builder', 'Builder'], ['m1', 'Module 1'], ...(project.ectdVersion !== '4.0' || ['US', 'EU'].includes(project.region) ? [['m2', 'Module 2']] : []), ['publishing', 'Publishing'], ['consistency', 'Consistency', consistencyCount], ['sequences', 'Sequences'], ['backbone', project.ectdVersion === '4.0' ? 'Submission unit' : project.region === 'IN' ? 'Portal upload' : 'Backbone'],
+    ['builder', 'Builder'], ['m1', 'Module 1'], ...(project.ectdVersion !== '4.0' || ['US', 'EU', 'JP'].includes(project.region) ? [['m2', 'Module 2']] : []), ['publishing', 'Publishing'], ['consistency', 'Consistency', consistencyCount], ['sequences', 'Sequences'], ['backbone', project.ectdVersion === '4.0' ? 'Submission unit' : project.region === 'IN' ? 'Portal upload' : 'Backbone'],
     ['validate', 'Validation', validation.counts.High + validation.counts.Medium], ['planning', 'Planning'], ...(['US', 'EU'].includes(project.region) && project.ectdVersion === '3.2.2' && !(project.region === 'EU' && (project.appType !== 'maa' || project.variant)) ? [['migrate', 'v4.0 Migration Lab']] : []), ['m4q', 'M4Q(R2) what-if'], ['review', 'Review', (project.review?.questions ?? []).filter((q) => q.status !== 'resolved').length], ['settings', 'Settings'],
   ];
   const guided = project.mission?.difficulty === 'guided';

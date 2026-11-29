@@ -7,6 +7,7 @@ import { docForLeaf, isRetireOp, lifecycleState, makeDoc, makeLeaf, seqByNumber,
 import { validate } from './validate.js';
 import { consistencyMatrix } from './consistency.js';
 import { createSequence, addCoverLetter } from './ops.js';
+import { m2QuestionStatus, m2ResponseText } from './m2questions.js';
 
 export const CLOCKS = data.clocks;
 export const GATEWAY = data.gateway;
@@ -200,6 +201,7 @@ export function questionMet(p, q, seqNumber) {
   if (q.kind === 'missing') return current.some((e) => e.leaf.nodeCode === q.section);
   if (q.kind === 'consistency') return !consistencyMatrix(p, seqNumber).issues.some((i) => i.fact.key === q.factKey);
   if (q.kind === 'weakness') return current.some((e) => e.leaf.docId === q.fixDocId && e.leaf.nodeCode === q.section);
+  if (q.kind === 'm2') return m2QuestionStatus(p, q, seqNumber).met;
   return false;
 }
 
@@ -220,7 +222,7 @@ export function checkResponses(p, seqNumber) {
     const met = questionMet(p, q, seqNumber);
     q.status = met && doc ? 'resolved' : 'unresolved';
     q.checkedIn = seqNumber;
-    q.note = met ? (doc ? 'Answered and the dossier is corrected.' : `The dossier is corrected but ${seqLabel(p, seqNumber)} has no response document at ${displayCode(RESPONSE_NODE[p.region])}.`)
+    q.note = q.kind === 'm2' && !met ? m2QuestionStatus(p, q, seqNumber).note : met ? (doc ? 'Answered and the dossier is corrected.' : `The dossier is corrected but ${seqLabel(p, seqNumber)} has no response document at ${displayCode(RESPONSE_NODE[p.region])}.`)
       : q.kind === 'weakness' ? `The new data were not sent at ${displayCode(q.section)}.` : q.kind === 'consistency' ? 'The contradiction is still in the current dossier.' : `${displayCode(q.section)} is still missing.`;
     results.push({ id: q.id, status: q.status, note: q.note });
   }
@@ -228,14 +230,14 @@ export function checkResponses(p, seqNumber) {
   return results;
 }
 
-export function responseText(p) {
+export function responseText(p, seqNumber = null) {
   const r = ensureReview(p);
   const open = r.questions.filter((q) => q.status !== 'resolved');
   const lines = [`RESPONSE TO QUESTIONS`, '', `Applicant: ${p.settings.applicant?.name ?? ''}`, ''];
   for (const q of open) {
     const w = (WEAKNESSES[p.productId] ?? []).find((x) => x.id === q.weakness);
     lines.push(`Question ${q.n} (${q.module}): ${q.text}`);
-    lines.push(`Response: ${w ? `${w.answer} See ${displayCode(q.section)}.` : q.kind === 'consistency' ? `The document at ${displayCode(q.section)} has been corrected and is provided with a replace operation.` : `Section ${displayCode(q.section)} is now provided.`}`);
+    lines.push(`Response: ${q.kind === 'm2' ? m2ResponseText(p, q, seqNumber ?? sortedSequences(p).at(-1)?.number) : w ? `${w.answer} See ${displayCode(q.section)}.` : q.kind === 'consistency' ? `The document at ${displayCode(q.section)} has been corrected and is provided with a replace operation.` : `Section ${displayCode(q.section)} is now provided.`}`);
     lines.push('');
   }
   lines.push('TRAINING ONLY. Fictional content.');
@@ -247,7 +249,7 @@ export function addResponseDoc(p, seqNumber) {
   const seq = seqByNumber(p, seqNumber);
   if (!seq || seq.status === 'published') throw new Error('Choose a draft sequence for the response.');
   const node = RESPONSE_NODE[p.region];
-  const doc = makeDoc({ id: `gen-resp-${seqNumber}-${uid().slice(0, 4)}`, section: node, region: p.region, title: 'Response to Questions', fileName: 'response-to-questions.pdf', pages: 6, generated: true, content: responseText(p), lang: p.region === 'JP' ? 'ja' : undefined });
+  const doc = makeDoc({ id: `gen-resp-${seqNumber}-${uid().slice(0, 4)}`, section: node, region: p.region, title: 'Response to Questions', fileName: 'response-to-questions.pdf', pages: 6, generated: true, content: responseText(p, seqNumber), lang: p.region === 'JP' ? 'ja' : undefined });
   p.documents[doc.id] = doc;
   const leaf = makeLeaf(p, doc, node, 'new');
   seq.leaves.push(leaf);

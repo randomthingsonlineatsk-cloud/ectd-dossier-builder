@@ -9,6 +9,7 @@ import Pooling from './Pooling.jsx';
 import { ReviewPanel, LibraryPanel } from './Governance.jsx';
 import { noteEdit } from '../../engine/approval.js';
 import ExpertSignOff from './ExpertSignOff.jsx';
+import { AgencyQuestions, SafetyTables, StructuredBR, QualityData, JapaneseText, JapanFiling } from './Answers.jsx';
 import { signOffRegion } from '../../engine/experts.js';
 import { m2Impact, replacesEarlier, dataCutsFor, applyDataCut, cutRiskChanges, labellingSignal } from '../../engine/lifecycle2.js';
 import { linkMap, LINK_STATUS } from '../../engine/links.js';
@@ -324,7 +325,9 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
                     <span className="small muted">One row per study in {m2Doc(code).tabulated}, cells split by |.</span>
                   </div>
                 )}
+                {code === '2.7.4' && <SafetyTables project={project} doc={doc} heading={h.code} mutate={mutate} toast={toast} />}
                 <div className="callout small" style={{ marginTop: '.75rem' }}><strong>Preview</strong><Preview text={sec.text || ' '} list={list} rounding={doc.rounding} /></div>
+                <JapaneseText project={project} doc={doc} code={code} h={h} sec={sec} edit={edit} mutate={mutate} toast={toast} />
               </>
             )}
             {byHead(h.code).length > 0 && (
@@ -333,10 +336,14 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
               </ul>
             )}
             {h.code === '2.5.6.2' && <BenefitRisk project={project} doc={doc} mutate={mutate} findings={byHead('2.5.6')} />}
+            {h.code === '2.5.6.4' && <StructuredBR project={project} doc={doc} mutate={mutate} toast={toast} />}
           </section>
         )}
       </div>
 
+      <AgencyQuestions project={project} mutate={mutate} toast={toast} go={(c, hd) => { if (!available(project, c)) return; choose(c); if (hd) setHead(hd); }} />
+      {code === '2.3' && <QualityData project={project} doc={doc} />}
+      <JapanFiling project={project} code={code} doc={doc} mutate={mutate} />
       <LinkMapPanel project={project} seq={seq} doc={doc} code={code} />
       <ReviewPanel project={project} code={code} doc={doc} head={h?.code} mutate={mutate} toast={toast} />
       <LibraryPanel project={project} code={code} doc={doc} head={h?.code} mutate={mutate} toast={toast} />
