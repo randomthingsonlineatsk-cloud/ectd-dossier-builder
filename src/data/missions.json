@@ -3968,6 +3968,369 @@
      "label": "Quiz answered correctly"
     }
    ]
+  },
+  {
+   "id": 38,
+   "phase": 7,
+   "module2": true,
+   "region": "US",
+   "regionCode": "US",
+   "version": "3.2.2",
+   "productId": "nce-tablet",
+   "appType": "nda",
+   "title": "Module 2: answer FDA's information request",
+   "minutes": {
+    "standard": 50,
+    "expert": 35
+   },
+   "brief": "Ostrevia's NDA (sequence 0000) is under review and FDA has sent an information request with four Module 2 questions: the deep vein thrombosis cases at HRP-303's 52-week cut, the 2.7.4 exposure and adverse event tables, a structured benefit-risk, and the shelf life in 2.3.P.8. Answer each one in Module 2, place the updated summaries in the amendment (sequence 0001) and publish it.",
+   "quiz": [
+    {
+     "id": "m38where",
+     "q": "Where is a question about 2.5.5 answered?",
+     "options": [
+      "Only in the response letter",
+      "In an updated 2.5 placed in the response sequence, with the letter pointing to it",
+      "In a new 2.5 beside the old one in sequence 0000",
+      "In Module 1 only"
+     ],
+     "answer": 1,
+     "why": "The reviewer reads the dossier, not only the letter: the updated summary replaces the earlier one and the letter says where the answer is."
+    },
+    {
+     "id": "m38bf",
+     "q": "FDA's Benefit-Risk Framework has five dimensions. Which is one of them?",
+     "options": [
+      "Market size",
+      "Current Treatment Options",
+      "Manufacturing cost",
+      "Patent life"
+     ],
+     "answer": 1,
+     "why": "The dimensions are Analysis of Condition, Current Treatment Options, Benefit, Risk and Risk Management, and the Conclusions; each has its evidence and uncertainties and its conclusions and reasons."
+    },
+    {
+     "id": "m38tab",
+     "q": "Why insert the 2.7.4 tables as linked fields rather than typing them?",
+     "options": [
+      "They look nicer",
+      "A new data cut flags every number that changed, so the table is generated again rather than quietly going out of date",
+      "FDA requires hyperlinks in tables",
+      "Typed tables are not allowed"
+     ],
+     "answer": 1,
+     "why": "Each cell remembers its source value; when the pool changes, the table is out of date until it is generated again."
+    }
+   ],
+   "steps": [
+    "Open the Module 2 tab: the Agency questions panel lists the four questions and the headings each one touches.",
+    "2.5: discuss the deep vein thrombosis cases in 2.5.5 and weigh them in 2.5.6.3; in 2.5.6.4 start the Benefit-Risk Framework from the 2.5 text and complete every cell.",
+    "2.7.4: generate the exposure-by-duration table in 2.7.4.1 and the adverse event table in 2.7.4.2 from the safety pool.",
+    "2.3: link the shelf life and the storage condition in 2.3.P.8 from 3.2.P.8.1.",
+    "Place 2.5, 2.7.4 and 2.3 in sequence 0001 (each replaces its 0000 version), answer the quiz, validate and publish 0001."
+   ],
+   "hints": [
+    "A question is answered only when the summary placed after it says what was asked: the panel shows what is still missing.",
+    "The benefit cell needs to say how certain the evidence is."
+   ],
+   "checks": [
+    {
+     "id": "dvt",
+     "label": "The thrombosis question answered in 2.5.5 and 2.5.6.3"
+    },
+    {
+     "id": "tables",
+     "label": "The exposure and adverse event tables in 2.7.4, current"
+    },
+    {
+     "id": "br",
+     "label": "The Benefit-Risk Framework complete"
+    },
+    {
+     "id": "shelf",
+     "label": "The shelf life and storage linked in 2.3.P.8"
+    },
+    {
+     "id": "noOpen",
+     "label": "No Module 2 question left open in sequence 0001 (M2-23)"
+    },
+    {
+     "id": "clean",
+     "label": "No claim errors in the placed 2.5"
+    },
+    {
+     "id": "published",
+     "label": "Sequence 0001 published"
+    },
+    {
+     "id": "quiz",
+     "label": "Quiz answered correctly"
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "phase": 7,
+   "module2": true,
+   "region": "Japan",
+   "regionCode": "JP",
+   "version": "4.0",
+   "productId": "nce-tablet",
+   "appType": "nda",
+   "title": "Module 2: file Ostrevia's 2.5 in Japanese",
+   "minutes": {
+    "standard": 40,
+    "expert": 30
+   },
+   "brief": "Ostrevia is being filed with PMDA. The applicant has a Japanese subsidiary, so the English-language trial does not apply and Module 2 is filed in Japanese. The translator's draft of 2.5 is in: two headings are missing and two figures were changed in translation. Complete the Japanese, make every linked value and number match the English, place 2.5 and publish.",
+   "quiz": [
+    {
+     "id": "m39lang",
+     "q": "Which CTD modules may be in English in a Japanese application without the 2024 trial?",
+     "options": [
+      "None",
+      "Modules 3, 4 and 5",
+      "Module 2 only",
+      "Module 1 only"
+     ],
+     "answer": 1,
+     "why": "Modules 3 to 5 may be in English; Module 1 and Module 2 are in Japanese."
+    },
+    {
+     "id": "m39trial",
+     "q": "Who can file the whole application in English under the trial in the MHLW notice of 6 September 2024?",
+     "options": [
+      "Any applicant",
+      "A foreign company with no office in Japan, for certain new drugs, after consulting PMDA",
+      "Only generic applicants",
+      "Only companies with a Japanese subsidiary"
+     ],
+     "answer": 1,
+     "why": "The trial is for foreign companies without a corporation or office in Japan, for a new active ingredient, a new combination prescription drug or a new route, after consulting PMDA."
+    },
+    {
+     "id": "m39num",
+     "q": "The English says 31.3% and the Japanese says 13.3%. What is it?",
+     "options": [
+      "A style difference",
+      "A factual error in the filed document: the Japanese must state the same values",
+      "Acceptable rounding",
+      "Only a problem in Module 3"
+     ],
+     "answer": 1,
+     "why": "A figure changed in translation is wrong in the document PMDA reviews."
+    }
+   ],
+   "steps": [
+    "Open the Module 2 tab, choose 2.5 and go through each heading: the Japanese box is under the English.",
+    "Write the Japanese for the two empty headings (a sample translation is offered) and correct the two figures the checker flags.",
+    "Place 2.5 in the sequence (it is filed as Japanese), answer the quiz, validate and publish."
+   ],
+   "hints": [
+    "Keep each linked field ⟦…⟧ exactly as it is in the English.",
+    "Numbers with a unit (mg, %, weeks) are compared in both versions."
+   ],
+   "checks": [
+    {
+     "id": "translated",
+     "label": "Every written heading has its Japanese (no J1)"
+    },
+    {
+     "id": "agree",
+     "label": "The Japanese states the same values and numbers (no J2)"
+    },
+    {
+     "id": "japanese",
+     "label": "Filed in Japanese, not under the English trial"
+    },
+    {
+     "id": "placed",
+     "label": "2.5 placed"
+    },
+    {
+     "id": "valid",
+     "label": "No M2-24 or M2-25 in the sequence"
+    },
+    {
+     "id": "published",
+     "label": "Sequence published"
+    },
+    {
+     "id": "quiz",
+     "label": "Quiz answered correctly"
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "phase": 7,
+   "module2": true,
+   "region": "India",
+   "regionCode": "IN",
+   "version": "CTD",
+   "productId": "nce-tablet",
+   "appType": "nda",
+   "title": "Module 2: answer the Subject Expert Committee",
+   "minutes": {
+    "standard": 40,
+    "expert": 30
+   },
+   "brief": "Ostrevia's application to import and market (Form CT-18) went to the Subject Expert Committee, which asks whether the data from other countries and the approvals there support waiving the local clinical trial. 2.5 was filed without its India section, and the regulatory status in other countries (Module 1, 1.5) is missing. Write 2.5.IN, add 1.5, make the briefing material complete and file the reply as a query response (sequence 0001).",
+   "quiz": [
+    {
+     "id": "m40sec",
+     "q": "Who takes the decision after the Subject Expert Committee meets?",
+     "options": [
+      "The committee",
+      "CDSCO (the Central Licensing Authority)",
+      "The applicant",
+      "The State Licensing Authority"
+     ],
+     "answer": 1,
+     "why": "The committee advises; CDSCO decides."
+    },
+    {
+     "id": "m40rule",
+     "q": "Under Rule 101, the order of 7 August 2024 names which countries for a local trial waiver?",
+     "options": [
+      "Any ICH member",
+      "The USA, UK, Japan, Australia, Canada and the EU",
+      "Only the USA",
+      "SAARC countries"
+     ],
+     "answer": 1,
+     "why": "File No. DC-DT-15011(11)/85/2024 names those six, for five categories of new drug."
+    },
+    {
+     "id": "m40brief",
+     "q": "Which part of the briefing material comes straight from Module 2?",
+     "options": [
+      "The fee receipt",
+      "The summaries of nonclinical and clinical data and the discussion of safety and efficacy",
+      "The power of attorney",
+      "The import licence"
+     ],
+     "answer": 1,
+     "why": "Most of the briefing material is Module 2: 2.4, 2.6, 2.7, 2.5 and 2.5.IN."
+    }
+   ],
+   "steps": [
+    "Open the Module 2 tab, choose 2.5: the Agency questions panel has the committee's question and the briefing panel shows what is not ready.",
+    "Write 2.5.IN: the approval status in the named countries, the waiver category, the regulatory basis and how the data apply to Indian patients.",
+    "Place the regulatory status document in Module 1, 1.5, and place 2.5 in sequence 0001 (a query response).",
+    "Answer the quiz, validate and publish 0001."
+   ],
+   "hints": [
+    "The waiver section is checked by C17.",
+    "The briefing panel turns every row to ready when the dossier has what the committee needs."
+   ],
+   "checks": [
+    {
+     "id": "waiver",
+     "label": "The committee's question answered in 2.5.IN (C17 clean)"
+    },
+    {
+     "id": "status",
+     "label": "Regulatory status in other countries placed in 1.5"
+    },
+    {
+     "id": "briefing",
+     "label": "All ten briefing items ready"
+    },
+    {
+     "id": "noOpen",
+     "label": "No Module 2 question left open in sequence 0001"
+    },
+    {
+     "id": "clean",
+     "label": "No claim errors in the placed 2.5"
+    },
+    {
+     "id": "published",
+     "label": "Sequence 0001 published"
+    },
+    {
+     "id": "quiz",
+     "label": "Quiz answered correctly"
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "phase": 7,
+   "module2": true,
+   "region": "India",
+   "regionCode": "IN",
+   "version": "CTD",
+   "productId": "nce-tablet",
+   "appType": "nda",
+   "title": "India: route a new drug that is not approved anywhere",
+   "minutes": {
+    "standard": 25,
+    "expert": 15
+   },
+   "brief": "In this scenario Ostrevia is not yet approved in any country, and VERDANT-2 enrolled participants at Indian sites. Under CDSCO's circular of 10 August 2026 such an application goes to the IND Division. Record the approval status and the global trials in the India settings, make the covering letter go to the right division, and publish sequence 0000.",
+   "quiz": [
+    {
+     "id": "m41div",
+     "q": "Which CDSCO division examines an application to import and market a new drug not approved anywhere, resting on phase III global trials with Indian subjects?",
+     "options": [
+      "The New Drugs Division",
+      "The IND Division, CDSCO (HQ)",
+      "The zonal office",
+      "The State Licensing Authority"
+     ],
+     "answer": 1,
+     "why": "The circular F. No. ND-11011(13)/2/2026-eoffice of 10 August 2026 sends these to the IND Division."
+    },
+    {
+     "id": "m41why",
+     "q": "Why does the circular send them there?",
+     "options": [
+      "Lower fees",
+      "They need a full evaluation of the nonclinical and clinical data under the NDCT Rules, 2019",
+      "They are generics",
+      "They are exempt from review"
+     ],
+     "answer": 1,
+     "why": "With no approval elsewhere to rely on, the data are evaluated in full."
+    }
+   ],
+   "steps": [
+    "Open the Module 1 tab. In the India settings, say whether the drug is approved in any country and whether phase III global trials with Indian subjects support it.",
+    "Generate the covering letter again so it is addressed to the IND Division, and remove the old one.",
+    "Answer the quiz, validate and publish 0000."
+   ],
+   "hints": [
+    "IN-13 tells you what is missing.",
+    "The covering letter generated after the settings carries the division and the circular."
+   ],
+   "checks": [
+    {
+     "id": "status",
+     "label": "Approval status and global trials recorded"
+    },
+    {
+     "id": "division",
+     "label": "Routed to the IND Division"
+    },
+    {
+     "id": "letter",
+     "label": "The covering letter addressed to the IND Division (no IN-13)"
+    },
+    {
+     "id": "noHigh",
+     "label": "No High findings"
+    },
+    {
+     "id": "published",
+     "label": "Sequence 0000 published"
+    },
+    {
+     "id": "quiz",
+     "label": "Quiz answered correctly"
+    }
+   ]
   }
  ]
 }

@@ -103,7 +103,7 @@ function Module2Badge({ attempts, lessonProgress, user, toast }) {
       <h2 id="m2b-h" style={{ fontSize: 'var(--step-1)' }}>Module 2 writer badge</h2>
       <p className="small">A separate badge for the Module 2 Summary Writer, so the completion certificate is unchanged. A portfolio exercise, not an accreditation.</p>
       <ul className="cert-list">
-        {status.criteria.map((c) => <li key={c.id}><span className={`tick ${c.met ? 'on' : ''}`} aria-hidden="true">{c.met ? '✓' : ''}</span> {c.label}<span className="small muted"> ({c.detail})</span><span className="sr-only">{c.met ? 'met' : 'not met'}</span></li>)}
+        {[...status.criteria, status.distinctionCriterion].map((c) => <li key={c.id}><span className={`tick ${c.met ? 'on' : ''}`} aria-hidden="true">{c.met ? '✓' : ''}</span> {c.label}<span className="small muted"> ({c.detail})</span><span className="sr-only">{c.met ? 'met' : 'not met'}</span></li>)}
       </ul>
       <div className="row" style={{ alignItems: 'end' }}>
         <label className="field" style={{ minWidth: 280 }}>Name to print<input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" /></label>

@@ -1028,5 +1028,104 @@
     "why": "The conclusion states the reasoning and how the uncertainties affect it."
    }
   ]
+ },
+ {
+  "id": 13,
+  "module2": true,
+  "title": "Answering the agency, in its own format",
+  "minutes": 14,
+  "summary": "How Module 2 carries the answers to agency questions, how reviewers read a structured benefit-risk and a risk-based QOS, and what Japan and India add.",
+  "sections": [
+   {
+    "heading": "An answer lives in the dossier",
+    "body": [
+     "An FDA information request, the EU's Day 120 list of questions or a PMDA inquiry often points at a Module 2 heading: 2.5.5 does not discuss a new safety signal, 2.7.4 has no exposure table, 2.3.P.8 does not state the shelf life. The answer is the updated summary, placed in the response sequence so it replaces the earlier version, and the response letter says where to find it.",
+     "Trace each question to the headings it touches before writing anything, and check the new text against the question: a question is answered only when the placed summary says what was asked."
+    ]
+   },
+   {
+    "heading": "Tables that stay true",
+    "body": [
+     "Exposure by duration and adverse events by system class and preferred term are the backbone of 2.7.4. Generate them from the safety pool with every number linked to its source, so a new data cut flags the table as out of date instead of leaving it quietly wrong."
+    ]
+   },
+   {
+    "heading": "Structured benefit-risk",
+    "body": [
+     "FDA's Benefit-Risk Framework (final guidance, October 2023) has five dimensions: Analysis of Condition, Current Treatment Options, Benefit, Risk and Risk Management, and the Conclusions. Each carries its evidence and uncertainties and its conclusions and reasons.",
+     "The EMA Benefit-Risk Methodology Project describes PrOACT-URL: problem, objectives, alternatives, consequences (the effects table), trade-offs, uncertainty, risk attitude and linked decisions. In both, the uncertainty of each key effect is stated, not implied."
+    ]
+   },
+   {
+    "heading": "A QOS a risk-based assessor can use",
+    "body": [
+     "FDA's KASA approach rates the risk of each critical quality attribute and how the control strategy mitigates it; PQ/CMC defines quality data as structured elements rather than PDF text. A QOS that discusses each high-risk attribute and its control saves the assessor from rebuilding the control strategy alone."
+    ]
+   },
+   {
+    "heading": "Japan and India",
+    "body": [
+     "PMDA reads Module 2 in Japanese; Modules 3 to 5 may be in English. Since the MHLW notice of 6 September 2024, a trial lets a foreign company with no office in Japan file the whole application in English for certain new drugs, after consulting PMDA. A translation must carry the same values and numbers as the English it came from.",
+     "In India, the Subject Expert Committee's briefing material comes largely from Module 2, and the case for waiving the local trial rests on Rule 101 and the order of 7 August 2024. Under CDSCO's circular of 10 August 2026, a new drug not approved anywhere and resting on phase III global trials with Indian subjects goes to the IND Division."
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "q": "FDA's information request says 2.5.5 does not discuss a new safety signal. Where does the answer go?",
+    "options": [
+     "Only in the response letter",
+     "In an updated 2.5 placed in the response sequence, with the letter pointing to it",
+     "In Module 1, 1.11 only",
+     "Nowhere: the next annual report"
+    ],
+    "answer": 1,
+    "why": "The reviewer reads the dossier; the updated summary replaces the earlier version."
+   },
+   {
+    "q": "Which is a dimension of FDA's Benefit-Risk Framework?",
+    "options": [
+     "Market access",
+     "Analysis of Condition",
+     "Price",
+     "Manufacturing scale"
+    ],
+    "answer": 1,
+    "why": "The five dimensions are Analysis of Condition, Current Treatment Options, Benefit, Risk and Risk Management, and the Conclusions."
+   },
+   {
+    "q": "In PrOACT-URL, what is the 'C' for Consequences?",
+    "options": [
+     "The cost",
+     "The effects table: each effect for each alternative",
+     "The conclusion",
+     "The comparator"
+    ],
+    "answer": 1,
+    "why": "Consequences are the effects of each alternative, laid out in the effects table."
+   },
+   {
+    "q": "A Japanese 2.5 says 13.3% where the English says 31.3%. What is it?",
+    "options": [
+     "A style choice",
+     "A factual error in the filed document",
+     "Acceptable rounding",
+     "Not a problem in Module 2"
+    ],
+    "answer": 1,
+    "why": "The translation must state the same values."
+   },
+   {
+    "q": "Which division examines an Indian application to import a new drug not approved anywhere, resting on phase III global trials with Indian subjects?",
+    "options": [
+     "New Drugs Division",
+     "IND Division, CDSCO (HQ)",
+     "Zonal office",
+     "State Licensing Authority"
+    ],
+    "answer": 1,
+    "why": "The circular of 10 August 2026 sends these to the IND Division."
+   }
+  ]
  }
 ]

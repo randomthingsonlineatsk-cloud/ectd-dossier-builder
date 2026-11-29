@@ -31,7 +31,7 @@ function MissionCard({ m }) {
         <span className="row small">
           <span className="pill">{m.region}, {m.version === 'CTD' ? 'CTD (portal)' : `eCTD v${m.version}`}</span>
           {m.module2 && <span className="pill">Module 2</span>}
-          {m.phase === 6 && <span className="pill">New</span>}
+          {m.phase === 7 && <span className="pill">New</span>}
           {mine.length > 0 && <span className={`pill ${best >= 80 ? 'ok' : 'medium'}`}>Best {best}%</span>}
         </span>
       </div>
@@ -50,8 +50,8 @@ function MissionCard({ m }) {
 }
 
 export default function Missions() {
-  const available = MISSIONS.filter((m) => m.phase <= 6).sort((a, b) => a.id - b.id);
-  const later = MISSIONS.filter((m) => m.phase > 6).sort((a, b) => a.id - b.id);
+  const available = MISSIONS.filter((m) => m.phase <= 7).sort((a, b) => a.id - b.id);
+  const later = MISSIONS.filter((m) => m.phase > 7).sort((a, b) => a.id - b.id);
   return (
     <div className="page">
       <h1>Missions</h1>

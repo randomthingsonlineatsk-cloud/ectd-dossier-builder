@@ -14,8 +14,9 @@ export const jpLanguage = (doc) => (doc.jp?.english ? 'en' : 'ja');
 export const trialOk = (doc) => JA.englishTrial.conditions.every((c) => doc.jp?.conditions?.[c.id]);
 
 // Numbers that must match in both versions: those with a unit (%, mg, weeks), and every linked field.
-const UNIT = /(\d+(?:\.\d+)?)\s*(%|mg|weeks?|週)/g;
-const unitNumbers = (t) => [...plainOf(t ?? '').matchAll(UNIT)].map((m) => `${m[1]} ${/^(weeks?|週)$/.test(m[2]) ? 'weeks' : m[2]}`).sort();
+// "16 weeks", "52-week", "Week 16" and 「16週」「第16週」 all count as 16 weeks.
+const UNIT = /(\d+(?:\.\d+)?)\s*-?\s*(%|mg|weeks?|週)|\bWeek\s+(\d+)/g;
+const unitNumbers = (t) => [...plainOf(t ?? '').matchAll(UNIT)].map((m) => (m[3] ? `${m[3]} weeks` : `${m[1]} ${/^(weeks?|週)$/.test(m[2]) ? 'weeks' : m[2]}`)).sort();
 const fieldList = (t) => fieldsIn(t ?? '').map((f) => `${f.id}=${f.value}`).sort();
 const diff = (a, b) => { const left = [...a], out = []; for (const x of b) { const i = left.indexOf(x); if (i >= 0) left.splice(i, 1); else out.push(`+${x}`); } return [...left.map((x) => `-${x}`), ...out]; };
 

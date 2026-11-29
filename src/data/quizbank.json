@@ -1561,6 +1561,207 @@
    ],
    "answer": 1,
    "why": "Linked fields keep Module 2 traceable and current."
+  },
+  {
+   "id": "m2q31",
+   "topic": "module2",
+   "links": [
+    "lesson:13",
+    "mission:38"
+   ],
+   "q": "What makes a Module 2 question answered, in this app and in practice?",
+   "options": [
+    "The response letter mentions it",
+    "The summary placed after the question says what was asked",
+    "Any new sequence",
+    "A phone call"
+   ],
+   "answer": 1,
+   "why": "The placed summary, not the letter, carries the answer."
+  },
+  {
+   "id": "m2q32",
+   "topic": "module2",
+   "links": [
+    "lesson:13",
+    "mission:38"
+   ],
+   "q": "The EU's list of questions at Day 120 stops the clock. What restarts it?",
+   "options": [
+    "Day 121",
+    "The applicant's responses",
+    "The CHMP opinion",
+    "Nothing"
+   ],
+   "answer": 1,
+   "why": "The clock restarts when the responses are submitted."
+  },
+  {
+   "id": "m2q33",
+   "topic": "module2",
+   "links": [
+    "lesson:13",
+    "mission:38"
+   ],
+   "q": "Which two 2.7.4 tables are the core of the safety summary?",
+   "options": [
+    "Price and supply",
+    "Exposure by duration, and adverse events by system class and preferred term",
+    "Batch analyses and stability",
+    "Literature and references"
+   ],
+   "answer": 1,
+   "why": "Extent of exposure and the adverse events table."
+  },
+  {
+   "id": "m2q34",
+   "topic": "module2",
+   "links": [
+    "lesson:13",
+    "mission:38"
+   ],
+   "q": "FDA's Benefit-Risk Framework has two columns for each dimension. What are they?",
+   "options": [
+    "Pros and cons",
+    "Evidence and Uncertainties; Conclusions and Reasons",
+    "Before and after",
+    "US and EU"
+   ],
+   "answer": 1,
+   "why": "Each dimension states the evidence and its uncertainties, then the conclusion and the reasons for it."
+  },
+  {
+   "id": "m2q35",
+   "topic": "module2",
+   "links": [
+    "lesson:13"
+   ],
+   "q": "What does PrOACT-URL's 'U' stand for?",
+   "options": [
+    "Urgency",
+    "Uncertainty",
+    "Utility",
+    "Update"
+   ],
+   "answer": 1,
+   "why": "Problem, objectives, alternatives, consequences, trade-offs, then uncertainty, risk attitude and linked decisions."
+  },
+  {
+   "id": "m2q36",
+   "topic": "module2",
+   "links": [
+    "lesson:13"
+   ],
+   "q": "In a KASA-style risk view, which attribute should the QOS discuss first?",
+   "options": [
+    "The lowest-risk one",
+    "Each high-risk attribute, with its control",
+    "Only compendial tests",
+    "None: the QOS lists results only"
+   ],
+   "answer": 1,
+   "why": "High-risk attributes and their controls are what a risk-based assessor looks for."
+  },
+  {
+   "id": "m2q37",
+   "topic": "module2",
+   "links": [
+    "lesson:13"
+   ],
+   "q": "What is PQ/CMC?",
+   "options": [
+    "A form",
+    "FDA's effort to define quality data as structured elements rather than PDF text",
+    "An EU procedure",
+    "A GMP certificate"
+   ],
+   "answer": 1,
+   "why": "PQ/CMC standardises quality data elements for structured submission."
+  },
+  {
+   "id": "m2q38",
+   "topic": "japan",
+   "links": [
+    "lesson:13",
+    "mission:39"
+   ],
+   "q": "Without the 2024 trial, which modules of a Japanese application may be in English?",
+   "options": [
+    "None",
+    "Modules 3, 4 and 5",
+    "Module 2",
+    "All"
+   ],
+   "answer": 1,
+   "why": "Modules 1 and 2 are in Japanese."
+  },
+  {
+   "id": "m2q39",
+   "topic": "japan",
+   "links": [
+    "lesson:13",
+    "mission:39"
+   ],
+   "q": "Which applicant can use Japan's English-language trial?",
+   "options": [
+    "Any applicant",
+    "A foreign company with no office in Japan, for certain new drugs, after consulting PMDA",
+    "A Japanese subsidiary",
+    "Generic applicants"
+   ],
+   "answer": 1,
+   "why": "The MHLW notice of 6 September 2024 sets those conditions."
+  },
+  {
+   "id": "m2q40",
+   "topic": "india",
+   "links": [
+    "lesson:13",
+    "mission:40"
+   ],
+   "q": "Who decides after India's Subject Expert Committee meets?",
+   "options": [
+    "The committee",
+    "CDSCO",
+    "The applicant",
+    "An ethics committee"
+   ],
+   "answer": 1,
+   "why": "The committee advises; CDSCO decides."
+  },
+  {
+   "id": "m2q41",
+   "topic": "india",
+   "links": [
+    "lesson:13",
+    "mission:40"
+   ],
+   "q": "Under Rule 101, how many countries does the order of 7 August 2024 name for a local trial waiver?",
+   "options": [
+    "Three",
+    "Six (USA, UK, Japan, Australia, Canada and the EU)",
+    "Ten",
+    "All ICH members"
+   ],
+   "answer": 1,
+   "why": "File No. DC-DT-15011(11)/85/2024 names six."
+  },
+  {
+   "id": "m2q42",
+   "topic": "india",
+   "links": [
+    "lesson:13",
+    "mission:41"
+   ],
+   "q": "Under CDSCO's circular of 10 August 2026, which applications go to the IND Division?",
+   "options": [
+    "All generics",
+    "New drugs not approved anywhere, resting on phase III global trials with Indian subjects",
+    "Medical devices",
+    "Export NOCs"
+   ],
+   "answer": 1,
+   "why": "Those need a full evaluation of the nonclinical and clinical data."
   }
  ]
 }

@@ -99,7 +99,7 @@ export function certificateStatus({ attempts, lessonProgress, lessonCount }) {
 // ---------- Module 2 writer badge ----------
 // A separate badge (decision 4), so the completion certificate stays as it is. It needs missions 26
 // to 30 at 80% or more and the two Module 2 lessons (11 and 12) at 80% or more.
-export const M2_BADGE = { missions: [26, 27, 28, 29, 30], lessons: [11, 12], min: 80 };
+export const M2_BADGE = { missions: [26, 27, 28, 29, 30], lessons: [11, 12], min: 80, distinction: { missions: [38, 39, 40, 41], lessons: [13] } };
 export function module2BadgeStatus({ attempts, lessonProgress }) {
   const best = bestByMission(attempts);
   const missionScores = M2_BADGE.missions.map((id) => ({ id, title: ALL_MISSIONS.find((m) => m.id === id)?.title, score: best[id]?.score ?? null }));
@@ -109,5 +109,10 @@ export function module2BadgeStatus({ attempts, lessonProgress }) {
     { id: 'missions', label: `Missions ${M2_BADGE.missions.join(', ')} at ${M2_BADGE.min}% or more`, met: mDone === M2_BADGE.missions.length, detail: `${mDone} of ${M2_BADGE.missions.length}` },
     { id: 'lessons', label: `Lessons 11 and 12 (Module 2) at ${M2_BADGE.min}% or more`, met: lDone === M2_BADGE.lessons.length, detail: `${lDone} of ${M2_BADGE.lessons.length}` },
   ];
-  return { criteria, eligible: criteria.every((c) => c.met), missionScores, lessonScores };
+  // With distinction (Phase 7): missions 38 to 41 and lesson 13 at the same bar. Not needed for the badge.
+  const D = M2_BADGE.distinction;
+  const leadScores = [...D.missions.map((id) => ({ id: `m${id}`, score: best[id]?.score ?? null })), ...D.lessons.map((id) => ({ id: `l${id}`, score: lessonProgress[id]?.best ?? null }))];
+  const leadDone = leadScores.filter((x) => (x.score ?? 0) >= M2_BADGE.min).length;
+  const distinctionCriterion = { id: 'distinction', label: `For distinction: missions ${D.missions.join(', ')} and lesson ${D.lessons.join(', ')} at ${M2_BADGE.min}% or more`, met: leadDone === leadScores.length, detail: `${leadDone} of ${leadScores.length}` };
+  return { criteria, eligible: criteria.every((c) => c.met), distinction: distinctionCriterion.met, distinctionCriterion, leadScores, missionScores, lessonScores };
 }

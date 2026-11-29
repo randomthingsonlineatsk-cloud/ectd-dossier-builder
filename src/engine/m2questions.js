@@ -21,13 +21,13 @@ export function traceQuestion(q) {
 }
 
 /** Adds the product's Module 2 questions to the review, in the current round. The review clock must have started. */
-export function raiseModule2Questions(p, seqNumber) {
+export function raiseModule2Questions(p, seqNumber, only = null) {
   const r = p.review;
   if (!r?.clock?.started) throw new Error('Start the review first: questions come at the agency\'s question milestone.');
   const round = r.questions.reduce((m, q) => Math.max(m, q.round), 0) || 1;
   const out = [];
   for (const q of m2QuestionsFor(p)) {
-    if (r.questions.some((x) => x.m2id === q.id)) continue;
+    if (r.questions.some((x) => x.m2id === q.id) || (only && !only.includes(q.id))) continue;
     out.push({ id: `q-${q.id}`, n: r.questions.length + out.length + 1, round, milestone: r.clock.idx >= 0 ? (r.clock.milestoneId ?? null) : null, raisedDay: r.clock.day, raisedAfter: seqNumber, status: 'open',
       kind: 'm2', m2id: q.id, module: 'Module 2', via: q.via ?? null, doc: q.doc, heading: q.heading, also: q.also ?? [], section: q.heading, concern: q.concern, needs: q.needs, text: q.text, userId: p.userId ?? null, classId: p.classId ?? null });
   }

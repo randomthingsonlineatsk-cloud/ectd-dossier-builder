@@ -119,7 +119,7 @@ await t('lesson 12 and the 30 Module 2 quiz questions', async () => {
   const L = Array.isArray(lessons) ? lessons : lessons.lessons;
   assert.ok(L.find((l) => l.id === 12 && l.module2 && l.sections[0].interactive === 'm2claims'));
   const qb = (await import('../src/data/quizbank.json', { with: { type: 'json' } })).default;
-  assert.equal(qb.questions.filter((q) => q.topic === 'module2').length, 30);
+  assert.equal(qb.questions.filter((q) => q.topic === 'module2').length >= 30, true);
 });
 
 console.log(`Module 2 lifecycle: ${n} tests passed`);

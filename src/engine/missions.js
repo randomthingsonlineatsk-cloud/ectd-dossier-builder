@@ -20,6 +20,14 @@ import { signOff, declarationFindings, AREAS } from './experts.js';
 import { placeSummary } from './module2.js';
 import { pools as poolsOf, poolFindings, placementVerdict } from './pooling.js';
 import { studyOrder, nonclinicalCoverage } from './nonclinical.js';
+import { ensureReview } from './review.js';
+import { raiseModule2Questions, m2QuestionStatus } from './m2questions.js';
+import { newPool } from './pooling.js';
+import { insertSafetyTable } from './safetytables.js';
+import { sampleFor } from './japan2.js';
+import { secBriefing } from './india2.js';
+import { indiaDivision } from './model.js';
+import { lifecycleState } from './model.js';
 
 export const MISSIONS = missionsData.missions;
 export const LEVELS = missionsData.levels;
@@ -132,6 +140,7 @@ export async function seedMission(id, difficulty, user) {
   }
   if ([33, 34, 35, 37].includes(m.id)) return seedVariant(m, difficulty, user);
   if (m.id === 31 || m.id === 32) return seedLifecycle(m, difficulty, user);
+  if ([38, 39, 40, 41].includes(m.id)) return seedPhase7(m, difficulty, user);
   if (m.id === 30) {
     const p = baseMissionProject(m, difficulty, user);
     buildComplete(p);
@@ -235,7 +244,7 @@ function seedMission11(m, difficulty, user) {
 
 export function evaluateMission(project) {
   const id = project.mission?.id ?? project.missionId;
-  const fn = { 31: evalM31, 32: evalM32, 33: evalM33, 34: evalM34, 35: evalM35, 37: evalM37, 30: evalM30, 36: evalM36, 28: evalM28, 29: evalM29, 26: evalM26, 27: evalM27, 25: evalM25, 23: evalM23, 24: evalM24, 22: evalM22, 20: evalM20, 21: evalM21, 17: evalM17, 18: evalM18, 19: evalM19, 3: evalM3, 13: evalM13, 14: evalM14, 15: evalM15, 16: evalM16, 1: evalM1, 2: evalM2, 4: evalM4, 5: evalM5, 6: evalM6, 7: evalM7, 8: evalM8, 9: evalM9, 10: evalM10, 11: evalM11, 12: evalM12 }[id];
+  const fn = { 38: evalM38, 39: evalM39, 40: evalM40, 41: evalM41, 31: evalM31, 32: evalM32, 33: evalM33, 34: evalM34, 35: evalM35, 37: evalM37, 30: evalM30, 36: evalM36, 28: evalM28, 29: evalM29, 26: evalM26, 27: evalM27, 25: evalM25, 23: evalM23, 24: evalM24, 22: evalM22, 20: evalM20, 21: evalM21, 17: evalM17, 18: evalM18, 19: evalM19, 3: evalM3, 13: evalM13, 14: evalM14, 15: evalM15, 16: evalM16, 1: evalM1, 2: evalM2, 4: evalM4, 5: evalM5, 6: evalM6, 7: evalM7, 8: evalM8, 9: evalM9, 10: evalM10, 11: evalM11, 12: evalM12 }[id];
   if (!fn) return null;
   const ev = fn(project);
   ev.axes = axesFor(project, ev);
@@ -893,6 +902,107 @@ function evalM32(p) {
     summary: !!d?.m2 && changeSummaryOk(p, d.m2),
     clean: !!d?.m2 && checkPlaced(p, d).errors.length === 0,
     published: pub(p, '0001'),
+    quiz: quizOk(p),
+  }, v);
+}
+
+// ---------- Phase 7: agency questions, Japan, the SEC, the IND Division ----------
+async function seedPhase7(m, difficulty, user) {
+  const p = baseMissionProject(m, difficulty, user);
+  buildComplete(p);
+  const n0 = p.sequences[0].number;
+  p.module2 = { docs: {}, pools: [] };
+  const fill = (code, src, extra = {}) => { const d = blankDoc(p, code); for (const [k, t] of Object.entries(src)) if (d.sections[k]) d.sections[k].text = t; Object.assign(d, extra); p.module2.docs[code] = d; return d; };
+  const rows = (list) => list.map((r, i) => ({ id: `br${i}`, ...r }));
+  const safetyPool = () => { const x = newPool(p, 'safety'); x.studies = ['HRP-301', 'HRP-302']; p.module2.pools.push(x); return x; };
+  if (m.id === 38) {
+    applyDataCut(p, 'HRP-303', 'wk26');
+    fill('2.5', m2Clinical.overview, { br: { rows: rows(m2Clinical.brRows) } });
+    const q = fill('2.3', m2Example.qosModel);
+    Object.assign(q.sections['2.3.A'], { na: true, reason: 'Not applicable: a chemically synthesised small molecule with no adventitious agents or novel excipients.' });
+    q.sections['2.3.P.8'].text = 'Stability studies on three primary batches at the long-term and accelerated conditions support the proposed shelf life (3.2.P.8.1).';
+    fill('2.7.4', m2Nc.drafts274);
+    safetyPool();
+    for (const c of ['2.3', '2.5', '2.7.4']) placeSummary(p, n0, c);
+    await publishWithFiles(p, n0);
+    applyDataCut(p, 'HRP-303', 'wk52');
+    ensureReview(p).clock.started = true;
+    raiseModule2Questions(p, n0);
+    createSequence(p, { submissionType: p.sequences[0].submissionType, subType: 'amendment', description: 'Response to information request: Module 2' });
+  } else if (m.id === 39) {
+    const d = fill('2.5', m2Clinical.overview, { br: { rows: rows(m2Clinical.brRows) } });
+    for (const k of Object.keys(m2Clinical.overview)) if (!['2.5.6.3', '2.5.7'].includes(k)) d.sections[k].ja = sampleFor(k);
+    // two figures changed in translation
+    d.sections['2.5.4'].ja = d.sections['2.5.4'].ja.replace('=31.3⟧', '=13.3⟧');
+    d.sections['2.5.5'].ja = d.sections['2.5.5'].ja.replace('10 mg群で', '1 mg群で');
+    p.mission.planted = ['J1:2.5.6.3', 'J1:2.5.7', 'J2:2.5.4', 'J2:2.5.5'];
+  } else if (m.id === 40) {
+    const seq = p.sequences[0];
+    seq.leaves = seq.leaves.filter((l) => l.nodeCode !== 'in:1.5');
+    fill('2.5', m2Clinical.overview, { br: { rows: rows(m2Clinical.brRows) } });
+    fill('2.4', m2Nc.overview); fill('2.6.1', m2Nc.s261); fill('2.7.3', m2Nc.drafts273);
+    const d4 = fill('2.7.4', m2Nc.drafts274);
+    const pool = safetyPool();
+    insertSafetyTable(p, d4, 'exposure', pool.id); insertSafetyTable(p, d4, 'ae', pool.id);
+    for (const c of ['2.4', '2.6.1', '2.5', '2.7.3', '2.7.4']) placeSummary(p, n0, c);
+    await publishWithFiles(p, n0);
+    ensureReview(p).clock.started = true;
+    raiseModule2Questions(p, n0, ['m2q-in-waiver']);
+    createSequence(p, { submissionType: seq.submissionType, subType: 'query-response', description: 'Reply to the Subject Expert Committee' });
+  } else if (m.id === 41) {
+    Object.assign(p.settings.in, { approvedAbroad: '', gctIndian: '' });
+  }
+  return p;
+}
+const m2Met = (p, n, id) => { const q = (p.review?.questions ?? []).find((x) => x.m2id === id); return !!q && m2QuestionStatus(p, q, n).met; };
+function evalM38(p) {
+  const v = validate(p, '0001');
+  const c = placedM2(p, '0001', '2.5');
+  return finish(38, {
+    dvt: m2Met(p, '0001', 'm2q-dvt'), tables: m2Met(p, '0001', 'm2q-tables'), br: m2Met(p, '0001', 'm2q-br'), shelf: m2Met(p, '0001', 'm2q-shelf'),
+    noOpen: !!seqByNumber(p, '0001') && !v.findings.some((f) => f.ruleId === 'M2-23'),
+    clean: !!c && checkPlaced(p, c).errors.length === 0,
+    published: pub(p, '0001'),
+    quiz: quizOk(p),
+  }, v);
+}
+function evalM39(p) {
+  const n = p.sequences[0].number;
+  const v = validate(p, n);
+  const d = placedM2(p, n, '2.5'), c = d && checkPlaced(p, d);
+  return finish(39, {
+    translated: !!c && !c.findings.some((f) => f.code === 'J1'),
+    agree: !!c && !c.findings.some((f) => f.code === 'J2'),
+    japanese: !!d && !d.m2.jp?.english && d.lang === 'ja',
+    placed: !!d,
+    valid: !!d && !v.findings.some((f) => ['M2-24', 'M2-25'].includes(f.ruleId)),
+    published: pub(p, n),
+    quiz: quizOk(p),
+  }, v);
+}
+function evalM40(p) {
+  const v = validate(p, '0001');
+  const c = placedM2(p, '0001', '2.5');
+  const has15 = !!seqByNumber(p, '0001') && [...lifecycleState(p, '0001').entries.values()].some((e) => e.status === 'current' && e.leaf.nodeCode === 'in:1.5' && !isRetireOp(e.leaf.operation));
+  return finish(40, {
+    waiver: m2Met(p, '0001', 'm2q-in-waiver'),
+    status: has15,
+    briefing: !!seqByNumber(p, '0001') && secBriefing(p, '0001').every((x) => x.ready),
+    noOpen: !!seqByNumber(p, '0001') && !v.findings.some((f) => f.ruleId === 'M2-23'),
+    clean: !!c && checkPlaced(p, c).errors.length === 0,
+    published: pub(p, '0001'),
+    quiz: quizOk(p),
+  }, v);
+}
+function evalM41(p) {
+  const v = validate(p, '0000');
+  const i = p.settings.in ?? {};
+  return finish(41, {
+    status: i.approvedAbroad === 'no' && i.gctIndian === 'yes',
+    division: indiaDivision(p) === 'ind',
+    letter: indiaDivision(p) === 'ind' && !v.findings.some((f) => f.ruleId === 'IN-13'),
+    noHigh: v.counts.High === 0,
+    published: pub(p, '0000'),
     quiz: quizOk(p),
   }, v);
 }
