@@ -9,7 +9,7 @@ import Pooling from './Pooling.jsx';
 import { ReviewPanel, LibraryPanel } from './Governance.jsx';
 import { noteEdit } from '../../engine/approval.js';
 import ExpertSignOff from './ExpertSignOff.jsx';
-import { AgencyQuestions, SafetyTables, StructuredBR, QualityData, JapaneseText, JapanFiling } from './Answers.jsx';
+import { AgencyQuestions, SafetyTables, StructuredBR, QualityData, JapaneseText, JapanFiling, SecBriefing } from './Answers.jsx';
 import { signOffRegion } from '../../engine/experts.js';
 import { m2Impact, replacesEarlier, dataCutsFor, applyDataCut, cutRiskChanges, labellingSignal } from '../../engine/lifecycle2.js';
 import { linkMap, LINK_STATUS } from '../../engine/links.js';
@@ -342,6 +342,7 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
       </div>
 
       <AgencyQuestions project={project} mutate={mutate} toast={toast} go={(c, hd) => { if (!available(project, c)) return; choose(c); if (hd) setHead(hd); }} />
+      <SecBriefing project={project} />
       {code === '2.3' && <QualityData project={project} doc={doc} />}
       <JapanFiling project={project} code={code} doc={doc} mutate={mutate} />
       <LinkMapPanel project={project} seq={seq} doc={doc} code={code} />

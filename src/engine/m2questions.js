@@ -6,12 +6,12 @@
 import d7 from '../data/m2-7d.json' with { type: 'json' };
 import { lifecycleState, isRetireOp, docForLeaf, sortedSequences } from './model.js';
 import { m2HeadingsFor } from './lifecycle2.js';
-import { sources, fieldsIn, renderText } from './module2.js';
+import { sources, fieldsIn, renderText, checkDoc } from './module2.js';
 import { hasTable } from './safetytables.js';
 import { structuredComplete } from './brmethods.js';
 
 export const QUESTION_KIND = d7.questionKinds;
-export const m2QuestionsFor = (project) => d7.questions[project.productId] ?? [];
+export const m2QuestionsFor = (project) => (d7.questions[project.productId] ?? []).filter((q) => !q.regions || q.regions.includes(project.region));
 export const kindLabel = (project) => QUESTION_KIND[project.region] ?? 'List of questions';
 
 /** The Module 2 parts a review question touches. */
@@ -29,7 +29,7 @@ export function raiseModule2Questions(p, seqNumber) {
   for (const q of m2QuestionsFor(p)) {
     if (r.questions.some((x) => x.m2id === q.id)) continue;
     out.push({ id: `q-${q.id}`, n: r.questions.length + out.length + 1, round, milestone: r.clock.idx >= 0 ? (r.clock.milestoneId ?? null) : null, raisedDay: r.clock.day, raisedAfter: seqNumber, status: 'open',
-      kind: 'm2', m2id: q.id, module: 'Module 2', doc: q.doc, heading: q.heading, also: q.also ?? [], section: q.heading, concern: q.concern, needs: q.needs, text: q.text, userId: p.userId ?? null, classId: p.classId ?? null });
+      kind: 'm2', m2id: q.id, module: 'Module 2', via: q.via ?? null, doc: q.doc, heading: q.heading, also: q.also ?? [], section: q.heading, concern: q.concern, needs: q.needs, text: q.text, userId: p.userId ?? null, classId: p.classId ?? null });
   }
   r.questions.push(...out);
   return out;
@@ -56,6 +56,7 @@ export function unmetNeeds(p, q, m2) {
     if (n.table) { const t = hasTable(p, m2.sections, n.table); ok = t.present && t.current; }
     if (n.fields) ok = n.fields.every((id) => fieldsIn(text).some((f) => f.id === id && list.get(id) === f.value));
     if (n.structuredBR) ok = structuredComplete(p, m2.br);
+    if (n.noFindings) ok = !!text.trim() && !checkDoc(p, { code: m2.code, sections: m2.sections, br: m2.br, rounding: m2.rounding, blocks: m2.blocks, jp: m2.jp }).findings.some((f) => f.heading === n.heading && n.noFindings.includes(f.code));
     if (!ok) out.push(n.say);
   }
   return out;

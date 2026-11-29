@@ -66,7 +66,9 @@ export function cesFindings(project, doc) {
 
 // ---------------------------------------------------------------- India: the local clinical trial or its waiver
 // Rule 101 of the New Drugs and Clinical Trials Rules, 2019, and the DCGI order of 7 August 2024
-// (as reported; the CDSCO pages could not be opened when this was written, so it is marked to confirm).
+// (the order's countries and categories are as reported; the order was not among the CDSCO documents
+// checked on 29 November 2026). CDSCO's draft guidance on SEC procedures confirms that the briefing material
+// carries a detailed justification for waiving the local trial and the regulatory status in other countries.
 export const WAIVER_COUNTRIES = ['United States', 'United Kingdom', 'Japan', 'Australia', 'Canada', 'European Union'];
 export const WAIVER_CATEGORIES = [
   { id: 'orphan', label: 'Orphan drugs for rare diseases', re: /orphan|rare disease/i },

@@ -13,6 +13,9 @@ import { prefillFda, prefillProact, structuredFindings, structuredComplete, proa
 import { riskView, qualityFindings, structuredExport } from '../src/engine/quality.js';
 import { japanFindings, sampleFor, translated } from '../src/engine/japan2.js';
 import { validate } from '../src/engine/validate.js';
+import { secBriefing } from '../src/engine/india2.js';
+import { m2QuestionsFor } from '../src/engine/m2questions.js';
+import vx from '../src/data/m2-variants.json' with { type: 'json' };
 import { createProject } from '../src/engine/model.js';
 import rules from '../src/data/rules.json' with { type: 'json' };
 import cl from '../src/data/m2-clinical.json' with { type: 'json' };
@@ -135,6 +138,26 @@ await t('Japan: a placed Module 2 is filed in Japanese; English without the tria
   f = validate(p, s).findings;
   assert.ok(!f.some((x) => x.ruleId === 'M2-24'));
   assert.equal(Object.values(p.documents).filter((x) => x.m2?.code === '2.5').sort((a, b) => b.version - a.version)[0].lang, 'en');
+});
+
+await t('India: the SEC waiver question and the briefing material', async () => {
+  const p = proj('IN', 'nda'); const s0 = p.sequences[0].number;
+  assert.ok(m2QuestionsFor(p).some((q) => q.m2id === undefined && q.id === 'm2q-in-waiver'));
+  assert.ok(!m2QuestionsFor(proj()).some((q) => q.id === 'm2q-in-waiver'));
+  const d = overview(p);
+  let b = secBriefing(p);
+  assert.equal(b.length, 10); assert.equal(b.filter((x) => x.ready).length, 0);
+  placeSummary(p, s0, '2.5'); p.sequences[0].status = 'published';
+  b = secBriefing(p);
+  assert.ok(b.find((x) => x.id === 'product').ready); assert.ok(!b.find((x) => x.id === 'waiver').ready);
+  ensureReview(p).clock.started = true;
+  const q = raiseModule2Questions(p, s0).find((x) => x.m2id === 'm2q-in-waiver');
+  assert.equal(q.via, 'SEC');
+  const s1 = createSequence(p, { subType: 'query-response', submissionType: p.sequences[0].submissionType, description: 'Reply to SEC' });
+  d.sections['2.5.IN'].text = vx.india['2.5.IN'];
+  placeSummary(p, s1.number, '2.5');
+  assert.ok(m2QuestionStatus(p, q, s1.number).met, m2QuestionStatus(p, q, s1.number).note);
+  assert.ok(secBriefing(p, s1.number).find((x) => x.id === 'waiver').ready);
 });
 
 console.log(`Module 2 answers: ${n} tests passed`);

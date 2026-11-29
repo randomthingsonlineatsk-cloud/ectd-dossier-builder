@@ -6,6 +6,7 @@ import { TABLES, safetyPools, insertSafetyTable, hasTable } from '../../engine/s
 import { FDA, PROACT, methodFor, prefillFda, prefillProact, proactView, structuredFindings, structuredHtml } from '../../engine/brmethods.js';
 import { riskView, structuredElements, structuredExport, KASA } from '../../engine/quality.js';
 import { JA, jaTitle, sampleFor, translated, trialOk } from '../../engine/japan2.js';
+import { SEC, secBriefing } from '../../engine/india2.js';
 
 const save = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
 const brand = (p) => PRODUCTS[p.productId]?.product?.brandName ?? 'the product';
@@ -165,6 +166,24 @@ export function JapanFiling({ project, code, doc, mutate }) {
       <label className="row small" style={{ gap: '.4rem' }}><input type="checkbox" checked={!!doc.jp?.english} onChange={(e) => set((j) => { j.english = e.target.checked; })} />File in English under the trial</label>
       {doc.jp?.english && <ul className="small" style={{ listStyle: 'none', paddingLeft: 0 }}>{JA.englishTrial.conditions.map((c) => (
         <li key={c.id}><label className="row" style={{ gap: '.4rem' }}><input type="checkbox" checked={!!doc.jp?.conditions?.[c.id]} onChange={(e) => set((j) => { j.conditions ??= {}; j.conditions[c.id] = e.target.checked; })} />{c.label}</label></li>))}</ul>}
+    </details>
+  );
+}
+
+// ---------------------------------------------------------------- India: the SEC briefing material
+export function SecBriefing({ project }) {
+  if (project.region !== 'IN') return null;
+  const items = secBriefing(project);
+  const ready = items.filter((i) => i.ready).length;
+  return (
+    <details className="panel">
+      <summary><strong>Subject Expert Committee briefing</strong> <span className={`pill ${ready === items.length ? 'ok' : 'medium'}`}>{ready} of {items.length} ready</span></summary>
+      <p className="small muted">{SEC.about} {SEC.source}</p>
+      <div className="table-wrap"><table className="data"><caption className="sr-only">Briefing material and where it comes from</caption>
+        <thead><tr><th>Briefing material</th><th>From</th><th>Ready</th></tr></thead>
+        <tbody>{items.map((i) => <tr key={i.id}><td className="small">{i.label}</td><td className="small">{i.where}</td><td><span className={`pill ${i.ready ? 'ok' : ''}`}>{i.ready ? 'ready' : 'not yet'}</span></td></tr>)}</tbody>
+      </table></div>
+      <p className="small muted">The waiver item and the local trial wording are checked by C17. The countries and categories of the DCGI order of 7 August 2024 are as reported; the order itself was not among the CDSCO documents checked.</p>
     </details>
   );
 }

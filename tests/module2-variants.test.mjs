@@ -84,7 +84,7 @@ await t('India: 2.5.IN only for India; Rule 101 countries and categories; each C
   const i = mk('nce-tablet', 'IN', 'nda');
   assert.ok(headingsFor(i, '2.5').some((h) => h.code === '2.5.IN'));
   assert.ok(!headingsFor(mk('nce-tablet', 'US', 'nda'), '2.5').some((h) => h.code === '2.5.IN'));
-  assert.match(headingsFor(i, '2.5').find((h) => h.code === '2.5.IN').guide, /To confirm/);
+  assert.match(headingsFor(i, '2.5').find((h) => h.code === '2.5.IN').guide, /Subject Expert Committee/);
   const d = getDoc(i, '2.5');
   const one = (text) => { d.sections['2.5.IN'].text = text; return checkDoc(i, d).findings.filter((f) => f.heading === '2.5.IN').map((f) => f.message); };
   assert.deepEqual(one(ex.india['2.5.IN']), []);
