@@ -12,6 +12,7 @@ import { nonclinicalSources, nonclinicalFindings, studyOrder, nonclinicalCoverag
 import { poolSources } from './pooling.js';
 import { replacedFacts, replacesEarlier } from './lifecycle2.js';
 import { bandFindings } from './benefitrisk.js';
+import { blockFindings } from './library.js';
 import { similaritySources, similarityFindings, cesFindings, indiaFindings } from './variants.js';
 import { clinicalSources, clinicalFindings, coverage, referenceFindings, repetition, brFindings, indicationFinding, productStudies, studyLeaf, studyNames } from './clinical.js';
 
@@ -87,7 +88,7 @@ export const fieldToken = (s, rule) => `⟦${s.id}=${roundValue(s.value, rule)}�
 export const fieldCurrent = (s, f, rule) => s.value === f.value || roundValue(s.value, rule) === f.value;
 export const renderText = (text) => text.replace(FIELD, (_, _id, v) => v);
 export const fieldsIn = (text) => [...text.matchAll(FIELD)].map((m) => ({ id: m[1], value: m[2] }));
-const plainOf = (text) => text.replace(FIELD, ' ');
+export const plainOf = (text) => text.replace(FIELD, ' ');
 export const words = (text) => renderText(text).split(/\s+/).filter(Boolean).length;
 export function docWords(doc) { return Object.values(doc.sections).reduce((n, s) => n + (s.na ? 0 : words(s.text)), 0); }
 export function targetPages(project, code) {
@@ -173,7 +174,14 @@ export function claimsIn(project, headingCode, text, list = sources(project)) {
 // heading marked not applicable without a good reason · plus empty required headings, links and
 // length.
 const UNIT = /(\d+(?:\.\d+)?)\s*(%|mg|months?|°\s*C|µm|minutes?|g\/mol)/g;
+/** The claim checker for a Module 2 document, with the content-library checks on reused blocks. */
 export function checkDoc(project, doc, docs = project.module2?.docs ?? {}) {
+  const r = checkDocCore(project, doc, docs);
+  const b = blockFindings(project, doc);
+  if (b.length) { r.findings.push(...b); r.warnings.push(...b); }
+  return r;
+}
+function checkDocCore(project, doc, docs) {
   if (isClinical(doc.code)) return checkClinical(project, doc, docs);
   if (isNonclinical(doc.code)) return checkNonclinical(project, doc);
   const list = sources(project);
@@ -359,7 +367,7 @@ export function placeSummary(project, seqNumber, code) {
     id, section: code, title: m2Doc(code).title, fileName: FILE[code] ?? `m2-${code.replace(/\./g, '-')}.pdf`,
     pages: chk.pages + 1, bookmarks: Math.max(2, heads.length), links: linksOf(project, doc), version,
     factOverrides: statedFacts(project, doc),
-    m2: { code, version, words: docWords(doc), sections: structuredClone(doc.sections), ...(doc.br ? { br: structuredClone(doc.br) } : {}), rounding: doc.rounding ?? 'source', replaces: replacesEarlier(project, seqNumber, code), changeSummary: doc.changeSummary ?? '', trackedCopy: !!doc.trackedCopy, errors: chk.errors.length, placedAt: new Date().toISOString() },
+    m2: { code, version, words: docWords(doc), sections: structuredClone(doc.sections), ...(doc.br ? { br: structuredClone(doc.br) } : {}), rounding: doc.rounding ?? 'source', blocks: structuredClone(doc.blocks ?? []), replaces: replacesEarlier(project, seqNumber, code), changeSummary: doc.changeSummary ?? '', trackedCopy: !!doc.trackedCopy, errors: chk.errors.length, placedAt: new Date().toISOString() },
     userId: project.userId, classId: project.classId ?? null,
   });
   // In this sequence already: point the leaf at the new version. In an earlier sequence: replace it.
@@ -381,5 +389,5 @@ export function placedSummaries(project, seqNumber) {
   return [...st.entries.values()].filter((e) => e.status === 'current').map((e) => ({ entry: e, doc: docForLeaf(project, e.leaf) })).filter((x) => x.doc?.m2);
 }
 export function checkPlaced(project, doc) {
-  return checkDoc(project, { code: doc.m2.code, sections: doc.m2.sections, br: doc.m2.br, rounding: doc.m2.rounding });
+  return checkDoc(project, { code: doc.m2.code, sections: doc.m2.sections, br: doc.m2.br, rounding: doc.m2.rounding, blocks: doc.m2.blocks });
 }

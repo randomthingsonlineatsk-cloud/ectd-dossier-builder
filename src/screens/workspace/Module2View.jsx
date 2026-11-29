@@ -6,6 +6,8 @@ import { PRODUCTS } from '../../engine/model.js';
 import { isNonclinical, tabulated } from '../../engine/nonclinical.js';
 import { fillPooled, productHasStudies, newPool } from '../../engine/pooling.js';
 import Pooling from './Pooling.jsx';
+import { ReviewPanel, LibraryPanel } from './Governance.jsx';
+import { noteEdit } from '../../engine/approval.js';
 import ExpertSignOff from './ExpertSignOff.jsx';
 import { signOffRegion } from '../../engine/experts.js';
 import { m2Impact, replacesEarlier, dataCutsFor, applyDataCut, cutRiskChanges, labellingSignal } from '../../engine/lifecycle2.js';
@@ -145,7 +147,7 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
   const outputs = grouped ? [...new Map(inScope.map((s) => [groupOf(s), groupLabel(s)])).entries()] : [];
   const choices = grouped ? inScope.filter((s) => groupOf(s) === out) : inScope;
   const byHead = (c) => chk.findings.filter((f) => f.heading === c);
-  const edit = (patch) => mutate((p) => { const d = getDoc(p, code); Object.assign(d.sections[h.code], patch); d.updatedAt = new Date().toISOString(); });
+  const edit = (patch) => mutate((p) => { const d = getDoc(p, code); Object.assign(d.sections[h.code], patch); d.updatedAt = new Date().toISOString(); noteEdit(p, code, d, 'Author'); });
   const insert = () => {
     const s = list.find((x) => x.id === pick); if (!s) return;
     const el = area.current, at = el ? el.selectionStart : sec.text.length;
@@ -336,6 +338,8 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
       </div>
 
       <LinkMapPanel project={project} seq={seq} doc={doc} code={code} />
+      <ReviewPanel project={project} code={code} doc={doc} head={h?.code} mutate={mutate} toast={toast} />
+      <LibraryPanel project={project} code={code} doc={doc} head={h?.code} mutate={mutate} toast={toast} />
 
       {chk.findings.length > 0 && (
         <section className="panel">

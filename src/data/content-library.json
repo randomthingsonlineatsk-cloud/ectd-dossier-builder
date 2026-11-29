@@ -1,0 +1,12 @@
+{
+ "_about": "Seeded content library blocks (Phase 7C), per product. Fictional; edit them in the app.",
+ "nce-tablet": [
+  { "id": "blk-indication", "name": "Indication", "text": "Ostrevia is proposed for the treatment of adults with moderate-to-severe chronic hand eczema inadequately controlled with topical corticosteroids." },
+  { "id": "blk-mechanism", "name": "Mechanism", "text": "Lumiravostat is an oral STRK1 inhibitor that reduces skin inflammation." },
+  { "id": "blk-safety", "name": "Key safety statement", "text": "The key risks are those of the STRK1 inhibitor class in the proposed label: serious infections, malignancy and thrombosis." },
+  { "id": "blk-verdant", "name": "VERDANT design", "text": "VERDANT-1 and VERDANT-2 are randomised, double-blind, placebo-controlled phase 3 studies of lumiravostat 10 mg and 25 mg once daily for 16 weeks in adults with chronic hand eczema." }
+ ],
+ "glv-tablet": [
+  { "id": "blk-indication", "name": "Indication", "text": "Glyvantra is proposed as an adjunct to diet and exercise to improve glycaemic control in adults with type 2 diabetes mellitus inadequately controlled on metformin." }
+ ]
+}

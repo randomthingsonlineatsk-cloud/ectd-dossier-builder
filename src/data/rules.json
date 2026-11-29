@@ -1158,6 +1158,22 @@
    "title": "Each Module 2 reference has its copy in 5.4",
    "explain": "The references listed in 2.5.7 and 2.7.5 must be provided as copies in Module 5.4, so the reviewer can read them.",
    "fix": "Place a copy of each cited publication in 5.4 (or one collective literature references document), or remove the reference."
+  },
+  {
+   "id": "M2-20",
+   "family": "Module 2",
+   "severity": "Low",
+   "title": "Module 2 documents are approved before they are placed",
+   "explain": "Once a project uses the review and approval workflow, each Module 2 document should be placed only in the version that was reviewed, checked and approved. An edit after approval needs a new approval.",
+   "fix": "Take the document through review, QC and approval in the Module 2 tab, then place it again."
+  },
+  {
+   "id": "M2-21",
+   "family": "Module 2",
+   "severity": "Low",
+   "title": "Reused content blocks are current and unedited",
+   "explain": "A block reused from the content library must match the library: a newer version in the library, or a local edit, breaks the reuse.",
+   "fix": "Update the block in the document, or make the change in the library."
   }
  ],
  "required": {
