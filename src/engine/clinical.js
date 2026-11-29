@@ -92,6 +92,13 @@ export function pValues(project, id) {
   for (const o of d?.outputs ?? []) for (const r of o.display?.rows ?? []) if (/p-value/i.test(r.label)) for (const c of r.cells) { const v = Number(c.text.replace('<', '')); if (c.text && Number.isFinite(v)) out.push({ output: o.id, v, text: c.text }); }
   return out;
 }
+/** Participants exposed in a study: the total of the n row of its exposure table. */
+export function exposedOf(project, id) {
+  const o = studyData(project, id)?.outputs.find((x) => /exposure/i.test(x.title) && x.display);
+  const r = o?.display.rows.find((x) => x.label.trim() === 'n');
+  const v = r && parseInt(r.cells.at(-1)?.text ?? '', 10);
+  return Number.isFinite(v) ? v : null;
+}
 export function randomised(project, id) {
   const d = studyData(project, id);
   for (const o of d?.outputs ?? []) for (const r of o.display?.rows ?? []) if (/^randomi[sz]ed$/i.test(r.label.trim())) return Number(r.cells.at(-1)?.text);
@@ -213,6 +220,15 @@ export function clinicalFindings(project, code, headingCode, plain, extra = new 
       const rn = /(\d+)\s*(?:participants|patients|subjects|adults)?\s*(?:were\s*)?randomi[sz]ed|randomi[sz]ed\s*(\d+)(?![\d:])/i.exec(sen);
       const r = randomised(project, i);
       if (rn && r != null && Number(rn[1] ?? rn[2]) !== r && !/each|per\s+(?:arm|group)|group/i.test(sen)) f.push({ code: 'C5', heading: headingCode, severity: 'error', message: `${i}: ${rn[1] ?? rn[2]} randomised; the disposition table gives ${r}.`, said: rn[0] });
+      // C5 totals: a total across the named studies must equal the sum of each study's exposed (or randomised) participants
+      if (i === withData.find((j) => studyData(project, j)) && withData.filter((j) => studyData(project, j)).length >= 2 && /\b(in total|overall|altogether|across|combined|in all)\b/i.test(sen)) {
+        const tm = /(\d[\d,]*)\s*(?:participants|patients|subjects|adults)\b(?!\s*(?:were\s*)?randomi)/i.exec(sen);
+        const parts = withData.filter((j) => studyData(project, j)).map((j) => ({ j, n: exposedOf(project, j) ?? randomised(project, j) }));
+        if (tm && parts.every((x) => x.n != null)) {
+          const sum = parts.reduce((t, x) => t + x.n, 0);
+          if (Number(tm[1].replace(/,/g, '')) !== sum) f.push({ code: 'C5', heading: headingCode, severity: 'error', message: `The total of ${tm[1]} does not add up: ${parts.map((x) => `${x.j} ${x.n}`).join(' + ')} = ${sum}.`, said: tm[0] });
+        }
+      }
       // C7 wording against the evidence
       const ps = pValues(project, i);
       if (/\bsignificant(ly)?\b/i.test(sen) && !/\b(not|no|non)[- ](statistically )?significant/i.test(sen) && ps.length && !ps.some((x) => x.v < 0.05)) f.push({ code: 'C7', heading: headingCode, severity: 'warning', message: `${i}: "significant" with p-values of ${ps.map((x) => x.text).join(', ')}; no comparison reached p < 0.05.` });

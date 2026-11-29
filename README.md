@@ -34,7 +34,7 @@ Ostrevia can also be built as a US initial IND, a US Type II DMF (from the API m
 
 **Builder and publishing.** Drag and drop (or Pick up and Enter) into the CTD tree; misplacement and granularity warnings; required/optional view and a dossier map; real stub PDFs generated with pdf-lib (title page, bookmarks, linked table of contents, cross-document links, key facts, defects built into the file); a publishing tab with a bookmark editor, TOC generator, hyperlink manager, broken-link finder and leaf-title consistency checker.
 
-**Backbone and validation.** index.xml, the regional XML, index-md5.txt and study tagging files, shown raw and rendered, with a folder tree and publishing log; publishing records the MD5 of every file's real bytes. 137 rules across backbone, files and folders, PDF, lifecycle, eCTD v4.0, US, EU, Japan, India, Canada, Switzerland and China Module 1, study grouping, content and granularity, with a verdict line and PDF/CSV report download.
+**Backbone and validation.** index.xml, the regional XML, index-md5.txt and study tagging files, shown raw and rendered, with a folder tree and publishing log; publishing records the MD5 of every file's real bytes. 138 rules across backbone, files and folders, PDF, lifecycle, eCTD v4.0, US, EU, Japan, India, Canada, Switzerland and China Module 1, study grouping, content and granularity, with a verdict line and PDF/CSV report download.
 
 **eCTD v4.0.** One submissionunit.xml per unit, modelled on the ICH and PMDA v4.0 implementation guides: units numbered 1, 2, 3; documents placed by contexts of use with priority numbers; replacementOf for replace; statusCode "suspended" in place of delete; document reuse by reference (the file is not sent again); study keywords in place of study tagging files; SHA-256 checksums and sha256.txt.
 
@@ -95,6 +95,14 @@ Ostrevia can also be built as a US initial IND, a US Type II DMF (from the API m
 - **Link map.** Every Module 2 document lists its links (each linked value and each cross-reference in the text) with the target leaf, the named destination in the target PDF (for a study report, its output tables, protocol and key results) and a status: works, value out of date, target replaced since, destination missing, target missing or deleted.
 - **Four link rules:** M2-15 (Medium) a destination missing from the target document; M2-16 (Low) a target replaced after the summary was placed; M2-17 (Low) a 2.7.3 efficacy claim linking outside Module 5; M2-18 (Low) a 2.5 that does not link to the 2.7 summaries it interprets. 137 rules in all.
 - **Module 2 in the consistency matrix.** The Consistency tab shows every value the placed Module 2 documents quote, linked or typed, beside its source in Module 3, 4 or 5, with one column per Module 2 document; a value that differs or is out of date is flagged.
+
+**Phase 7B: benefit-risk extras, smaller checks and the label.**
+- **2.5.6 table:** an absolute difference column (product against comparator, dose by dose), and a value tree drawn from the rows (the decision, key benefits, key risks, each with its difference).
+- **Frequency bands:** each key risk's rate, dose by dose, must fall in the same band as the label's (very common, common, uncommon, rare, very rare); a different band is a C9 warning.
+- **References:** each reference in 2.5.7 and 2.7.5 needs its copy in 5.4, or a collective literature references document (rule M2-19, Low; 138 rules in all).
+- **Exposure totals:** a total across named studies ("93 participants in total across VERDANT-1 and VERDANT-2") must equal the sum of the studies' exposure tables (C5).
+- **Rounding rule:** each Module 2 document states how inserted values are rounded (as in the source, one decimal or whole numbers). A field inserted under the rule is current while it equals the source rounded the same way, and typed results rounded the same way pass.
+- **Label follow-through:** after a new data cut, the Module 2 tab lists the adverse events that are new or moved band since the previous cut, each with a labelling signal file (`pv-app/labelling-signal`) that the Labelling Workbench loads on its Changes tab to start the label change.
 
 **Region comparison.** The same Module 1 items side by side for the US, EU, Japan, India, Canada and Switzerland; "Where does it go?" and "One document, six regions" exercises; and a CTD to ASEAN ACTD conversion exercise.
 

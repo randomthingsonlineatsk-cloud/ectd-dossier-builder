@@ -1150,6 +1150,14 @@
    "title": "2.5 links to the 2.7 summaries it interprets",
    "explain": "The clinical overview interprets the clinical summaries; it should refer the reader to the 2.7 section behind each conclusion.",
    "fix": "Add a cross-reference to 2.7.3 or 2.7.4 where the overview draws on them."
+  },
+  {
+   "id": "M2-19",
+   "family": "Module 2",
+   "severity": "Low",
+   "title": "Each Module 2 reference has its copy in 5.4",
+   "explain": "The references listed in 2.5.7 and 2.7.5 must be provided as copies in Module 5.4, so the reviewer can read them.",
+   "fix": "Place a copy of each cited publication in 5.4 (or one collective literature references document), or remove the reference."
   }
  ],
  "required": {

@@ -64,3 +64,49 @@ export function replacesEarlier(project, seqNumber, code) {
   return false;
 }
 export const changeSummaryOk = (project, m2) => (m2?.changeSummary ?? '').trim().split(/\s+/).filter(Boolean).length >= 8 || (['EU', 'CH'].includes(project.region) && !!m2?.trackedCopy);
+
+// ---------------------------------------------------------------- label follow-through
+// A data cut that adds an adverse event, or moves a key risk into another frequency band, changes
+// what the label should say. The change goes to the Labelling Workbench as a labelling signal in the
+// format it already imports from pharmacovigilance apps (pv-app/labelling-signal, schema 1).
+import { PRODUCTS } from './model.js';
+import { bandOf } from './benefitrisk.js';
+const aeRows = (outputs) => { const o = outputs.find((x) => /adverse events/i.test(x.title) && x.display); if (!o) return { head: [], rows: [] }; return { head: o.display.head, rows: o.display.rows.filter((r) => r.indent === 1) }; };
+const pctOf = (t) => { const m = /\((\d+(?:\.\d+)?)\)/.exec(t ?? ''); return m ? Number(m[1]) : (String(t).trim() === '0' ? 0 : null); };
+const nOf = (t) => parseInt(String(t ?? '0'), 10) || 0;
+export function cutRiskChanges(project) {
+  const out = [];
+  const label = PRODUCTS[project.productId]?.proposedLabel;
+  for (const [id, s] of Object.entries(project.clinical?.studies ?? {})) {
+    const prevId = s.dataCut?.previous; if (!prevId) continue;
+    const before = aeRows(DATACUTS[id]?.[prevId]?.outputs ?? []), after = aeRows(s.outputs ?? []);
+    const arms = after.head.slice(0, -1).map((h) => h.replace(/\s*\(N=.*$/, ''));
+    for (const r of after.rows) {
+      const old = before.rows.find((x) => x.label === r.label);
+      arms.forEach((arm, i) => {
+        const n1 = nOf(r.cells[i]?.text), n0 = nOf(old?.cells[i]?.text), p1 = pctOf(r.cells[i]?.text), p0 = old ? pctOf(old.cells[i]?.text) : 0;
+        const isNew = n1 > 0 && n0 === 0, moved = p0 != null && p1 != null && n0 > 0 && bandOf(p0) !== bandOf(p1);
+        if (!isNew && !moved) return;
+        const warning = label?.warnings.find((w) => r.label.toLowerCase().includes(w.toLowerCase().replace(/s$/, '')) || w.toLowerCase().includes(r.label.toLowerCase()));
+        out.push({ study: id, cut: s.dataCut.label, term: r.label, arm, before: old?.cells[i]?.text ?? '0', after: r.cells[i]?.text, isNew, band: bandOf(p1), warning: warning ?? null, kind: warning ? 'warning' : 'adr', inLabel: !!warning || !!label?.adverseReactions.some((a) => a.term.toLowerCase() === r.label.toLowerCase()) });
+      });
+    }
+  }
+  return out;
+}
+export function labellingSignal(project, change) {
+  const prod = PRODUCTS[project.productId]?.product ?? {};
+  const nN = /^(\d+)/.exec(change.after)?.[1];
+  const total = /N=(\d+)/.exec((project.clinical.studies[change.study].outputs.find((x) => /adverse events/i.test(x.title))?.display.head ?? []).find((h) => h.startsWith(change.arm)) ?? '')?.[1];
+  const wording = change.kind === 'warning'
+    ? `${change.term} has been reported in patients treated with ${prod.brandName ?? 'the product'} (${change.study}, data cut at ${change.cut}). ${change.warning} is already a warning; update its text with the new case or cases and the rate.`
+    : change.inLabel
+      ? `Update the frequency of ${change.term.toLowerCase()} in the adverse reactions: ${nN} of ${total} participants on ${change.arm} (${change.study}, data cut at ${change.cut}), now ${change.band}.`
+      : `Add ${change.term.toLowerCase()} to the adverse reactions: reported in ${nN} of ${total} participants on ${change.arm} (${change.study}, data cut at ${change.cut}), ${change.band}.`;
+  return {
+    kind: 'pv-app/labelling-signal', schema: 1, createdAt: new Date().toISOString(),
+    source: { app: 'eCTD Dossier Builder (Module 2 Summary Writer)', reason: `New data cut of ${change.study}` }, userId: project.userId ?? null, classId: project.classId ?? null,
+    product: { inn: prod.inn, brandName: prod.brandName },
+    signal: { title: `${change.term} in ${change.study} at ${change.cut}`.slice(0, 120), kind: change.kind, validatedOn: new Date().toISOString().slice(0, 10), proposedWording: wording, evidence: `${change.arm}: ${change.before} at the previous data cut, ${change.after} at ${change.cut} (fictional).`, markets: [String(project.region ?? 'US').toLowerCase()] },
+  };
+}

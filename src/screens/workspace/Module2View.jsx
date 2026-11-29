@@ -8,8 +8,10 @@ import { fillPooled, productHasStudies, newPool } from '../../engine/pooling.js'
 import Pooling from './Pooling.jsx';
 import ExpertSignOff from './ExpertSignOff.jsx';
 import { signOffRegion } from '../../engine/experts.js';
-import { m2Impact, replacesEarlier, dataCutsFor, applyDataCut } from '../../engine/lifecycle2.js';
+import { m2Impact, replacesEarlier, dataCutsFor, applyDataCut, cutRiskChanges, labellingSignal } from '../../engine/lifecycle2.js';
 import { linkMap, LINK_STATUS } from '../../engine/links.js';
+import { ROUNDING, fieldCurrent } from '../../engine/module2.js';
+import { absoluteDifference, valueTree } from '../../engine/benefitrisk.js';
 import { placedSummaries } from '../../engine/module2.js';
 import variants from '../../data/m2-variants.json' with { type: 'json' };
 import nonclinical from '../../data/m2-nonclinical.json' with { type: 'json' };
@@ -24,13 +26,13 @@ const tag = (s) => (s.kind === 'pool' ? 'pooled' : s.kind === 'nc' ? s.study : s
 const groupOf = (s) => (s.kind === 'pool' ? `pool|${s.pool}` : s.kind === 'nc' ? `nc|${s.study}` : `${s.study}|${s.kind === 'design' ? 'Protocol' : s.output}`);
 const groupLabel = (s) => (s.kind === 'pool' ? `Pooled: ${s.dest}` : s.kind === 'nc' ? `${s.study} (${s.leaf})` : `${s.study}: ${s.dest}`);
 // The text with each linked field shown as its value, marked so the source is visible.
-function Preview({ text, list }) {
+function Preview({ text, list, rounding }) {
   const parts = [];
   let last = 0;
   for (const m of text.matchAll(FIELD)) {
     parts.push(text.slice(last, m.index));
     const s = list.find((x) => x.id === m[1]);
-    const stale = !s || s.value !== m[2];
+    const stale = !s || !fieldCurrent(s, { value: m[2] }, rounding);
     parts.push(<mark key={m.index} className={stale ? 'm2-stale' : 'm2-field'} title={s ? `${s.label}: ${s.study ? `${s.study}, ${s.dest}` : `${s.leaf} (${s.dest})`}${stale ? ` now says ${s.value}` : ''}` : 'Source not found'}>{m[2]}<sup className="small">{s ? tag(s) : '?'}</sup></mark>);
     last = m.index + m[0].length;
   }
@@ -93,12 +95,13 @@ function BenefitRisk({ project, doc, mutate, findings }) {
       <div className="table-wrap">
         <table className="data">
           <caption className="sr-only">Key benefits and risks</caption>
-          <thead><tr><th>Type</th><th>Study</th>{COLS.map(([, l]) => <th key={l}>{l}</th>)}<th /></tr></thead>
+          <thead><tr><th>Type</th><th>Study</th>{COLS.map(([, l]) => <th key={l}>{l}</th>)}<th>Absolute difference</th><th /></tr></thead>
           <tbody>{rows.map((r, i) => (
             <tr key={r.id}>
               <td><select aria-label={`Row ${i + 1} type`} style={{ minWidth: "6.5rem" }} value={r.type} onChange={(e) => set((b) => { b.rows[i].type = e.target.value; })}><option value="benefit">Benefit</option><option value="risk">Risk</option></select></td>
               <td><select aria-label={`Row ${i + 1} study`} style={{ minWidth: "7.5rem" }} value={r.study} onChange={(e) => set((b) => { b.rows[i].study = e.target.value; })}><option value="">—</option>{studies.map((s) => <option key={s.id}>{s.id}</option>)}</select></td>
               {COLS.map(([k, l]) => <td key={k}><input aria-label={`Row ${i + 1} ${l.toLowerCase()}`} value={r[k]} onChange={(e) => set((b) => { b.rows[i][k] = e.target.value; })} style={{ minWidth: k === 'uncertainty' ? '14rem' : '7rem' }} /></td>)}
+              <td className="small" style={{ minWidth: '9rem' }}>{absoluteDifference(r)?.map((x) => x.text).join('; ') ?? <span className="muted">needs product and comparator</span>}</td>
               <td><button className="btn ghost small" aria-label={`Remove row ${i + 1}`} onClick={() => set((b) => { b.rows.splice(i, 1); })}>Remove</button></td>
             </tr>
           ))}</tbody>
@@ -109,6 +112,7 @@ function BenefitRisk({ project, doc, mutate, findings }) {
         <button className="btn small" onClick={() => set((b) => { b.rows.push(blankRow('risk')); })}>Add a risk</button>
       </div>
       {findings.length > 0 && <ul className="small">{findings.map((f, i) => <li key={i}><span className={`pill ${sev(f.severity)}`}>{f.code}</span> {f.message}</li>)}</ul>}
+      {rows.length > 0 && <ValueTree tree={valueTree(project, rows, PRODUCTS[project.productId]?.product?.brandName ?? 'the product')} />}
       {lab && (
         <div className="callout small" style={{ marginTop: '.5rem' }}>
           <strong>Proposed label (1.14.1.3)</strong>
@@ -145,12 +149,12 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
   const insert = () => {
     const s = list.find((x) => x.id === pick); if (!s) return;
     const el = area.current, at = el ? el.selectionStart : sec.text.length;
-    edit({ text: `${sec.text.slice(0, at)}${fieldToken(s)}${sec.text.slice(at)}` });
+    edit({ text: `${sec.text.slice(0, at)}${fieldToken(s, doc.rounding)}${sec.text.slice(at)}` });
     toast(`Inserted ${s.label} from ${s.kind === 'pool' ? s.dest : s.kind === 'nc' ? `${s.study} (${s.leaf})` : s.study ? `${s.study} ${s.dest}` : dc(s.leaf)}.`);
   };
   const relink = () => mutate((p) => {
     const d = p.module2.docs[code];
-    for (const s of Object.values(d.sections)) s.text = s.text.replace(FIELD, (m, id) => { const src = list.find((x) => x.id === id); return src ? fieldToken(src) : m; });
+    for (const s of Object.values(d.sections)) s.text = s.text.replace(FIELD, (m, id) => { const src = list.find((x) => x.id === id); return src ? fieldToken(src, d.rounding) : m; });
   });
   const stale = chk.findings.some((f) => f.stale);
   const words = docWords(doc), target = targetPages(project, code);
@@ -179,6 +183,7 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
   const place = () => { let r; if (mutate((p) => { r = placeSummary(p, seq.number, code); })) toast(`${r.message}${r.errors ? ` It still has ${r.errors} claim error${r.errors > 1 ? 's' : ''}; the validator will list them.` : ''}`, r.errors ? 'warn' : undefined); };
   const impact = useMemo(() => m2Impact(project, seq.number), [project, seq.number]);
   const replaces = replacesEarlier(project, seq.number, code);
+  const riskChanges = useMemo(() => (isClinical(code) ? cutRiskChanges(project) : []), [project, code]);
   const choose = (c) => { setCode(c); setHead(headingsFor(project, c)[0]?.code); setPick(''); setOut(''); };
   const title = (c) => (c === '2.5.6' ? '2.5.6 benefits and risks table' : c === '2.7.5' && code !== '2.7.5' ? '2.7.5 Literature References' : heads.find((x) => x.code === c)?.title ?? c);
 
@@ -190,6 +195,9 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
             <h2 style={{ fontSize: 'var(--step-1)', margin: 0 }}>Module 2 Summary Writer</h2>
             <span className="small muted">{nonc ? 'Write each nonclinical summary from the Module 4 studies. Insert each NOAEL and exposure margin from its study, and present the studies in the M4S order.' : clin ? 'Write each clinical summary from the study outputs and protocols. Insert results from their table so every number links to its source, and say no more than the results show.' : 'Write each summary from the dossier\'s own data. Insert values from their source so every claim links to Module 3, and fix what the checker finds before you place it.'}</span>
           </div>
+          <label className="field">Rounding of inserted values
+            <select value={doc.rounding ?? 'source'} onChange={(e) => mutate((p) => { getDoc(p, code).rounding = e.target.value; })}>{ROUNDING.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+          </label>
           <label className="field" style={{ minWidth: 260 }}>Document
             <select value={code} onChange={(e) => choose(e.target.value)}>
               {M2.docs.map((d) => <option key={d.code} value={d.code} disabled={!available(project, d.code)}>{d.code} {d.title}{BUILT.includes(d.code) ? (available(project, d.code) ? '' : ' (no Module 3 for this product)') : ` (Phase ${d.phase})`}</option>)}
@@ -219,6 +227,17 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
             const placedStale = Object.values(project.documents).some((d) => d.m2?.code === x.doc && checkDoc(project, { code: d.m2.code, sections: d.m2.sections, br: d.m2.br }).findings.some((f) => f.stale));
             return <li key={`${x.doc}${x.heading}`}><button className="btn ghost small" disabled={!available(project, x.doc)} onClick={() => { choose(x.doc); if (x.heading) setHead(x.heading); }}>{x.heading ?? x.doc}</button> {placedStale && <span className="pill medium">linked fields out of date</span>} <span className="muted">{x.why.join('; ')}</span></li>;
           })}</ul>
+        </section>
+      )}
+      {riskChanges.length > 0 && (
+        <section className="panel" aria-label="What the data cut changes in the label">
+          <h3 style={{ marginTop: 0 }}>What the new data cut changes in the label</h3>
+          <p className="small muted">Adverse events that are new, or that moved into another frequency band, since the previous data cut. Send each one to the Labelling Workbench as a labelling signal (on the Changes tab, “Fill from a signal file”), where it starts a label change; then update 2.5.6 and 2.7.4 to match the new label.</p>
+          <ul className="small">{riskChanges.map((c, i) => (
+            <li key={i}><strong>{c.term}</strong>, {c.arm}: {c.before} → {c.after} ({c.isNew ? 'new' : `now ${c.band}`}){c.warning ? `; under the warning “${c.warning}”` : c.inLabel ? '; in the label' : '; not in the label'}{' '}
+              <button className="btn ghost small" onClick={() => { const j = labellingSignal(project, c); const blob = new Blob([JSON.stringify(j, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `labelling-signal-${c.term.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast('Labelling signal saved. In the Labelling Workbench, use “Fill from a signal file” on the Changes tab.'); }}>Labelling signal (.json)</button>
+            </li>
+          ))}</ul>
         </section>
       )}
       {replaces && (
@@ -303,7 +322,7 @@ export default function Module2View({ project, seq, mutate, toast, setTab }) {
                     <span className="small muted">One row per study in {m2Doc(code).tabulated}, cells split by |.</span>
                   </div>
                 )}
-                <div className="callout small" style={{ marginTop: '.75rem' }}><strong>Preview</strong><Preview text={sec.text || ' '} list={list} /></div>
+                <div className="callout small" style={{ marginTop: '.75rem' }}><strong>Preview</strong><Preview text={sec.text || ' '} list={list} rounding={doc.rounding} /></div>
               </>
             )}
             {byHead(h.code).length > 0 && (
@@ -367,5 +386,43 @@ function LinkMapPanel({ project, seq, doc, code }) {
         </table>
       </div>
     </details>
+  );
+}
+
+// The value tree of 2.5.6, drawn from the table rows: the decision, then benefits and risks, then each
+// key benefit and risk with its absolute difference from the comparator.
+function ValueTree({ tree }) {
+  const leaves = [...tree.benefits.map((x) => ({ ...x, side: 'benefit' })), ...tree.risks.map((x) => ({ ...x, side: 'risk' }))];
+  const rowH = 44, top = 20, H = Math.max(2, leaves.length) * rowH + top * 2, W = 760;
+  const y = (i) => top + i * rowH + rowH / 2;
+  const mid = (side) => { const ix = leaves.map((l, i) => (l.side === side ? i : -1)).filter((i) => i >= 0); return ix.length ? (y(ix[0]) + y(ix.at(-1))) / 2 : H / 2; };
+  const clip = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+  return (
+    <figure style={{ margin: '.75rem 0 0' }}>
+      <figcaption className="small"><strong>Value tree</strong> <span className="muted">(drawn from the table; differences against the comparator)</span></figcaption>
+      <div className="table-wrap">
+        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`Value tree: ${tree.benefits.length} key benefits and ${tree.risks.length} key risks`} style={{ display: 'block', maxWidth: 'none', color: 'var(--text)' }}>
+          <g fill="none" stroke="var(--border-strong, #999)" strokeWidth="1.2">
+            {['benefit', 'risk'].map((side) => <path key={side} d={`M150 ${H / 2} C 190 ${H / 2}, 190 ${mid(side)}, 230 ${mid(side)}`} />)}
+            {leaves.map((l, i) => <path key={i} d={`M330 ${mid(l.side)} C 370 ${mid(l.side)}, 370 ${y(i)}, 410 ${y(i)}`} />)}
+          </g>
+          <rect x="8" y={H / 2 - 22} width="142" height="44" rx="6" fill="var(--surface-2)" stroke="var(--border-strong, #999)" />
+          <text x="79" y={H / 2 + 4} textAnchor="middle" fontSize="12" fill="currentColor">{clip(tree.root, 24)}</text>
+          {['benefit', 'risk'].map((side) => (
+            <g key={side}>
+              <rect x="230" y={mid(side) - 16} width="100" height="32" rx="6" fill={side === 'benefit' ? 'var(--ok-bg, #e5f4e4)' : 'var(--high-bg, #fbebeb)'} stroke="var(--border-strong, #999)" />
+              <text x="280" y={mid(side) + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill="currentColor">{side === 'benefit' ? 'Key benefits' : 'Key risks'}</text>
+            </g>
+          ))}
+          {leaves.map((l, i) => (
+            <g key={i}>
+              <rect x="410" y={y(i) - 18} width="342" height="36" rx="5" fill="var(--surface-2)" stroke={l.side === 'benefit' ? 'var(--ok, #2e7d32)' : 'var(--high, #c62828)'} />
+              <text x="420" y={y(i) - 3} fontSize="12" fontWeight="600" fill="currentColor">{clip(l.name, 46)}</text>
+              <text x="420" y={y(i) + 12} fontSize="11" fill="currentColor" opacity="0.8">{clip(l.diff, 56)}</text>
+            </g>
+          ))}
+        </svg>
+      </div>
+    </figure>
   );
 }

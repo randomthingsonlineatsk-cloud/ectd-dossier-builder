@@ -11,6 +11,7 @@ import { placeDoc, updateLeaf } from './ops.js';
 import { nonclinicalSources, nonclinicalFindings, studyOrder, nonclinicalCoverage, isNonclinical } from './nonclinical.js';
 import { poolSources } from './pooling.js';
 import { replacedFacts, replacesEarlier } from './lifecycle2.js';
+import { bandFindings } from './benefitrisk.js';
 import { similaritySources, similarityFindings, cesFindings, indiaFindings } from './variants.js';
 import { clinicalSources, clinicalFindings, coverage, referenceFindings, repetition, brFindings, indicationFinding, productStudies, studyLeaf, studyNames } from './clinical.js';
 
@@ -72,7 +73,18 @@ export function getDoc(project, code) {
   for (const h of headingsFor(project, code)) d.sections[h.code] ??= { text: '', na: false, reason: '' };
   return d;
 }
-export const fieldToken = (s) => `⟦${s.id}=${s.value}⟧`;
+// The rounding rule a document states for its inserted values: 'source' (as the source gives
+// them), or a number of decimals. A field inserted under the rule is current when it equals the
+// source value rounded the same way.
+export const ROUNDING = [['source', 'As in the source'], ['1', 'One decimal'], ['0', 'Whole numbers']];
+const rnd = (x, d) => (Math.round(Number(x) * 10 ** d + (Number(x) >= 0 ? 1e-9 : -1e-9)) / 10 ** d).toFixed(d);
+export function roundValue(value, rule) {
+  if (rule == null || rule === 'source') return value;
+  const d = Number(rule);
+  return String(value).replace(/-?\d+\.\d+/g, (m) => (m.split('.')[1].length > d ? rnd(m, d) : m));
+}
+export const fieldToken = (s, rule) => `⟦${s.id}=${roundValue(s.value, rule)}⟧`;
+export const fieldCurrent = (s, f, rule) => s.value === f.value || roundValue(s.value, rule) === f.value;
 export const renderText = (text) => text.replace(FIELD, (_, _id, v) => v);
 export const fieldsIn = (text) => [...text.matchAll(FIELD)].map((m) => ({ id: m[1], value: m[2] }));
 const plainOf = (text) => text.replace(FIELD, ' ');
@@ -180,7 +192,7 @@ export function checkDoc(project, doc, docs = project.module2?.docs ?? {}) {
     for (const f of fieldsIn(sec.text)) {
       const s = list.find((x) => x.id === f.id);
       if (!s) add('C2', h.code, 'error', `A linked field points to a source that no longer exists (${f.id}).`, { stale: true });
-      else if (s.value !== f.value) add('C2', h.code, 'error', `Linked field out of date: ${s.label} is now ${s.value} in ${s.leaf} (the text says ${f.value}).`, { source: s.id, stale: true });
+      else if (!fieldCurrent(s, f, doc.rounding)) add('C2', h.code, 'error', `Linked field out of date: ${s.label} is now ${s.value} in ${s.leaf} (the text says ${f.value}).`, { source: s.id, stale: true });
     }
     const claims = claimsIn(project, h.code, sec.text, list);
     for (const c of claims) {
@@ -208,6 +220,7 @@ export function checkDoc(project, doc, docs = project.module2?.docs ?? {}) {
 function checkClinical(project, doc, docs) {
   const list = sources(project);
   const pooled = new Set(list.filter((s) => s.kind === 'pool').flatMap((s) => [s.value, String(Number(s.value))]));
+  if (doc.rounding != null && doc.rounding !== 'source') for (const s of list) if (['result', 'pool'].includes(s.kind) && /\./.test(s.value)) { const v = roundValue(s.value, doc.rounding); pooled.add(v); pooled.add(String(Number(v))); }
   const findings = [];
   const add = (code, heading, severity, message, extra = {}) => findings.push({ code, heading, severity, message, ...extra });
   const heads = headingsFor(project, doc.code);
@@ -222,7 +235,7 @@ function checkClinical(project, doc, docs) {
     for (const f of fieldsIn(sec.text)) {
       const s = list.find((x) => x.id === f.id);
       if (!s) add('C2', h.code, 'error', `A linked field points to a result that is not in the study outputs now (${f.id}).`, { stale: true });
-      else if (s.value !== f.value) add('C2', h.code, 'error', `Linked field out of date: ${s.label} is now ${s.value} in ${s.study ?? s.leaf} ${s.dest} (the text says ${f.value}).`, { source: s.id, stale: true });
+      else if (!fieldCurrent(s, f, doc.rounding)) add('C2', h.code, 'error', `Linked field out of date: ${s.label} is now ${s.value} in ${s.study ?? s.leaf} ${s.dest} (the text says ${f.value}).`, { source: s.id, stale: true });
     }
     for (const x of clinicalFindings(project, doc.code, h.code, plainOf(sec.text), pooled)) findings.push(x);
     if (h.code === '2.5.IN') findings.push(...indiaFindings(project, h.code, plainOf(sec.text)));
@@ -235,7 +248,7 @@ function checkClinical(project, doc, docs) {
   if (doc.code === '2.5') {
     findings.push(...referenceFindings(doc.sections, '2.5.7'));
     findings.push(...repetition(doc, ['2.7.3', '2.7.4'].map((c) => docs[c]).filter(Boolean)));
-    if (!doc.sections['2.5.6.2']?.na) findings.push(...brFindings(project, doc.br?.rows ?? [], renderText(doc.sections['2.5.6.4']?.text ?? '')));
+    if (!doc.sections['2.5.6.2']?.na) findings.push(...brFindings(project, doc.br?.rows ?? [], renderText(doc.sections['2.5.6.4']?.text ?? '')), ...bandFindings(project, doc.br?.rows ?? []));
     const ind = indicationFinding(project, renderText(`${doc.sections['2.5.1']?.text ?? ''} ${doc.sections['2.5.6.1']?.text ?? ''}`));
     if (ind) findings.push({ ...ind, heading: '2.5.1' });
   } else {
@@ -276,7 +289,7 @@ function checkNonclinical(project, doc) {
     for (const f of fieldsIn(sec.text)) {
       const s = list.find((x) => x.id === f.id);
       if (!s) add('C2', h.code, 'error', `A linked field points to a study fact that no longer exists (${f.id}).`, { stale: true });
-      else if (s.value !== f.value) add('C2', h.code, 'error', `Linked field out of date: ${s.label} is now ${s.value} in ${s.leaf} (the text says ${f.value}).`, { source: s.id, stale: true });
+      else if (!fieldCurrent(s, f, doc.rounding)) add('C2', h.code, 'error', `Linked field out of date: ${s.label} is now ${s.value} in ${s.leaf} (the text says ${f.value}).`, { source: s.id, stale: true });
     }
     findings.push(...nonclinicalFindings(project, h.code, plainOf(sec.text)));
     if (h.maxPages && words(sec.text) / WORDS_PER_PAGE > h.maxPages) add('LEN', h.code, 'warning', `${h.title} is about ${Math.ceil(words(sec.text) / WORDS_PER_PAGE)} pages; M4S suggests no more than ${h.maxPages}.`);
@@ -346,7 +359,7 @@ export function placeSummary(project, seqNumber, code) {
     id, section: code, title: m2Doc(code).title, fileName: FILE[code] ?? `m2-${code.replace(/\./g, '-')}.pdf`,
     pages: chk.pages + 1, bookmarks: Math.max(2, heads.length), links: linksOf(project, doc), version,
     factOverrides: statedFacts(project, doc),
-    m2: { code, version, words: docWords(doc), sections: structuredClone(doc.sections), ...(doc.br ? { br: structuredClone(doc.br) } : {}), replaces: replacesEarlier(project, seqNumber, code), changeSummary: doc.changeSummary ?? '', trackedCopy: !!doc.trackedCopy, errors: chk.errors.length, placedAt: new Date().toISOString() },
+    m2: { code, version, words: docWords(doc), sections: structuredClone(doc.sections), ...(doc.br ? { br: structuredClone(doc.br) } : {}), rounding: doc.rounding ?? 'source', replaces: replacesEarlier(project, seqNumber, code), changeSummary: doc.changeSummary ?? '', trackedCopy: !!doc.trackedCopy, errors: chk.errors.length, placedAt: new Date().toISOString() },
     userId: project.userId, classId: project.classId ?? null,
   });
   // In this sequence already: point the leaf at the new version. In an earlier sequence: replace it.
@@ -368,5 +381,5 @@ export function placedSummaries(project, seqNumber) {
   return [...st.entries.values()].filter((e) => e.status === 'current').map((e) => ({ entry: e, doc: docForLeaf(project, e.leaf) })).filter((x) => x.doc?.m2);
 }
 export function checkPlaced(project, doc) {
-  return checkDoc(project, { code: doc.m2.code, sections: doc.m2.sections, br: doc.m2.br });
+  return checkDoc(project, { code: doc.m2.code, sections: doc.m2.sections, br: doc.m2.br, rounding: doc.m2.rounding });
 }

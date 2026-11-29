@@ -3,7 +3,7 @@
 // destination in the target PDF (a table, a specification, a study), and whether the target was
 // replaced after the summary was written.
 import { lifecycleState, docForLeaf, isRetireOp } from './model.js';
-import { sources, fieldsIn, headingsFor } from './module2.js';
+import { sources, fieldsIn, headingsFor, fieldCurrent } from './module2.js';
 import { studyData } from './clinical.js';
 
 // Named destinations a document holds: set on the document, or for a study report the titles of
@@ -34,7 +34,7 @@ export function linkMap(project, doc, viewSeq, placedSeq = null) {
     if (sec.na) continue;
     for (const f of fieldsIn(sec.text ?? '')) {
       const s = list.find((x) => x.id === f.id);
-      out.push({ kind: 'field', heading: hcode, headingTitle: heads[hcode] ?? hcode, id: f.id, label: s?.label ?? f.id, value: f.value, leaf: s?.leaf ?? null, dest: s?.dest ?? null, study: s?.study ?? null, sourceKind: s?.kind ?? 'module3', stale: !s || s.value !== f.value });
+      out.push({ kind: 'field', heading: hcode, headingTitle: heads[hcode] ?? hcode, id: f.id, label: s?.label ?? f.id, value: f.value, leaf: s?.leaf ?? null, dest: s?.dest ?? null, study: s?.study ?? null, sourceKind: s?.kind ?? 'module3', stale: !s || !fieldCurrent(s, f, doc.rounding) });
     }
     for (const m of plain(sec.text).matchAll(XREF)) if (m[1] !== doc.code && !m[1].startsWith(`${doc.code}.`)) out.push({ kind: 'xref', heading: hcode, headingTitle: heads[hcode] ?? hcode, leaf: m[1], label: `Cross-reference to ${m[1]}` });
   }
@@ -70,7 +70,7 @@ export const LINK_STATUS = {
 /** Validator findings for a placed Module 2 document (rules M2-15 to M2-18). */
 export function linkFindings(project, doc, seqNumber, placedSeq) {
   const m2 = doc.m2; if (!m2) return [];
-  const links = linkMap(project, { code: m2.code, sections: m2.sections }, seqNumber, placedSeq);
+  const links = linkMap(project, { code: m2.code, sections: m2.sections, rounding: m2.rounding }, seqNumber, placedSeq);
   const f = [];
   for (const l of links) {
     if (l.status === 'no-destination') f.push({ rule: 'M2-15', key: `${l.heading}:${l.id}`, message: `${l.label} points to "${l.dest}", which is not in ${l.target?.title ?? l.leaf}.` });
@@ -79,4 +79,17 @@ export function linkFindings(project, doc, seqNumber, placedSeq) {
   if (m2.code === '2.7.3') for (const l of links.filter((x) => x.kind === 'field' && x.leaf && !/^5\./.test(x.leaf))) f.push({ rule: 'M2-17', key: `out:${l.id}`, message: `An efficacy claim in 2.7.3 (${l.label}) links to ${l.leaf}, outside Module 5.` });
   if (m2.code === '2.5' && !links.some((l) => /^2\.7(\.|$)/.test(l.leaf ?? ''))) f.push({ rule: 'M2-18', key: '2.5:2.7', message: '2.5 does not link to the 2.7 summaries it interprets. Refer to 2.7.3 and 2.7.4 where the overview draws on them.' });
   return f;
+}
+
+/** M2-19: each reference listed in 2.5.7 or 2.7.5 has its copy in 5.4 (a collective "Literature
+ *  References" document counts for all of them). */
+export function referenceCopyFindings(project, doc, seqNumber) {
+  const m2 = doc.m2; if (!m2 || !['2.5', '2.7.5'].includes(m2.code)) return [];
+  const list = m2.sections[m2.code === '2.5' ? '2.5.7' : '2.7.5'];
+  if (!list || list.na) return [];
+  const refs = String(list.text ?? '').split('\n').map((l) => /^\s*\[?(\d+)[\].]\s*(.+)$/.exec(l)).filter(Boolean).map((m) => ({ n: m[1], text: m[2], author: /^([A-Z][A-Za-z'-]+)/.exec(m[2].replace(/^(Sample|Example)\s+Author\s+/, ''))?.[1] ?? m[2].split(/[ ,.]/)[0] }));
+  if (!refs.length) return [];
+  const in54 = [...lifecycleState(project, seqNumber).entries.values()].filter((e) => e.status === 'current' && e.leaf.nodeCode.startsWith('5.4') && !isRetireOp(e.leaf.operation)).map((e) => docForLeaf(project, e.leaf)?.title ?? e.leaf.title ?? '');
+  if (in54.some((t) => /literature references/i.test(t))) return [];
+  return refs.filter((r) => !in54.some((t) => t.toLowerCase().includes(r.author.toLowerCase()) || t.toLowerCase().includes(r.text.slice(0, 30).toLowerCase()))).map((r) => ({ rule: 'M2-19', key: `ref:${m2.code}:${r.n}`, message: `Reference ${r.n} in ${m2.code === '2.5' ? '2.5.7' : '2.7.5'} (${r.text.slice(0, 60)}${r.text.length > 60 ? '…' : ''}) has no copy in 5.4.` }));
 }

@@ -1,6 +1,6 @@
 // Module 2 in the consistency matrix (Phase 7A): every value a placed Module 2 document quotes,
 // linked or typed, beside the source it comes from in Module 3, 4 or 5.
-import { placedSummaries, sources, fieldsIn, claimsIn, checkPlaced } from './module2.js';
+import { placedSummaries, sources, fieldsIn, claimsIn, checkPlaced, fieldCurrent } from './module2.js';
 import { INDEX } from './tree.js';
 const order = (code) => { const i = INDEX.order.indexOf(code); return i < 0 ? 1e6 : i; };
 
@@ -16,7 +16,7 @@ export function m2Matrix(project, seqNumber) {
       if (sec.na) continue;
       for (const f of fieldsIn(sec.text ?? '')) {
         const s = list.find((x) => x.id === f.id); if (!s) continue;
-        row(s).cells[code] = { value: f.value, kind: 'linked', status: f.value === s.value ? 'ok' : 'stale', heading: h };
+        row(s).cells[code] = { value: f.value, kind: 'linked', status: fieldCurrent(s, f, doc.m2.rounding) ? 'ok' : 'stale', heading: h };
       }
       if (['2.2', '2.3'].includes(code)) for (const c of claimsIn(project, h, sec.text ?? '', list)) {
         const r = row(c.source); if (r.cells[code]?.kind === 'linked' && r.cells[code].status === 'ok' && c.ok) continue;
