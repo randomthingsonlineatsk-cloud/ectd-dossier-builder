@@ -183,7 +183,7 @@ export function SecBriefing({ project }) {
         <thead><tr><th>Briefing material</th><th>From</th><th>Ready</th></tr></thead>
         <tbody>{items.map((i) => <tr key={i.id}><td className="small">{i.label}</td><td className="small">{i.where}</td><td><span className={`pill ${i.ready ? 'ok' : ''}`}>{i.ready ? 'ready' : 'not yet'}</span></td></tr>)}</tbody>
       </table></div>
-      <p className="small muted">The waiver item and the local trial wording are checked by C17. The countries and categories of the DCGI order of 7 August 2024 are as reported; the order itself was not among the CDSCO documents checked.</p>
+      <p className="small muted">The waiver item and the local trial wording are checked by C17. The countries and categories come from the DCGI order of 7 August 2024 under Rule 101 (File No. DC-DT-15011(11)/85/2024).</p>
     </details>
   );
 }

@@ -568,7 +568,7 @@
     {
      "code": "2.5.IN",
      "title": "India: the local clinical trial or its waiver",
-     "guide": "For India: whether a local clinical trial was done, or why it should be waived under Rule 101 of the New Drugs and Clinical Trials Rules, 2019 (the DCGI order of 7 August 2024 names the US, the UK, Japan, Australia, Canada and the EU, and five categories of new drug). Say where the product is approved, which category applies, and how the data apply to Indian patients (ICH E5). CDSCO's draft guidance on Subject Expert Committee procedures asks for a detailed justification of the waiver and the regulatory status in other countries; the order's countries and categories are as reported.",
+     "guide": "For India: whether a local clinical trial was done, or why it should be waived under Rule 101 of the New Drugs and Clinical Trials Rules, 2019 (the DCGI order of 7 August 2024, File No. DC-DT-15011(11)/85/2024, names the US, the UK, Japan, Australia, Canada and the EU, and five categories of new drug). Say where the product is approved, which category applies, and how the data apply to Indian patients (ICH E5). CDSCO's draft guidance on Subject Expert Committee procedures asks for a detailed justification of the waiver and the regulatory status in other countries.",
      "required": true,
      "regions": [
       "IN"
