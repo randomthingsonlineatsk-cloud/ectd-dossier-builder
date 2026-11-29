@@ -93,7 +93,7 @@ export function defaultSettings(productId, opt = null) {
     },
     // Japan submission unit (eCTD v4.0) and India portal details.
     jp: { receptionNumber: '', brandName: p.product.brandName, janName: p.product.inn, applicantName: p.applicant.name, productCategory: 'jp_1_1' },
-    in: { agentName: '', agentAddress: '' },
+    in: { agentName: '', agentAddress: '', approvedAbroad: '', gctIndian: '' },
     // Canada transaction information and the Swiss envelope.
     ca: { dossierId: '', dossierType: 'Pharmaceutical Dossier', activityLead: 'Pharmaceutical' },
     ch: { applicationNumber: '', swissmedicNumber: 'pending', galenicFolder: 'tablets', galenicName: 'Filmtabletten', galenicLang: 'de', article13: 'no' },
@@ -274,6 +274,17 @@ export function touch(project) {
 const APP_LABEL = { nda: 'NDA', anda: 'ANDA', bla: 'BLA', 'bla-351k': 'BLA', maa: 'MAA', ind: 'IND', dmf: 'DMF' };
 const lc = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 
+// CDSCO circular F. No. ND-11011(13)/2/2026-eoffice of 10 August 2026: an application to import and
+// market a new drug not approved anywhere in the world, resting on phase III global clinical trials
+// (ongoing or completed) with Indian subjects, is examined by the IND Division at CDSCO (HQ), New Delhi.
+export const IND_DIVISION_CIRCULAR = 'CDSCO circular F. No. ND-11011(13)/2/2026-eoffice of 10 August 2026';
+export const indiaNewDrugApp = (seq) => ['new-drug-import', 'new-drug-manufacture'].includes(seq?.submissionType) && seq?.subType !== 'query-response';
+/** Which CDSCO division examines an India new drug application: 'ind' under the circular, 'nd' otherwise, null if not yet stated. */
+export function indiaDivision(project) {
+  const i = project.settings?.in ?? {};
+  if (!i.approvedAbroad || (i.approvedAbroad === 'no' && !i.gctIndian)) return null;
+  return i.approvedAbroad === 'no' && i.gctIndian === 'yes' ? 'ind' : 'nd';
+}
 export function coverLetterText(project, seq) {
   // A sequence started from a Variations Classifier change package uses that letter.
   if (seq.changePackage?.coverLetter) return `${seq.changePackage.coverLetter}\n\neCTD sequence ${seq.number} - ${seq.submissionType} / ${seq.subType}`;
@@ -338,12 +349,14 @@ export function coverLetterText(project, seq) {
   }
   if (project.region === 'IN') {
     const form = seq.submissionType === 'new-drug-manufacture' ? 'Form CT-21' : 'Form CT-18';
+    const ind = indiaNewDrugApp(seq) && indiaDivision(project) === 'ind';
     return [...head,
       'To: The Central Licensing Authority',
+      ...(ind ? ['Attention: IND Division, CDSCO (HQ), New Delhi'] : []),
       `Re: ${seq.subType === 'query-response' ? 'Response to query' : `Application in ${form}`} - ${prod}`, '',
       seq.subType === 'query-response'
         ? `${s.applicant.name}, through its authorised agent in India${s.in?.agentName ? ` (${s.in.agentName})` : ''}, submits responses to the query letter. ${seq.description || ''}`.trim()
-        : `${s.applicant.name}, through its authorised agent in India${s.in?.agentName ? ` (${s.in.agentName})` : ''}, applies for permission to ${seq.submissionType === 'new-drug-manufacture' ? 'manufacture' : 'import'} ${prod} for sale or distribution under the New Drugs and Clinical Trials Rules, 2019. The dossier follows the CTD format with the India Module 1 and is uploaded through the online portal.`,
+        : `${s.applicant.name}, through its authorised agent in India${s.in?.agentName ? ` (${s.in.agentName})` : ''}, applies for permission to ${seq.submissionType === 'new-drug-manufacture' ? 'manufacture' : 'import'} ${prod} for sale or distribution under the New Drugs and Clinical Trials Rules, 2019. The dossier follows the CTD format with the India Module 1 and is uploaded through the online portal.${ind ? ` The drug is not yet approved in any country; the application rests on phase III global clinical trials with Indian subjects, so it is submitted to the IND Division as the ${IND_DIVISION_CIRCULAR} directs.` : ''}`,
       ...contact].join('\n');
   }
   if (project.region === 'EU') {

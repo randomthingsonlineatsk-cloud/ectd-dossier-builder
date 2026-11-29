@@ -1,6 +1,6 @@
 import React from 'react';
 import { REGION_PACKS, displayCode as dc } from '../../engine/tree.js';
-import { coverLetterText, coverSection, docForLeaf, PRODUCTS, isRetireOp } from '../../engine/model.js';
+import { coverLetterText, coverSection, docForLeaf, PRODUCTS, isRetireOp, indiaDivision, IND_DIVISION_CIRCULAR } from '../../engine/model.js';
 import { m1Checklist } from '../../engine/validate.js';
 import { addCoverLetter } from '../../engine/ops.js';
 
@@ -177,6 +177,19 @@ export default function Module1({ project, seq, mutate, toast, setTab, focusNode
             <>
               <label className="field">Authorised agent in India <small>needed when the applicant is outside India (import applications)</small><input type="text" value={s.in.agentName} onChange={(e) => setSetting('in.agentName', e.target.value)} /></label>
               <label className="field">Agent address<input type="text" value={s.in.agentAddress} onChange={(e) => setSetting('in.agentAddress', e.target.value)} /></label>
+              <label className="field">Approved in any country? <small>decides the CDSCO division</small>
+                <select value={s.in.approvedAbroad ?? ''} onChange={(e) => setSetting('in.approvedAbroad', e.target.value)}>
+                  <option value="">Choose…</option><option value="yes">Yes, approved in at least one country</option><option value="no">No, not approved anywhere yet</option>
+                </select>
+              </label>
+              {s.in.approvedAbroad === 'no' && (
+                <label className="field">Phase III global clinical trials with Indian subjects? <small>ongoing or completed</small>
+                  <select value={s.in.gctIndian ?? ''} onChange={(e) => setSetting('in.gctIndian', e.target.value)}>
+                    <option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option>
+                  </select>
+                </label>
+              )}
+              {indiaDivision(project) === 'ind' && <p className="small callout" style={{ flexBasis: '100%' }}>Under {IND_DIVISION_CIRCULAR}, this application is examined by the IND Division, CDSCO (HQ), New Delhi. The generated covering letter is addressed there.</p>}
               <label className="field">Regulatory contact<input type="text" value={s.applicant.contact} onChange={(e) => setSetting('applicant.contact', e.target.value)} /></label>
             </>
           ) : eu ? (

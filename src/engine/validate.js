@@ -1,7 +1,7 @@
 // Rule engine for the eCTD v3.2.2 profiles (US and EU core rules).
 import rulesData from '../data/rules.json' with { type: 'json' };
 import { INDEX, ancestors, REGION_PACKS, displayCode as dc, inRegion, euCountry } from './tree.js';
-import { docForLeaf, leafPath, lifecycleState, seqByNumber, sortedSequences, PRODUCTS, optionFor, isRetireOp } from './model.js';
+import { docForLeaf, leafPath, lifecycleState, seqByNumber, sortedSequences, PRODUCTS, optionFor, isRetireOp, indiaDivision, indiaNewDrugApp } from './model.js';
 import { needsStudyTag, isValidTag, suggestedStudy } from './stf.js';
 import { checkPlaced } from './module2.js';
 import { pools, poolFindings } from './pooling.js';
@@ -134,6 +134,15 @@ export function validate(project, seqNumber) {
     ['duns', s.applicant?.duns, 'D-U-N-S number'],
   ];
   for (const [k, v, label] of meta) if (!String(v ?? '').trim()) add('BB-06', k, `${label} is missing from the regional metadata.`, { nodeCode: m1Root });
+  // India: which CDSCO division examines a new drug application (circular of 10 August 2026)
+  if (inR && indiaNewDrugApp(seq)) {
+    const div = indiaDivision(project);
+    if (!div) add('IN-13', 'status', 'State whether the drug is approved in any country and, if not, whether phase III global clinical trials with Indian subjects support it: that decides which CDSCO division examines the application.', { nodeCode: 'in:1.1' });
+    else if (div === 'ind') {
+      const letters = [...lifecycleState(project, seq.number).entries.values()].filter((e) => e.status === 'current' && e.leaf.nodeCode === 'in:1.1').map((e) => docForLeaf(project, e.leaf)?.content ?? '');
+      if (letters.length && !letters.some((t) => /IND Division/i.test(t))) add('IN-13', 'division', 'The drug is not approved anywhere and rests on phase III global clinical trials with Indian subjects, so the application goes to the IND Division, CDSCO (HQ): address the covering letter there.', { nodeCode: 'in:1.1' });
+    }
+  }
 
   if (v4 && !(/^\d{4}$/.test(seq.number) && parseInt(seq.number, 10) >= 1)) add('V4-02', 'number', `Sequence ${seq.number} would be numbered 0; v4.0 starts at 1.`, { nodeCode: m1Root });
   if (v4) {

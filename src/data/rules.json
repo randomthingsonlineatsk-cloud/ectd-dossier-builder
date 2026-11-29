@@ -792,6 +792,14 @@
    "fix": "Place the investigator's undertaking."
   },
   {
+   "id": "IN-13",
+   "family": "Module 1 (India)",
+   "severity": "Medium",
+   "title": "A new drug not approved anywhere, with Indian subjects in phase III global trials, goes to the IND Division",
+   "explain": "Under CDSCO's circular F. No. ND-11011(13)/2/2026-eoffice of 10 August 2026, an application to import and market a new drug that is not approved anywhere in the world, resting on phase III global clinical trials (ongoing or completed) with Indian subjects, is examined by the IND Division at CDSCO (HQ), New Delhi, because it needs a full evaluation of the nonclinical and clinical data under the NDCT Rules, 2019.",
+   "fix": "Record the approval status and the global trials in the India settings, and address the covering letter to the IND Division, CDSCO (HQ)."
+  },
+  {
    "id": "CA-01",
    "family": "Module 1 (Canada)",
    "severity": "High",

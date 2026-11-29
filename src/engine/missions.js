@@ -33,7 +33,7 @@ export function buildComplete(project, { exclude = () => false } = {}) {
   const prod = PRODUCTS[project.productId];
   if (project.region === 'EU') s.eu.trackingNumber = project.appType === 'asmf' ? 'EMEA/ASMF/01234' : ({ decentralised: 'NL/H/1234/001-002/DC', 'mutual-recognition': 'DE/H/0126/001/MR', national: 'IE/2026/00123' })[s.eu.procedureType] ?? 'EMEA/H/C/006123';
   else if (project.region === 'JP') s.jp.receptionNumber = '2026000123';
-  else if (project.region === 'IN') s.in.agentName = 'Kestrel Regulatory Services Pvt. Ltd., Mumbai';
+  else if (project.region === 'IN') Object.assign(s.in, { agentName: 'Kestrel Regulatory Services Pvt. Ltd., Mumbai', approvedAbroad: s.in.approvedAbroad || 'yes' });
   else if (project.region === 'CA') s.ca.dossierId = 'e123456';
   else if (project.region === 'CH') s.ch.applicationNumber = '123456789';
   else if (project.region === 'CN') Object.assign(s.cn, { applicationNumber: 'x202612345', productNumber: '2026000123', contactName: 'Wei Lin', contactPhone: '+86 21 5555 0100', contactEmail: 'wei.lin@halcyon-ridge.example' });

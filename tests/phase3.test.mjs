@@ -193,4 +193,20 @@ await t('planning: critical path, late rows, reuse for another country', async (
   assert.match(P.csv([{ a: 'x, "y"' }], [['a', 'A']]), /"x, ""y"""/);
 });
 
+await t('India: the IND Division circular of 10 August 2026 (IN-13)', async () => {
+  const p = createProject({ name: 'x', productId: 'nce-tablet', region: 'IN', appType: 'nda', user: { id: 'u' } });
+  const n = p.sequences[0].number;
+  const ids = () => validate(p, n).findings.filter((f) => f.ruleId === 'IN-13').map((f) => f.message);
+  assert.ok(p.sequences[0].submissionType === 'new-drug-import' || p.sequences[0].submissionType === 'new-drug-manufacture');
+  assert.match(ids()[0], /decides which CDSCO division/);
+  p.settings.in.approvedAbroad = 'yes';
+  assert.deepEqual(ids(), []);
+  p.settings.in.approvedAbroad = 'no'; p.settings.in.gctIndian = 'yes';
+  const { doc } = addCoverLetter(p, n);
+  assert.match(doc.content, /Attention: IND Division, CDSCO \(HQ\), New Delhi/); assert.match(doc.content, /ND-11011\(13\)\/2\/2026-eoffice/);
+  assert.deepEqual(ids(), []);
+  doc.content = doc.content.replace(/.*IND Division.*\n/, '').replace(/ The drug is not yet approved[^\n]*/, '');
+  assert.match(ids()[0], /IND Division, CDSCO \(HQ\)/);
+});
+
 console.log(`\n${pass} phase 3 tests passed`);
