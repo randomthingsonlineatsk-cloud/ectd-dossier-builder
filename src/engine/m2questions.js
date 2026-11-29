@@ -55,6 +55,7 @@ export function unmetNeeds(p, q, m2) {
     if (n.pattern) ok = new RegExp(n.pattern, 'i').test(renderText(text));
     if (n.table) { const t = hasTable(p, m2.sections, n.table); ok = t.present && t.current; }
     if (n.fields) ok = n.fields.every((id) => fieldsIn(text).some((f) => f.id === id && list.get(id) === f.value));
+    if (n.fieldsPrefix) ok = ok && fieldsIn(text).filter((f) => f.id.startsWith(n.fieldsPrefix) && list.get(f.id) === f.value).length >= (n.min ?? 1);
     if (n.structuredBR) ok = structuredComplete(p, m2.br);
     if (n.noFindings) ok = !!text.trim() && !checkDoc(p, { code: m2.code, sections: m2.sections, br: m2.br, rounding: m2.rounding, blocks: m2.blocks, jp: m2.jp }).findings.some((f) => f.heading === n.heading && n.noFindings.includes(f.code));
     if (!ok) out.push(n.say);

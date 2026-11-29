@@ -160,4 +160,61 @@ await t('India: the SEC waiver question and the briefing material', async () => 
   assert.ok(secBriefing(p, s1.number).find((x) => x.id === 'waiver').ready);
 });
 
+await t('agency questions for Talmisartan, Selvanta and Glyvantra', async () => {
+  const { sources: srcOf, placeSummary: place, getDoc: doc } = await import('../src/engine/module2.js');
+  const tk = (p, s) => `⟦${s.id}=${s.value}⟧`;
+  const run = (pid, app, write) => {
+    const p = createProject({ name: 'x', productId: pid, region: 'US', appType: app, user: { id: 'u' } });
+    const s0 = p.sequences[0].number; p.sequences[0].status = 'published';
+    ensureReview(p).clock.started = true;
+    const qs = raiseModule2Questions(p, s0);
+    const s1 = createSequence(p, { subType: 'amendment', submissionType: p.sequences[0].submissionType, description: 'Response' });
+    assert.ok(qs.length >= 2, pid);
+    const codes = write(p, srcOf(p));
+    for (const c of codes) place(p, s1.number, c);
+    for (const q of qs) assert.ok(m2QuestionStatus(p, q, s1.number).met, `${pid} ${q.m2id}: ${m2QuestionStatus(p, q, s1.number).note}`);
+    return qs.length;
+  };
+  assert.equal(run('generic-tablet', 'anda', (p, S) => {
+    const d = doc(p, '2.3'), f = (id) => tk(p, S.find((x) => x.id === id));
+    d.sections['2.3.P.5'].text = `Dissolution: ${f('p-diss')}, set from the reference listed drug's dissolution profile (3.2.P.5.1).`;
+    d.sections['2.3.S.4'].text = `Particle size (d90): ${f('s-psd')}, controlled because it affects dissolution.`;
+    const b = doc(p, '2.7.1');
+    b.sections['2.7.1.2'].text = `In the fed study AGL-BE-102, the Cmax ratio was ${f('AGL-BE-102.k.cmax')}, AUC0-t ${f('AGL-BE-102.k.auct')} and AUC0-inf ${f('AGL-BE-102.k.auci')}, all within 80.00–125.00%.`;
+    return ['2.3', '2.7.1'];
+  }), 3);
+  assert.equal(run('biosimilar-mab', 'bla-351k', (p, S) => {
+    const d = doc(p, '2.3'), f = (id) => tk(p, S.find((x) => x.id === id));
+    d.sections['2.3.P.8'].text = `A shelf life of ${f('p-shelf')} is proposed; store at ${f('p-storage')} (3.2.P.8.1).`;
+    const sim = S.filter((x) => x.id.startsWith('sim.'));
+    d.sections['2.3.SIM'].text = vx.qosB['2.3.SIM'];
+    const c = doc(p, '2.5');
+    c.sections['2.5.5'].text = `Immunogenicity was similar: anti-drug antibodies by day 85 in BMB-101 were ${f('BMB-101.k.ada')}, and by week 30 in BMB-301 ${f('BMB-301.k.ada')}.`;
+    void sim;
+    return ['2.3', '2.5'];
+  }) >= 0, true);
+  assert.equal(run('glv-tablet', 'nda', (p, S) => {
+    const pick = (re) => S.find((x) => x.id.startsWith('GLV-12-301.T') && re.test(x.label));
+    const e = doc(p, '2.7.3');
+    const diffs = S.filter((x) => x.id.startsWith('GLV-12-301.T') && /Difference from placebo/.test(x.label)).slice(0, 3);
+    e.sections['2.7.3.2'].text = `In GLV-12-301, HbA1c fell more with GLV-12 than with placebo at Week 26: ${diffs.map((x) => tk(p, x)).join(', ')}.`;
+    const s4 = doc(p, '2.7.4');
+    const cv = S.filter((x) => x.id.startsWith('GLV-12-301.T') && /infarction|ischaemia/i.test(x.label)).slice(0, 2);
+    s4.sections['2.7.4.2'].text = `In GLV-12-301, one heart muscle infarction and one transient brain ischaemia were reported on 10 mg: ${cv.map((x) => tk(p, x)).join(' and ')}.`;
+    void pick;
+    return ['2.7.3', '2.7.4'];
+  }), 2);
+});
+
+await t('Japan: sample translations for 2.2, the key 2.3 headings and 2.7.4 agree with the English', async () => {
+  const ex = (await import('../src/data/m2-ostrevia.json', { with: { type: 'json' } })).default;
+  const nc = (await import('../src/data/m2-nonclinical.json', { with: { type: 'json' } })).default;
+  const p = proj('JP', 'nda');
+  for (const [code, src, keys] of [['2.2', ex.introModel, ['2.2']], ['2.3', ex.qosModel, ['2.3.intro', '2.3.S.1', '2.3.P.1', '2.3.P.5', '2.3.P.8']], ['2.7.4', nc.drafts274, Object.keys(nc.drafts274)]]) {
+    const d = getDoc(p, code);
+    for (const k of keys) { d.sections[k].text = src[k]; d.sections[k].ja = sampleFor(k); assert.ok(sampleFor(k), k); }
+    assert.deepEqual(japanFindings(p, d), [], code);
+  }
+});
+
 console.log(`Module 2 answers: ${n} tests passed`);

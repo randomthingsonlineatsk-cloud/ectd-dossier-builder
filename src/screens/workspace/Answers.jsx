@@ -151,7 +151,7 @@ export function JapaneseText({ project, doc, code, h, sec, edit, mutate, toast }
       <label className="field"><span>日本語 <span className="muted small">(Japanese){jaTitle(h.code) ? `: ${jaTitle(h.code)}` : ''}</span></span>
         <textarea lang="ja" rows={7} value={sec.ja ?? ''} onChange={(e) => edit({ ja: e.target.value })} aria-describedby="m2-ja-help" />
       </label>
-      <p id="m2-ja-help" className="small muted">Module 2 is filed in Japanese. Keep every linked field ⟦…⟧ as it is in the English; the checker compares the linked values and the numbers with units in both versions. {tr.done} of {tr.total} headings translated.
+      <p id="m2-ja-help" className="small muted">Module 2 is filed in Japanese. Keep every linked field ⟦…⟧ as it is in the English; the checker compares the linked values and the numbers with units in both versions. {tr.done} of {tr.total} headings translated.{sample && <> {JA.samplesNote}</>}
         {sample && !(sec.ja ?? '').trim() && <> <button className="btn ghost small" onClick={() => { edit({ ja: sample }); toast('Sample translation inserted (fictional, for training). Check it against the English.'); }}>Insert the sample translation</button></>}</p>
     </div>
   );

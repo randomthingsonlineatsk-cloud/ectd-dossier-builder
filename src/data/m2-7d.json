@@ -106,6 +106,167 @@
           }
         ]
       }
+    ],
+    "generic-tablet": [
+      {
+        "id": "tal-q-diss",
+        "doc": "2.3",
+        "heading": "2.3.P.5",
+        "concern": "other",
+        "text": "The QOS does not state the dissolution acceptance criterion. In 2.3.P.5, give the criterion as in the drug product specification (3.2.P.5.1), linked to it, and say how it was set from the reference product's dissolution profile.",
+        "needs": [
+          {
+            "heading": "2.3.P.5",
+            "fields": [
+              "p-diss"
+            ],
+            "say": "2.3.P.5 does not link the dissolution criterion from 3.2.P.5.1."
+          },
+          {
+            "heading": "2.3.P.5",
+            "pattern": "reference (listed )?(drug|product)|RLD|profile",
+            "say": "2.3.P.5 does not say how the criterion relates to the reference product."
+          }
+        ]
+      },
+      {
+        "id": "tal-q-psd",
+        "doc": "2.3",
+        "heading": "2.3.S.4",
+        "concern": "other",
+        "text": "The drug substance particle size limit (d90) is not in 2.3.S.4. State it, linked to 3.2.S.4.1, and explain its link to dissolution.",
+        "needs": [
+          {
+            "heading": "2.3.S.4",
+            "fields": [
+              "s-psd"
+            ],
+            "say": "2.3.S.4 does not link the d90 limit."
+          },
+          {
+            "heading": "2.3.S.4",
+            "pattern": "dissolution",
+            "say": "2.3.S.4 does not relate the particle size to dissolution."
+          }
+        ]
+      },
+      {
+        "id": "tal-q-be",
+        "doc": "2.7.1",
+        "heading": "2.7.1.2",
+        "concern": "major",
+        "text": "2.7.1 does not give the 90% confidence intervals of the fed bioequivalence study AGL-BE-102. State the Cmax, AUC0-t and AUC0-inf ratios with their 90% CIs, linked to the study's results.",
+        "needs": [
+          {
+            "heading": "2.7.1.2",
+            "fieldsPrefix": "AGL-BE-102.k.",
+            "min": 3,
+            "say": "2.7.1.2 does not link the three AGL-BE-102 ratios with their 90% CIs."
+          }
+        ]
+      }
+    ],
+    "biosimilar-mab": [
+      {
+        "id": "sel-q-charge",
+        "doc": "2.3",
+        "heading": "2.3.SIM",
+        "concern": "major",
+        "text": "Acidic charge variants of Selvanta are outside the similarity range. In 2.3.SIM, explain the difference, the further characterisation done and why it does not affect binding, potency or clearance.",
+        "needs": [
+          {
+            "heading": "2.3.SIM",
+            "noFindings": [
+              "C16"
+            ],
+            "say": "2.3.SIM does not yet explain every attribute outside its range (C16)."
+          },
+          {
+            "heading": "2.3.SIM",
+            "pattern": "acidic",
+            "say": "2.3.SIM does not discuss the acidic charge variants."
+          }
+        ]
+      },
+      {
+        "id": "sel-q-ada",
+        "doc": "2.5",
+        "heading": "2.5.5",
+        "concern": "other",
+        "text": "Compare the immunogenicity of Selvanta and Arventa in 2.5.5: the anti-drug antibody rates in BMB-101 and BMB-301, linked to the studies.",
+        "needs": [
+          {
+            "heading": "2.5.5",
+            "fieldsPrefix": "BMB-",
+            "min": 2,
+            "say": "2.5.5 does not link the anti-drug antibody results."
+          },
+          {
+            "heading": "2.5.5",
+            "pattern": "anti-drug antibod|immunogenic",
+            "say": "2.5.5 does not discuss immunogenicity."
+          }
+        ]
+      },
+      {
+        "id": "sel-q-shelf",
+        "doc": "2.3",
+        "heading": "2.3.P.8",
+        "concern": "other",
+        "text": "State the proposed shelf life and storage condition of the drug product in 2.3.P.8, linked to 3.2.P.8.1.",
+        "needs": [
+          {
+            "heading": "2.3.P.8",
+            "fields": [
+              "p-shelf",
+              "p-storage"
+            ],
+            "say": "2.3.P.8 does not link the shelf life and the storage condition."
+          }
+        ]
+      }
+    ],
+    "glv-tablet": [
+      {
+        "id": "glv-q-primary",
+        "doc": "2.7.3",
+        "heading": "2.7.3.2",
+        "concern": "major",
+        "text": "2.7.3 does not give the primary efficacy result of GLV-12-301. State the HbA1c change from baseline at Week 26 for each dose against placebo, with the difference and its 95% CI, linked to Table 14.2.1.",
+        "needs": [
+          {
+            "heading": "2.7.3.2",
+            "fieldsPrefix": "GLV-12-301.T",
+            "min": 3,
+            "say": "2.7.3.2 does not link at least three results from GLV-12-301's output tables."
+          },
+          {
+            "heading": "2.7.3.2",
+            "pattern": "HbA1c",
+            "say": "2.7.3.2 does not name the primary endpoint (HbA1c)."
+          }
+        ]
+      },
+      {
+        "id": "glv-q-cv",
+        "doc": "2.7.4",
+        "heading": "2.7.4.2",
+        "concern": "other",
+        "text": "2.7.4.2 does not discuss the cardiovascular events in GLV-12-301 (heart muscle infarction and transient brain ischaemia). Give the number in each arm, linked to Table 14.3.1, and their assessment.",
+        "needs": [
+          {
+            "heading": "2.7.4.2",
+            "pattern": "infarction|isch(a)?emi",
+            "say": "2.7.4.2 does not discuss the cardiovascular events."
+          },
+          {
+            "heading": "2.7.4.2",
+            "fieldsPrefix": "GLV-12-301.T",
+            "min": 2,
+            "say": "2.7.4.2 does not link the event counts from GLV-12-301."
+          }
+        ]
+      }
     ]
   },
   "fdaFramework": {
@@ -378,7 +539,17 @@
       "2.5.6.1": "ステロイド外用剤でコントロールされない中等症から重症の慢性手湿疹の成人患者には承認された経口治療薬がなく、選択肢は適応外の全身性免疫抑制薬であり、それ自体にリスクがある。",
       "2.5.6.2": "主なベネフィットは、手湿疹の消失（IGA-CHE治療成功）並びにその範囲及び重症度の大きな改善（HECSI-75）である。ベネフィット表では、これらを不確実性とともに評価している。",
       "2.5.6.3": "主なリスクは、申請する添付文書に記載したSTRK1阻害薬のクラスリスク、すなわち重篤な感染症、悪性腫瘍及び血栓症である。悪心及びざ瘡はよくみられるが、重篤ではない。",
-      "2.5.7": "1. Sample Author A, Example Author B. Systemic treatment of chronic hand eczema: a review. Journal of Example Dermatology. 2025;12:101-110（架空）。"
+      "2.5.7": "1. Sample Author A, Example Author B. Systemic treatment of chronic hand eczema: a review. Journal of Example Dermatology. 2025;12:101-110（架空）。",
+      "2.2": "⟦prod-name=Ostrevia⟧（⟦prod-inn=lumiravostat⟧）は⟦prod-class=an oral STRK1 inhibitor⟧である。本剤は⟦prod-form=film-coated tablet⟧であり、投与経路は⟦prod-route=oral⟧、含量は⟦prod-strengths=10 mg and 25 mg⟧である。Halcyon Ridge Pharmaceuticals, Inc.は、ステロイド外用剤で効果不十分な中等症から重症の成人慢性手湿疹の治療薬として本剤を申請する。本申請は両含量を対象とし、承認を支持する品質、非臨床及び臨床のデータを示す。",
+      "2.3.intro": "⟦prod-name=Ostrevia⟧（⟦prod-inn=lumiravostat⟧）は、Halcyon Ridge Pharmaceuticals, Inc.が開発した⟦prod-class=an oral STRK1 inhibitor⟧である。本剤は含量⟦prod-strengths=10 mg and 25 mg⟧の⟦prod-form=film-coated tablet⟧であり、ステロイド外用剤で効果不十分な中等症から重症の成人慢性手湿疹を対象として申請する。",
+      "2.3.S.1": "ルミラボスタットは合成低分子化合物であり、分子式は⟦s-formula=C22H26FN5O3⟧、分子量は⟦s-mw=427.5 g/mol⟧である。白色～類白色の結晶性の粉末である。pKaは⟦s-pka=6.8⟧である。単一の結晶形である⟦s-form=Form A⟧が一貫して製造され、製剤にはこの結晶形を用いる（3.2.S.1.3）。",
+      "2.3.P.1": "オストレビア フィルムコーティング錠の含量は⟦prod-strengths=10 mg and 25 mg⟧である。添加剤は⟦p-excip=microcrystalline cellulose, croscarmellose sodium, magnesium stearate, hypromellose, titanium dioxide⟧である（3.2.P.1）。",
+      "2.3.P.5": "規格は、性状、確認試験、定量法⟦p-assay=95.0–105.0%⟧、製剤均一性、溶出性⟦p-diss=Q = 70% in 45 minutes⟧、個々の分解生成物⟦p-deg-any=NMT 0.2%⟧及び分解生成物の総量⟦p-deg-total=NMT 1.0%⟧からなる（3.2.P.5.1）。試験方法はバリデートされている（3.2.P.5.3）。主要ロット⟦p-batches=HR-2401, HR-2402, HR-2403⟧の結果は規格に適合した（3.2.P.5.4）。",
+      "2.3.P.8": "主要3ロットを長期保存条件⟦p-stab-cond=25°C/60% RH⟧で保存した。⟦p-stab-data=24 months⟧までの結果が得られており、明確な変化は認められなかった。加速条件⟦p-stab-acc=40°C/75% RH⟧では、⟦p-stab-acc-data=6 months⟧の結果で明確な変化は認められなかった。ICH Q1Eに基づく外挿により、有効期間⟦p-shelf=36 months⟧を申請する。⟦p-storage=20°C to 25°C⟧で保存する（3.2.P.8.1）。安定性試験は申請する有効期間の終了まで継続する。",
+      "2.7.4.1": "安全性データは、プラセボ対照試験VERDANT-1及びVERDANT-2、用量設定試験HRP-201並びに継続投与試験HRP-303から得られた。",
+      "2.7.4.3": "作用機序から予測されるもの以外に、臨床的に重要な臨床検査値の変化は認められなかった。",
+      "2.7.4.4": "バイタルサインに投与による変化は認められなかった。",
+      "2.7.4.5": "65歳以上の被験者は少なく、その他の特別な集団は検討していない。"
     },
     "englishTrial": {
       "conditions": [
@@ -396,7 +567,8 @@
         }
       ],
       "source": "MHLW administrative notice of 6 September 2024 (PMDA provisional English translation, September 2024): a trial that lets the entire application be submitted in English under these conditions. Before it, only CTD Modules 3, 4 and 5 could be in English."
-    }
+    },
+    "samplesNote": "Sample translations are fictional and for training. Linked fields keep the value of their source document, so a value from an English Module 3 appears in English inside the Japanese sentence."
   },
   "sec": {
     "source": "CDSCO, Guidance document on procedures to be followed for evaluation of applications by the Subject Expert Committees (draft guidance for comments). The SEC advises CDSCO; CDSCO takes the decision.",
