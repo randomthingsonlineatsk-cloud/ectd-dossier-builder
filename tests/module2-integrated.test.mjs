@@ -65,7 +65,7 @@ await t('placement by region: the ISS and ISE in 5.3.5.3 for the US, in 2.7.3 an
   assert.ok(placementVerdict('US', 'separate').ok && placementVerdict('US', 'split').ok);
   assert.ok(!placementVerdict('US', 'module2').ok);
   for (const r of ['EU', 'JP', 'CA', 'CH', 'CN']) { assert.ok(placementVerdict(r, 'module2').ok, r); assert.ok(!placementVerdict(r, 'separate').ok, r); }
-  assert.match(placementVerdict('IN', 'module2').why, /to confirm/);
+  assert.match(placementVerdict('IN', 'module2').why, /Second Schedule/); assert.equal(placementVerdict('IN', 'separate').ok, false);
 });
 
 await t('pooled results in 2.7.3 and 2.7.4 are clean; a wrong pooled number is not', async () => {

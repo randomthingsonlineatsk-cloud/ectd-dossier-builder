@@ -146,12 +146,14 @@ export const PLACEMENTS = [
   { id: 'module2', label: 'Integrated analyses in 2.7.3 and 2.7.4 only, with multi-study reports in 5.3.5.3 if they are too large for Module 2' },
 ];
 export const PLACEMENT_REGIONS = ['US', 'EU', 'JP', 'CA', 'CH', 'CN', 'IN'];
-/** Is a placement right for a region? US: an ISS and ISE in 5.3.5.3; elsewhere: no separate ISS/ISE. */
+/** Is a placement right for a region? US: an ISS and ISE in 5.3.5.3; elsewhere: no separate ISS/ISE.
+ *  India: checked against the NDCT Rules, 2019, Second Schedule, Table 1, and CDSCO's Guidance for
+ *  Industry (Biologicals), Doc. No. MA/032024 v1.2, whose Module 5 is laid out by trial phase. */
 export function placementVerdict(region, choice) {
   if (!choice) return { ok: false, why: 'Choose where the integrated analyses go.' };
   if (region === 'US') return choice === 'module2' ? { ok: false, why: 'FDA expects the ISS and ISE in 5.3.5.3; pooled data only in Module 2 can lead to a refusal to file.' } : { ok: true, why: choice === 'split' ? 'Allowed for a small ISS or ISE: the narrative in 2.7.3 or 2.7.4, the tables in 5.3.5.3, each pointing to the other.' : 'The usual US layout.' };
   if (choice === 'separate') return { ok: false, why: 'There is no separate ISS or ISE outside the US: the integrated analyses are 2.7.3 and 2.7.4.' };
-  return { ok: true, why: region === 'IN' ? 'Follows the CTD placement (to confirm with the CDSCO guidance).' : choice === 'split' ? 'Acceptable: 2.7.3 and 2.7.4 hold the integrated analyses, with supporting tables in 5.3.5.3.' : 'The CTD layout outside the US.' };
+  return { ok: true, why: region === 'IN' ? 'No separate ISS or ISE: the Second Schedule of the NDCT Rules, 2019 (Table 1) asks for a summary of each phase of trials and an assessment of risk versus benefit, so the integrated analyses sit in 2.7.3 and 2.7.4.' : choice === 'split' ? 'Acceptable: 2.7.3 and 2.7.4 hold the integrated analyses, with supporting tables in 5.3.5.3.' : 'The CTD layout outside the US.' };
 }
 export const productHasStudies = (project) => productStudies(project).filter((s) => s.data).length >= 2;
 
