@@ -4,7 +4,7 @@
 //   Labelling Workbench:   routes under LW_PREFIX (default /lw/v1), tables lw_* (assignments are drills, with text ids)
 //   CDM Query & Edit-Check Console: routes under CDM_PREFIX (default /cdm/v1), tables cdm_* (missions M1 to M25)
 //   SDTM Mapping Trainer: routes under SDTM_PREFIX (default /sdtm/v1), tables sdtm_* (missions S1 to S47)
-//   Protocol Builder:     routes under PB_PREFIX (default /pb/v1), tables pb_* (missions M1 to M16; M16 is the first Investigator's Brochure mission)
+//   Protocol Builder:     routes under PB_PREFIX (default /pb/v1), tables pb_* (missions M1 to M17; M16 and M17 are Investigator's Brochure missions)
 //   Plain Language Lab:   routes under PL_PREFIX (default /pl/v1), tables pl_* (missions PL1 to PL19)
 //   CSR & Narrative Studio: routes under CS_PREFIX (default /cs/v1), tables cs_* (missions CS1 to CS20)
 //   Reporting Guideline Navigator: routes under RG_PREFIX (default /rg/v1), tables rg_* (missions RG1 to RG16)
