@@ -8,6 +8,7 @@ import { parseLabellingPackage, importLabellingPackage, LABEL_PKG_REGIONS, LABEL
 import { parseCsrPackage, importCsrPackage } from '../../engine/csrpkg.js';
 import { parseIndPackage, importIndPackage } from '../../engine/indpkg.js';
 import { parseIbFile, importIbFile } from '../../engine/ibpkg.js';
+import { parseAggregateReport, importAggregateReport } from '../../engine/aggpkg.js';
 
 export default function Sequences({ project, seq, setSeqNumber, mutate, mutateAsync, toast, onPublished }) {
   const seqs = sortedSequences(project);
@@ -74,6 +75,16 @@ export default function Sequences({ project, seq, setSeqNumber, mutate, mutateAs
       mutate((p) => { res = importIbFile(p, ib, { seqNumber: seq?.number }); num = res.seq.number; });
       setSeqNumber(num);
       toast(`${ib.product.name} IB edition ${ib.edition} placed in 1.14.4.1 of sequence ${num}${res.replaced ? `, replacing “${res.replaced}”` : ' as a new leaf'}.${res.warnings.length ? ` ${res.warnings.join(' ')}` : ''}`, res.warnings.length ? 'warn' : 'info');
+    } catch (err) { toast(err.message, 'error'); }
+  };
+
+  const importAgg = async (file) => {
+    try {
+      const rep = parseAggregateReport(await file.text());
+      let num; let res;
+      mutate((p) => { res = importAggregateReport(p, rep, { seqNumber: seq?.number }); num = res.seq.number; });
+      setSeqNumber(num);
+      toast(`${rep.report.kind} (${rep.report.start} to ${rep.report.dataLockPoint}) placed in ${res.node} of sequence ${num} as a new document.${res.warnings.length ? ` ${res.warnings.join(' ')}` : ''}`, res.warnings.length ? 'warn' : 'info');
     } catch (err) { toast(err.message, 'error'); }
   };
 
@@ -196,6 +207,16 @@ export default function Sequences({ project, seq, setSeqNumber, mutate, mutateAs
           <p className="small muted">An initial IND built in the <a href="https://randomthingsonlineatsk-cloud.github.io/clinical-trial-simulator/" target="_blank" rel="noreferrer">Clinical Trial Simulator</a> brings Forms FDA 1571, 1572 and 3674 (1.1), the cover letter (1.2), the general investigational plan (1.20), the investigator's brochure and investigational labels (1.14.4), the summaries (2.3 and 2.4) and the protocol (5.3.3.1 or 5.3.3.2). They go into the selected draft sequence, or into a new original application.{project.appType !== 'ind' && ' This project is not an IND, so the checks will use its own requirements.'}</p>
           <label className="btn" style={{ width: 'fit-content' }}>Import IND package
             <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => { if (e.target.files[0]) importInd(e.target.files[0]); e.target.value = ''; }} />
+          </label>
+        </section>
+      )}
+
+      {(project.region === 'US' || project.region === 'EU') && (
+        <section className="panel">
+          <h2 style={{ fontSize: 'var(--step-1)' }}>Import aggregate report</h2>
+          <p className="small muted">A periodic safety report written in the <a href="https://randomthingsonlineatsk-cloud.github.io/aggregate-report-planner/" target="_blank" rel="noreferrer">Aggregate Report Planner</a>. A US PADER or PBRER goes into 5.3.6 of a periodic safety report sequence; a US DSUR into 1.13.15 of an IND annual report; an EU PSUR into 5.3.6 of a PSUR sequence. Each period is a new document. An EU DSUR goes through CTIS and an India PSUR to CDSCO, so neither comes here. In the planner, open the report and download “Report file”.</p>
+          <label className="btn" style={{ width: 'fit-content' }}>Import report file
+            <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => { if (e.target.files[0]) importAgg(e.target.files[0]); e.target.value = ''; }} />
           </label>
         </section>
       )}
