@@ -1,4 +1,4 @@
-// Classroom mode API: a Cloudflare Worker with a D1 database, shared by nine apps.
+// Classroom mode API: a Cloudflare Worker with a D1 database, shared by ten apps.
 //   eCTD Dossier Builder:  routes under PREFIX (default /ectd/v1), tables ectd_*
 //   Variations Classifier: routes under VC_PREFIX (default /vc/v1), tables vc_*
 //   Labelling Workbench:   routes under LW_PREFIX (default /lw/v1), tables lw_* (assignments are drills, with text ids)
@@ -8,6 +8,7 @@
 //   Plain Language Lab:   routes under PL_PREFIX (default /pl/v1), tables pl_* (missions PL1 to PL19)
 //   CSR & Narrative Studio: routes under CS_PREFIX (default /cs/v1), tables cs_* (missions CS1 to CS20)
 //   Reporting Guideline Navigator: routes under RG_PREFIX (default /rg/v1), tables rg_* (missions RG1 to RG16)
+//   Aggregate Report Planner: routes under ARP_PREFIX (default /arp/v1), tables arp_* (missions M1, P1, P2, B1, B2, D1)
 // Instructors create a class and get a join code; students join with the code and their
 // name, start assigned missions in the app, and submit their work. Instructors see scores,
 // verify them in their own browser, and comment. Optional email reminders go out through
@@ -41,6 +42,9 @@ export function apps(env) {
     { id: 'pb', prefix: env.PB_PREFIX ?? '/pb/v1', t: 'pb_', service: 'pb-classroom', thing: 'mission project', name: 'Protocol Builder', textMissions: true, missionPattern: /^M\d{1,2}$/,
       appUrl: env.PB_APP_URL ?? 'https://randomthingsonlineatsk-cloud.github.io/protocol-builder/',
       missionOf: (p) => (p?.kind === 'protocol-builder/mission-submission' ? p?.missionId : null) },
+    { id: 'arp', prefix: env.ARP_PREFIX ?? '/arp/v1', t: 'arp_', service: 'arp-classroom', thing: 'mission project', name: 'Aggregate Report Planner', textMissions: true, missionPattern: /^(M1|P1|P2|B1|B2|D1)$/,
+      appUrl: env.ARP_APP_URL ?? 'https://randomthingsonlineatsk-cloud.github.io/aggregate-report-planner/',
+      missionOf: (p) => (p?.kind === 'aggregate-planner/mission-submission' ? p?.missionId : null) },
     { id: 'pl', prefix: env.PL_PREFIX ?? '/pl/v1', t: 'pl_', service: 'pl-classroom', thing: 'mission project', name: 'Plain Language Lab', textMissions: true, missionPattern: /^PL\d{1,2}$/,
       appUrl: env.PL_APP_URL ?? 'https://randomthingsonlineatsk-cloud.github.io/plain-language-lab/',
       missionOf: (p) => (p?.kind === 'plain-language-lab/mission-submission' ? p?.missionId : null) },

@@ -1,4 +1,4 @@
-# Classroom server (Cloudflare Worker + D1)
+# Classroom server (Cloudflare Worker + D1) The [Aggregate Report Planner](https://github.com/randomthingsonlineatsk-cloud/aggregate-report-planner) uses `arp_` tables under `/arp/v1` (assignments are its missions M1, P1, P2, B1, B2 and D1; a submission is the compressed mission work, which the instructor re-scores in their own browser).
 
 Classroom mode for the eCTD Dossier Builder, shared with the
 [Variations Classifier](https://github.com/randomthingsonlineatsk-cloud/variations-classifier). The app itself stays a static site; only classroom
